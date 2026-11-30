@@ -11,8 +11,8 @@
   <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@400;500;600&family=Manrope:wght@300;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=9">
+  <link href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@400;500;600&family=Manrope:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css?v=11">
 </head>
 <body>
   <!-- Hero: the promise on the left, a working trade ticket on the right, live markets along the bottom.
@@ -62,58 +62,39 @@
           <span class="live" data-live><span class="live__dot" aria-hidden="true"></span><span data-live-text>Connecting</span></span>
         </div>
 
-        <div class="band">
-          <div class="tabs" role="tablist" aria-label="Market" data-tabs></div>
-          <div class="quote">
-            <div class="quote__id">
-              <span class="quote__logo"><img data-q-logo src="assets/logos/nvidia.svg" alt=""></span>
-              <span><b data-q-name>NVIDIA</b><small data-q-sub>NVDA perpetual</small></span>
-            </div>
-            <div class="quote__px">
-              <b data-q-px>—</b>
-              <small class="chg" data-q-chg>24h —</small>
-            </div>
-          </div>
-          <svg class="spark" data-spark viewBox="0 0 400 64" preserveAspectRatio="none" aria-hidden="true">
-            <path class="spark__line" data-spark-line d="" fill="none" stroke="currentColor" stroke-width="1.5" vector-effect="non-scaling-stroke"/>
-          </svg>
-        </div>
+        <div class="tabs" role="tablist" aria-label="Market" data-tabs></div>
 
-        <div class="band">
-          <label class="field__label" for="margin">You put in</label>
+        <div class="quote">
+          <p class="quote__id"><b data-q-name>NVIDIA</b><small data-q-sub>NVDA perpetual</small></p>
+          <p class="quote__px"><b data-q-px>—</b><small class="chg" data-q-chg>24h —</small></p>
+        </div>
+        <svg class="spark" data-spark viewBox="0 0 400 64" preserveAspectRatio="none" aria-hidden="true">
+          <path class="spark__line" data-spark-line d="" fill="none" stroke="currentColor" stroke-width="1.5" vector-effect="non-scaling-stroke"/>
+        </svg>
+
+        <div class="field">
+          <label class="label" for="margin">You put in</label>
           <div class="money">
             <span class="money__sym" aria-hidden="true">₹</span>
-            <input class="money__input" id="margin" inputmode="numeric" autocomplete="off" value="10,000" data-margin aria-describedby="margin-hint">
-            <span class="money__ccy">INR</span>
-          </div>
-          <div class="presets" id="margin-hint">
-            <button type="button" data-preset="5000">₹5,000</button>
-            <button type="button" data-preset="10000" class="is-on">₹10,000</button>
-            <button type="button" data-preset="25000">₹25,000</button>
+            <input class="money__input" id="margin" inputmode="numeric" autocomplete="off" value="10,000" data-margin>
           </div>
         </div>
 
-        <div class="band band--row">
-          <div class="side" role="radiogroup" aria-label="Direction">
-            <button type="button" class="side__btn is-on" role="radio" aria-checked="true" data-side="long">Long</button>
-            <button type="button" class="side__btn" role="radio" aria-checked="false" data-side="short">Short</button>
+        <div class="field">
+          <div class="field__row">
+            <label class="label" for="lev">Leverage</label>
+            <output class="data" for="lev" data-lev-out>1×</output>
           </div>
-          <div class="lev-field">
-            <div class="field__row">
-              <label class="field__label" for="lev">Leverage</label>
-              <output class="lev__val" for="lev" data-lev-out>1×</output>
-            </div>
-            <input class="lev" id="lev" type="range" min="1" max="10" step="1" value="1" data-lev>
-          </div>
+          <input class="lev" id="lev" type="range" min="1" max="10" step="1" value="1" data-lev>
         </div>
 
         <div class="result" aria-live="polite">
-          <p class="result__sum"><span data-sum>₹10,000 × 1×</span><b data-exposure>₹10,000</b></p>
-          <p class="result__note">Exposure, settled in INR to your bank</p>
+          <p class="result__row"><span class="label">Your exposure</span><b class="data data--lg" data-exposure>₹10,000</b></p>
+          <p class="result__note" data-sum>₹10,000 × 1×, settled in INR to your bank</p>
         </div>
 
         <button class="btn btn--outline btn--block" type="button" data-join><span data-cta>Join the waitlist to trade NVDA</span></button>
-        <p class="ticket__fine">Preview with live prices from <span class="hl"><img src="assets/hl-icon.svg" width="13" height="9" alt="">Hyperliquid</span>; trading isn’t open yet. Leverage carries a high risk of loss. Equity markets give price exposure, not share ownership.</p>
+        <p class="fine">Preview only; trading isn’t open yet. Prices from Hyperliquid. Leverage carries a high risk of loss, and equity markets give price exposure, not share ownership.</p>
       </form>
     </div>
 
@@ -140,6 +121,6 @@
     <button class="join__x" type="button" data-close aria-label="Close"><img src="assets/close-x.svg" width="22" height="22" alt=""></button>
   </dialog>
 
-  <script src="script.js?v=7"></script>
+  <script src="script.js?v=8"></script>
 </body>
 </html>

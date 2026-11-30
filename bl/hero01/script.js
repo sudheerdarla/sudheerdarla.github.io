@@ -33,11 +33,11 @@
   var ticket = document.querySelector('[data-ticket]');
   var tabsEl = ticket.querySelector('[data-tabs]');
   var el = function (s) { return ticket.querySelector(s); };
-  var cur = 0, side = 'long';
+  var cur = 0;
 
   tabsEl.innerHTML = TICKET.map(function (m, i) {
     return '<button type="button" class="tab" role="tab" aria-selected="' + (i === 0) + '" tabindex="' + (i === 0 ? 0 : -1) + '" aria-label="' + m[1] + '" data-i="' + i + '">' +
-      '<img src="assets/logos/' + m[4] + '.svg" alt=""><span>' + m[2] + '</span></button>';
+      m[2] + '</button>';
   }).join('');
 
   var paintQuote = function () {
@@ -61,6 +61,10 @@
       return (i ? 'L' : 'M') + x.toFixed(1) + ' ' + y.toFixed(1);
     }).join(' ');
     line.setAttribute('d', d);
+    // The line takes the day's direction: green if it ended higher, red if lower
+    var rising = pts[pts.length - 1] >= pts[0];
+    svg.classList.toggle('up', rising);
+    svg.classList.toggle('down', !rising);
   };
   var loadSpark = function (coin) {
     if (sparkCache[coin]) { drawSpark(sparkCache[coin]); return; }
@@ -79,7 +83,6 @@
     var m = TICKET[i];
     // One Tab stop for the market list; arrow keys move between markets
     tabsEl.querySelectorAll('.tab').forEach(function (b, j) { b.setAttribute('aria-selected', String(j === i)); b.tabIndex = j === i ? 0 : -1; });
-    el('[data-q-logo]').src = 'assets/logos/' + m[4] + '.svg';
     el('[data-q-name]').textContent = m[1];
     el('[data-q-sub]').textContent = m[2] + ' perpetual';
     paintQuote();
@@ -95,7 +98,7 @@
     tabsEl.querySelectorAll('.tab')[n].focus();
   });
 
-  // Margin, leverage, direction
+  // Amount and leverage
   var marginEl = el('[data-margin]'), levEl = el('[data-lev]');
   var margin = function () { return parseInt(marginEl.value.replace(/[^\d]/g, ''), 10) || 0; };
   var paintCta = function () {
@@ -105,9 +108,8 @@
     var lev = +levEl.value;
     el('[data-lev-out]').textContent = lev + '×';
     levEl.style.setProperty('--p', ((lev - 1) / 9 * 100).toFixed(1) + '%');
-    el('[data-sum]').textContent = fmtInr(margin()) + ' × ' + lev + '×';
+    el('[data-sum]').textContent = fmtInr(margin()) + ' × ' + lev + '×, settled in INR to your bank';
     el('[data-exposure]').textContent = fmtInr(margin() * lev);
-    ticket.querySelectorAll('[data-preset]').forEach(function (b) { b.classList.toggle('is-on', +b.getAttribute('data-preset') === margin()); });
   };
   marginEl.addEventListener('input', function () {
     var n = margin();
@@ -115,17 +117,7 @@
     marginEl.value = n ? n.toLocaleString('en-IN') : '';
     paintSum();
   });
-  ticket.querySelectorAll('[data-preset]').forEach(function (b) {
-    b.addEventListener('click', function () { marginEl.value = (+b.getAttribute('data-preset')).toLocaleString('en-IN'); paintSum(); });
-  });
   levEl.addEventListener('input', paintSum);
-  ticket.querySelectorAll('[data-side]').forEach(function (b) {
-    b.addEventListener('click', function () {
-      side = b.getAttribute('data-side');
-      ticket.querySelectorAll('[data-side]').forEach(function (o) { var on = o === b; o.classList.toggle('is-on', on); o.setAttribute('aria-checked', String(on)); });
-      paintCta();
-    });
-  });
   ticket.addEventListener('submit', function (e) { e.preventDefault(); });
 
   // ---- Live strip ----
