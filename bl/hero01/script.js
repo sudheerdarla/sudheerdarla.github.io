@@ -36,7 +36,7 @@
   var cur = 0, side = 'long', userTouched = false, lastPx = null;
 
   tabsEl.innerHTML = TICKET.map(function (m, i) {
-    return '<button type="button" class="tab" role="tab" aria-selected="' + (i === 0) + '" aria-label="' + m[1] + '" data-i="' + i + '">' +
+    return '<button type="button" class="tab" role="tab" aria-selected="' + (i === 0) + '" tabindex="' + (i === 0 ? 0 : -1) + '" aria-label="' + m[1] + '" data-i="' + i + '">' +
       '<img src="assets/logos/' + m[4] + '.svg" alt=""><span>' + m[2] + '</span></button>';
   }).join('');
 
@@ -58,6 +58,7 @@
   var sparkCache = {};
   var drawSpark = function (pts) {
     var svg = el('[data-spark]'), line = el('[data-spark-line]'), area = el('[data-spark-area]');
+    svg.classList.toggle('is-empty', !pts || pts.length < 2);
     if (!pts || pts.length < 2) { line.setAttribute('d', ''); area.setAttribute('d', ''); return; }
     var lo = Math.min.apply(null, pts), hi = Math.max.apply(null, pts), span = hi - lo || 1;
     var d = pts.map(function (v, i) {
@@ -85,7 +86,8 @@
     cur = i; lastPx = null;
     if (byUser) userTouched = true;
     var m = TICKET[i];
-    tabsEl.querySelectorAll('.tab').forEach(function (b, j) { b.setAttribute('aria-selected', String(j === i)); });
+    // One Tab stop for the market list; arrow keys move between markets
+    tabsEl.querySelectorAll('.tab').forEach(function (b, j) { b.setAttribute('aria-selected', String(j === i)); b.tabIndex = j === i ? 0 : -1; });
     el('[data-q-logo]').src = 'assets/logos/' + m[4] + '.svg';
     el('[data-q-name]').textContent = m[1];
     el('[data-q-sub]').textContent = m[2] + ' perpetual';
@@ -135,8 +137,14 @@
   });
   ticket.addEventListener('submit', function (e) { e.preventDefault(); });
 
-  // Until someone uses the ticket, it shows the next market every 6 seconds
-  if (!reduceMotion) setInterval(function () { if (!userTouched && !document.hidden) select((cur + 1) % TICKET.length, false); }, 6000);
+  // Until someone uses the ticket, it shows the next market every 6 seconds. It holds still while
+  // the pointer is over it or focus is inside, so nothing changes under someone reading it.
+  var holding = false;
+  ticket.addEventListener('pointerenter', function () { holding = true; });
+  ticket.addEventListener('pointerleave', function () { holding = ticket.contains(document.activeElement); });
+  ticket.addEventListener('focusin', function () { holding = true; });
+  ticket.addEventListener('focusout', function (e) { if (!ticket.contains(e.relatedTarget)) holding = false; });
+  if (!reduceMotion) setInterval(function () { if (!userTouched && !holding && !document.hidden) select((cur + 1) % TICKET.length, false); }, 6000);
 
   // ---- Live strip ----
   var track = document.querySelector('[data-strip]');
@@ -148,9 +156,7 @@
     return '<li><img src="assets/logos/' + m[0] + '.svg" alt=""><b>' + m[1] + '</b>' + tail + '</li>';
   };
   var paintStrip = function () {
-    var once = STRIP.map(stripItem).join('');
-    // Two copies make the loop seamless; the second is hidden from screen readers
-    track.innerHTML = once + once.replace(/<li>/g, '<li aria-hidden="true">');
+    track.innerHTML = STRIP.map(stripItem).join('');
   };
 
   // ---- Prices: every 15 seconds while the tab is visible ----
