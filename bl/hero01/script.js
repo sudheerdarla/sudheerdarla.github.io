@@ -11,10 +11,10 @@
   ];
   // Strip markets: [logo, ticker, coin or null for pre-IPO]
   var STRIP = [
-    ['nvidia', 'NVDA', 'xyz:NVDA'], ['bitcoin', 'BTC', 'BTC'], ['gold', 'GOLD', 'xyz:GOLD'], ['apple', 'AAPL', 'xyz:AAPL'],
     ['tesla', 'TSLA', 'xyz:TSLA'], ['ethereum', 'ETH', 'ETH'], ['meta', 'META', 'xyz:META'], ['silver', 'SILVER', 'xyz:SILVER'],
     ['google', 'GOOGL', 'xyz:GOOGL'], ['solana', 'SOL', 'SOL'], ['amazon', 'AMZN', 'xyz:AMZN'], ['oil', 'OIL', 'xyz:CL'],
-    ['hyperliquid', 'HYPE', 'HYPE'], ['netflix', 'NFLX', 'xyz:NFLX'], ['anthropic', 'Anthropic', null], ['openai', 'OpenAI', null]
+    ['hyperliquid', 'HYPE', 'HYPE'], ['netflix', 'NFLX', 'xyz:NFLX'], ['nvidia', 'NVDA', 'xyz:NVDA'], ['bitcoin', 'BTC', 'BTC'],
+    ['gold', 'GOLD', 'xyz:GOLD'], ['apple', 'AAPL', 'xyz:AAPL'], ['anthropic', 'Anthropic', null], ['openai', 'OpenAI', null]
   ];
 
   var quotes = {};   // coin -> { px, chg }
@@ -33,7 +33,7 @@
   var ticket = document.querySelector('[data-ticket]');
   var tabsEl = ticket.querySelector('[data-tabs]');
   var el = function (s) { return ticket.querySelector(s); };
-  var cur = 0, side = 'long', userTouched = false, lastPx = null;
+  var cur = 0, side = 'long';
 
   tabsEl.innerHTML = TICKET.map(function (m, i) {
     return '<button type="button" class="tab" role="tab" aria-selected="' + (i === 0) + '" tabindex="' + (i === 0 ? 0 : -1) + '" aria-label="' + m[1] + '" data-i="' + i + '">' +
@@ -44,11 +44,6 @@
     var m = TICKET[cur], q = quotes[m[3]];
     var pxEl = el('[data-q-px]'), chgEl = el('[data-q-chg]');
     if (!q) { pxEl.textContent = '—'; chgEl.textContent = '24h —'; chgEl.className = 'chg'; return; }
-    if (lastPx !== null && q.px !== lastPx && !reduceMotion) {
-      pxEl.classList.add(q.px > lastPx ? 'flash-up' : 'flash-down');
-      setTimeout(function () { pxEl.classList.remove('flash-up', 'flash-down'); }, 50);
-    }
-    lastPx = q.px;
     pxEl.textContent = fmtPx(q.px);
     chgEl.textContent = fmtChg(q.chg) + ' 24h';
     chgEl.className = 'chg ' + (q.chg >= 0 ? 'up' : 'down');
@@ -57,18 +52,15 @@
   // 24h sparkline from hourly candles
   var sparkCache = {};
   var drawSpark = function (pts) {
-    var svg = el('[data-spark]'), line = el('[data-spark-line]'), area = el('[data-spark-area]');
+    var svg = el('[data-spark]'), line = el('[data-spark-line]');
     svg.classList.toggle('is-empty', !pts || pts.length < 2);
-    if (!pts || pts.length < 2) { line.setAttribute('d', ''); area.setAttribute('d', ''); return; }
+    if (!pts || pts.length < 2) { line.setAttribute('d', ''); return; }
     var lo = Math.min.apply(null, pts), hi = Math.max.apply(null, pts), span = hi - lo || 1;
     var d = pts.map(function (v, i) {
       var x = (i / (pts.length - 1)) * 400, y = 58 - ((v - lo) / span) * 52;
       return (i ? 'L' : 'M') + x.toFixed(1) + ' ' + y.toFixed(1);
     }).join(' ');
     line.setAttribute('d', d);
-    area.setAttribute('d', d + ' L400 64 L0 64 Z');
-    svg.classList.toggle('up', pts[pts.length - 1] >= pts[0]);
-    svg.classList.toggle('down', pts[pts.length - 1] < pts[0]);
   };
   var loadSpark = function (coin) {
     if (sparkCache[coin]) { drawSpark(sparkCache[coin]); return; }
@@ -82,9 +74,8 @@
       }).catch(function () {});
   };
 
-  var select = function (i, byUser) {
-    cur = i; lastPx = null;
-    if (byUser) userTouched = true;
+  var select = function (i) {
+    cur = i;
     var m = TICKET[i];
     // One Tab stop for the market list; arrow keys move between markets
     tabsEl.querySelectorAll('.tab').forEach(function (b, j) { b.setAttribute('aria-selected', String(j === i)); b.tabIndex = j === i ? 0 : -1; });
@@ -95,12 +86,12 @@
     loadSpark(m[3]);
     paintCta();
   };
-  tabsEl.addEventListener('click', function (e) { var b = e.target.closest('.tab'); if (b) select(+b.getAttribute('data-i'), true); });
+  tabsEl.addEventListener('click', function (e) { var b = e.target.closest('.tab'); if (b) select(+b.getAttribute("data-i")); });
   tabsEl.addEventListener('keydown', function (e) {
     if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
     e.preventDefault();
     var n = (cur + (e.key === 'ArrowRight' ? 1 : TICKET.length - 1)) % TICKET.length;
-    select(n, true);
+    select(n);
     tabsEl.querySelectorAll('.tab')[n].focus();
   });
 
@@ -108,12 +99,13 @@
   var marginEl = el('[data-margin]'), levEl = el('[data-lev]');
   var margin = function () { return parseInt(marginEl.value.replace(/[^\d]/g, ''), 10) || 0; };
   var paintCta = function () {
-    el('[data-cta]').textContent = 'Join the waitlist to go ' + side + ' on ' + TICKET[cur][2];
+    el('[data-cta]').textContent = 'Join the waitlist to trade ' + TICKET[cur][2];
   };
   var paintSum = function () {
     var lev = +levEl.value;
     el('[data-lev-out]').textContent = lev + '×';
     levEl.style.setProperty('--p', ((lev - 1) / 9 * 100).toFixed(1) + '%');
+    el('[data-sum]').textContent = fmtInr(margin()) + ' × ' + lev + '×';
     el('[data-exposure]').textContent = fmtInr(margin() * lev);
     ticket.querySelectorAll('[data-preset]').forEach(function (b) { b.classList.toggle('is-on', +b.getAttribute('data-preset') === margin()); });
   };
@@ -121,30 +113,20 @@
     var n = margin();
     if (n > 10000000) n = 10000000;
     marginEl.value = n ? n.toLocaleString('en-IN') : '';
-    userTouched = true;
     paintSum();
   });
   ticket.querySelectorAll('[data-preset]').forEach(function (b) {
-    b.addEventListener('click', function () { marginEl.value = (+b.getAttribute('data-preset')).toLocaleString('en-IN'); userTouched = true; paintSum(); });
+    b.addEventListener('click', function () { marginEl.value = (+b.getAttribute('data-preset')).toLocaleString('en-IN'); paintSum(); });
   });
-  levEl.addEventListener('input', function () { userTouched = true; paintSum(); });
+  levEl.addEventListener('input', paintSum);
   ticket.querySelectorAll('[data-side]').forEach(function (b) {
     b.addEventListener('click', function () {
-      side = b.getAttribute('data-side'); userTouched = true;
+      side = b.getAttribute('data-side');
       ticket.querySelectorAll('[data-side]').forEach(function (o) { var on = o === b; o.classList.toggle('is-on', on); o.setAttribute('aria-checked', String(on)); });
       paintCta();
     });
   });
   ticket.addEventListener('submit', function (e) { e.preventDefault(); });
-
-  // Until someone uses the ticket, it shows the next market every 6 seconds. It holds still while
-  // the pointer is over it or focus is inside, so nothing changes under someone reading it.
-  var holding = false;
-  ticket.addEventListener('pointerenter', function () { holding = true; });
-  ticket.addEventListener('pointerleave', function () { holding = ticket.contains(document.activeElement); });
-  ticket.addEventListener('focusin', function () { holding = true; });
-  ticket.addEventListener('focusout', function (e) { if (!ticket.contains(e.relatedTarget)) holding = false; });
-  if (!reduceMotion) setInterval(function () { if (!userTouched && !holding && !document.hidden) select((cur + 1) % TICKET.length, false); }, 6000);
 
   // ---- Live strip ----
   var track = document.querySelector('[data-strip]');
@@ -181,7 +163,7 @@
   };
   paintStrip();
   paintSum();
-  select(0, false);
+  select(0);
   refresh();
   setInterval(refresh, 15000);
   document.addEventListener('visibilitychange', refresh);
