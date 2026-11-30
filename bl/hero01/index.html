@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BharatLiquid — Global markets. Settled in INR.</title>
+  <meta name="theme-color" content="#151213">
+  <meta name="description" content="Put rupees to work on NVIDIA, gold and Bitcoin. One INR account for global perpetual markets, 24/7, onshore and compliant.">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="assets/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@400;500;600&family=Manrope:wght@300;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css?v=2">
+</head>
+<body>
+  <!-- Hero: the promise on the left, a working trade ticket on the right, live markets along the bottom.
+       Brand: Figma BL_Social logo, the dark-to-teal gradient with grain, Host Grotesk SemiBold for
+       the headline and Manrope Light for the subtext (BL social template). -->
+  <section class="hero" aria-labelledby="hero-title">
+    <img class="hero__bg" src="assets/hero-gradient.webp" alt="">
+    <div class="hero__glow" aria-hidden="true"><img src="assets/glow-right.svg" alt=""></div>
+
+    <header class="nav">
+      <a class="nav__brand" href="#" aria-label="BharatLiquid home">
+        <img src="assets/bl-logo-white.svg" width="155" height="27" alt="BharatLiquid">
+      </a>
+      <div class="nav__right">
+        <a class="nav__x" href="https://x.com/BL_labs_xyz" target="_blank" rel="noopener" aria-label="BharatLiquid on X (@BL_labs_xyz)">
+          <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path fill="currentColor" d="M18.24 2.25h3.31l-7.23 8.26 8.5 11.24h-6.65l-5.21-6.82-5.97 6.82H1.68l7.73-8.84L1.25 2.25h6.83l4.71 6.23zm-1.16 17.52h1.83L7.08 4.13H5.12z"/></svg>
+        </a>
+        <button class="btn btn--light btn--sm" type="button" data-join>Join waitlist</button>
+      </div>
+    </header>
+
+    <div class="hero__body">
+      <div class="copy">
+        <p class="eyebrow">
+          <span class="eyebrow__dot" aria-hidden="true"></span>
+          Now onboarding the waitlist
+          <span class="eyebrow__sep" aria-hidden="true"></span>
+          <span class="chip"><img src="assets/hl-icon.svg" width="13" height="9" alt="">Built on Hyperliquid</span>
+        </p>
+        <h1 class="title" id="hero-title">Global markets.<br><span class="title__soft">Settled in INR.</span></h1>
+        <p class="lead">Put rupees to work on NVIDIA, gold and Bitcoin. One INR account for global perpetual markets, 24/7, onshore and compliant.</p>
+        <div class="actions">
+          <button class="btn btn--light" type="button" data-join>
+            Join the waitlist
+            <img class="btn__arrow" src="assets/arrow-light.svg" width="16" height="16" alt="">
+          </button>
+          <a class="btn btn--ghost" href="https://x.com/BL_labs_xyz" target="_blank" rel="noopener">Follow @BL_labs_xyz</a>
+        </div>
+        <ul class="proof" aria-label="Why BharatLiquid">
+          <li><b>₹ in, ₹ out</b><span>Fund and withdraw through Indian banks</span></li>
+          <li><b>24/7</b><span>Markets that never close for the weekend</span></li>
+          <li><b>Onshore</b><span>Built to Indian compliance rules</span></li>
+        </ul>
+      </div>
+
+      <!-- Trade ticket: live mark prices from Hyperliquid's public API; rupee amounts are the visitor's
+           own inputs. A preview only: it opens the waitlist, it does not place trades. -->
+      <form class="ticket" data-ticket aria-label="Trade preview" novalidate>
+        <div class="ticket__head">
+          <span class="ticket__label">Trade preview</span>
+          <span class="live" data-live><span class="live__dot" aria-hidden="true"></span><span data-live-text>Connecting</span></span>
+        </div>
+
+        <div class="tabs" role="tablist" aria-label="Market" data-tabs></div>
+
+        <div class="quote">
+          <div class="quote__id">
+            <span class="quote__logo"><img data-q-logo src="assets/logos/nvidia.svg" alt=""></span>
+            <span><b data-q-name>NVIDIA</b><small data-q-sub>NVDA perpetual</small></span>
+          </div>
+          <div class="quote__px">
+            <b data-q-px>—</b>
+            <small class="chg" data-q-chg>24h —</small>
+          </div>
+        </div>
+        <svg class="spark" data-spark viewBox="0 0 400 64" preserveAspectRatio="none" aria-hidden="true">
+          <defs><linearGradient id="spark-fill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="currentColor" stop-opacity=".22"/><stop offset="1" stop-color="currentColor" stop-opacity="0"/></linearGradient></defs>
+          <path class="spark__area" data-spark-area d="" fill="url(#spark-fill)"/>
+          <path class="spark__line" data-spark-line d="" fill="none" stroke="currentColor" stroke-width="1.6" vector-effect="non-scaling-stroke"/>
+        </svg>
+
+        <div class="side" role="radiogroup" aria-label="Direction">
+          <button type="button" class="side__btn is-on" role="radio" aria-checked="true" data-side="long">Long</button>
+          <button type="button" class="side__btn" role="radio" aria-checked="false" data-side="short">Short</button>
+        </div>
+
+        <div class="field">
+          <label class="field__label" for="margin">You put in</label>
+          <div class="money">
+            <span class="money__sym" aria-hidden="true">₹</span>
+            <input class="money__input" id="margin" inputmode="numeric" autocomplete="off" value="10,000" data-margin aria-describedby="margin-hint">
+            <span class="money__ccy">INR</span>
+          </div>
+          <div class="presets" id="margin-hint">
+            <button type="button" data-preset="5000">₹5,000</button>
+            <button type="button" data-preset="10000" class="is-on">₹10,000</button>
+            <button type="button" data-preset="25000">₹25,000</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <div class="field__row">
+            <label class="field__label" for="lev">Leverage</label>
+            <output class="lev__val" for="lev" data-lev-out>3×</output>
+          </div>
+          <input class="lev" id="lev" type="range" min="1" max="10" step="1" value="3" data-lev>
+        </div>
+
+        <dl class="sum">
+          <div><dt>Your exposure</dt><dd data-exposure>₹30,000</dd></div>
+          <div><dt>Settles in</dt><dd>INR, to your bank</dd></div>
+        </dl>
+
+        <button class="btn btn--light btn--block" type="button" data-join>
+          <span data-cta>Join the waitlist to go long</span>
+          <img class="btn__arrow" src="assets/arrow-light.svg" width="16" height="16" alt="">
+        </button>
+        <p class="ticket__fine">Preview with live prices; trading isn’t open yet. Leverage carries a high risk of loss. Equity markets give price exposure, not share ownership.</p>
+      </form>
+    </div>
+
+    <!-- Live market strip -->
+    <div class="strip" aria-label="Live markets">
+      <ul class="strip__track" data-strip></ul>
+    </div>
+  </section>
+
+  <!-- Waitlist pop-up (same as /bl/waitlist01, no backend yet) -->
+  <dialog class="join" id="join" aria-labelledby="join-title">
+    <img class="join__art" src="assets/popup-art.webp" width="900" height="588" alt="">
+    <form class="join__form" data-signup novalidate>
+      <h2 class="join__title" id="join-title">Join the waitlist</h2>
+      <p class="join__sub">We’ll email you when access opens.</p>
+      <label class="sr-only" for="email">Email address</label>
+      <input class="join__input" id="email" name="email" type="email" autocomplete="email" placeholder="you@email.com" required>
+      <button class="join__submit" type="submit">Join Waitlist!</button>
+      <p class="join__msg" data-msg aria-live="polite" hidden></p>
+    </form>
+    <button class="join__x" type="button" data-close aria-label="Close"><img src="assets/close-x.svg" width="22" height="22" alt=""></button>
+  </dialog>
+
+  <script src="script.js?v=1"></script>
+</body>
+</html>
