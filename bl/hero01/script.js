@@ -138,7 +138,10 @@
     return '<li><img src="assets/logos/' + m[0] + '.svg" alt=""><b>' + m[1] + '</b>' + tail + '</li>';
   };
   var paintStrip = function () {
-    track.innerHTML = STRIP.map(stripItem).join('');
+    var once = STRIP.map(stripItem).join('');
+    // Two copies make the loop seamless; the second is hidden from screen readers. With reduced
+    // motion the strip is still, so one copy is enough.
+    track.innerHTML = reduceMotion ? once : once + once.replace(/<li>/g, '<li aria-hidden="true">');
   };
 
   // ---- Prices: every 15 seconds while the tab is visible ----

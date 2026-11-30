@@ -152,16 +152,17 @@ button, input, output { font: inherit; color: inherit; }
 .hl { display: inline-flex; align-items: center; gap: 4px; color: var(--muted); white-space: nowrap; }
 .hl img { opacity: .8; }
 
-/* Live market strip: still, scrolled by the visitor; only the prices in it move. The right edge
-   fades to show there is more. */
+/* Live market strip: the markets glide past behind a fixed "Live prices" label. The loop pauses
+   on hover or focus; with reduced motion it stays still and the visitor scrolls it. */
 .strip { display: flex; align-items: stretch; border-top: 1px solid var(--line); background: rgba(0, 0, 0, 0.22); }
 .strip__label { flex: none; display: flex; align-items: center; padding: 14px 20px 14px var(--edge); border-right: 1px solid var(--line); font: 500 12px/1 var(--body); color: var(--muted); white-space: nowrap; }
-.strip__scroll { flex: 1; min-width: 0; overflow-x: auto; overscroll-behavior-x: contain;
-  scrollbar-width: thin; scrollbar-color: rgba(255, 255, 255, 0.18) transparent;
-  -webkit-mask-image: linear-gradient(to right, #000 88%, transparent); mask-image: linear-gradient(to right, #000 88%, transparent); }
+.strip__scroll { flex: 1; min-width: 0; overflow: hidden;
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 6%, #000 90%, transparent); mask-image: linear-gradient(to right, transparent, #000 6%, #000 90%, transparent); }
 .strip__scroll::-webkit-scrollbar { height: 6px; }
 .strip__scroll::-webkit-scrollbar-thumb { border-radius: 6px; background: rgba(255, 255, 255, 0.18); }
-.strip__track { display: flex; width: max-content; }
+.strip__track { display: flex; width: max-content; animation: strip 70s linear infinite; }
+.strip__scroll:hover .strip__track, .strip__scroll:focus-within .strip__track { animation-play-state: paused; }
+@keyframes strip { to { transform: translateX(-50%); } }
 .strip li { display: flex; align-items: center; gap: 10px; padding: 14px 24px; border-right: 1px solid var(--line); font-size: 13px; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .strip img { width: 18px; height: 18px; object-fit: contain; filter: brightness(0) invert(1); opacity: .6; }
 .strip b { font: 500 13px/1 var(--head); }
@@ -223,4 +224,5 @@ button, input, output { font: inherit; color: inherit; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
+  .strip__scroll { overflow-x: auto; scrollbar-width: thin; scrollbar-color: rgba(255, 255, 255, 0.18) transparent; }
 }
