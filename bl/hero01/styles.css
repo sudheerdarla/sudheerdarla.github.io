@@ -91,7 +91,7 @@ button, input, output { font: inherit; color: inherit; letter-spacing: inherit; 
 
 /* Trade preview: black and white; red and green appear only on price moves */
 .ticket {
-  display: flex; flex-direction: column; gap: 18px; padding: 22px;
+  position: relative; display: flex; flex-direction: column; gap: 18px; padding: 22px;
   border: 1px solid var(--line); border-radius: 16px; background: #0b0b0b;
   box-shadow: 0 24px 48px -24px rgba(0, 0, 0, 0.7);
 }
@@ -143,6 +143,19 @@ button, input, output { font: inherit; color: inherit; letter-spacing: inherit; 
 .result { padding-top: 16px; border-top: 1px solid var(--line); }
 .result__row { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
 .result__note { margin-top: 4px; font: 400 14px/1.45 var(--body); color: var(--faint); font-variant-numeric: tabular-nums; }
+
+/* Looping demo: a cursor that uses the preview until a visitor takes over */
+.demo-cursor { position: absolute; left: 0; top: 0; z-index: 3; width: 22px; height: 22px; margin: -3px 0 0 -4px; pointer-events: none; opacity: 0;
+  transition-property: transform, opacity; transition-duration: .7s, .3s; transition-timing-function: cubic-bezier(.22, 1, .36, 1), ease-out;
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.5)); }
+.demo-cursor.is-on { opacity: 1; }
+.demo-cursor svg { display: block; transform-origin: 20% 15%; transition: transform .14s ease-out; }
+.demo-cursor.is-press svg { transform: scale(.84); }
+.money.is-demo-focus { border-color: var(--paper); }
+.result { position: relative; isolation: isolate; }
+.result::after { content: ""; position: absolute; inset: 6px -10px -8px; z-index: -1; border-radius: 10px; background: rgba(255, 255, 255, 0.07); opacity: 0; transition: opacity .3s ease-out; pointer-events: none; }
+.result.is-demo-lit::after { opacity: 1; }
+.btn--outline.is-demo-hover { background: rgba(255, 255, 255, 0.06); border-color: rgba(255, 255, 255, 0.55); }
 
 /* Live market strip: the markets glide past behind a fixed "Live prices" label. The loop pauses
    on hover or focus; with reduced motion it stays still and the visitor scrolls it. */
