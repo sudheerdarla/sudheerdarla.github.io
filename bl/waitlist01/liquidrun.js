@@ -3,7 +3,7 @@
    Close: the game folds away and the two halves close back into the page. */
 (function () {
   'use strict';
-  var GAME_URL = '../Liquidrun/?embed=1';
+  var GAME_URL = '../Liquidrun/?embed=1&v=4';
   var root = document.documentElement;
   var page = document.querySelector('.page');
   var trigger = document.querySelector('[data-play]');
