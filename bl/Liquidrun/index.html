@@ -139,7 +139,7 @@
     <h1 id="t1">Liquid Run</h1>
     <p class="tagline">Dodge the old way. Reach the world's markets.</p>
     <ul class="how">
-      <li><svg viewBox="0 0 24 24"><path d="M9 11V5.5a1.5 1.5 0 0 1 3 0V11M12 10.5V9a1.5 1.5 0 0 1 3 0v2M15 10.5a1.5 1.5 0 0 1 3 0V15a6 6 0 0 1-6 6h-.5a5.5 5.5 0 0 1-4.4-2.2L4.3 15a1.6 1.6 0 0 1 2.4-2.1L9 15"/></svg><div><b>Hold the BharatLiquid mark.</b> Keep your finger on it and slide left or right to steer. Lift your finger to pause.<span class="desk-only"> On a computer, drag with the mouse or use <span class="kbd">←</span> <span class="kbd">→</span>.</span></div></li>
+      <li><svg viewBox="0 0 24 24"><path d="M9 11V5.5a1.5 1.5 0 0 1 3 0V11M12 10.5V9a1.5 1.5 0 0 1 3 0v2M15 10.5a1.5 1.5 0 0 1 3 0V15a6 6 0 0 1-6 6h-.5a5.5 5.5 0 0 1-4.4-2.2L4.3 15a1.6 1.6 0 0 1 2.4-2.1L9 15"/></svg><div><b>Hold the BharatLiquid mark.</b> Put your finger on the mark and move it anywhere on the screen. Lift your finger to pause.<span class="desk-only"> On a computer, drag it with the mouse or use the arrow keys.</span></div></li>
       <li><svg class="red" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M8 12h8"/></svg><div><b>Dodge the red blocks.</b> Fees, delays and limits. Each hit costs one of your 3 lives.</div></li>
       <li><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v10M9 10h6"/></svg><div><b>Collect global markets.</b> Stocks and crypto add to your portfolio in ₹. Fill the meter for a free BL Route.</div></li>
       <li><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="2"/><path d="M12 3v4M12 17v4M3 12h4M17 12h4M5.6 5.6l2.8 2.8M15.6 15.6l2.8 2.8M5.6 18.4l2.8-2.8M15.6 8.4l2.8-2.8"/></svg><div><b>Grab the BL Route.</b> 5 seconds where obstacles dissolve on contact.</div></li>
@@ -371,16 +371,16 @@ function resize() {
   laneW = trackW / 3;
   playerY = H - Math.max(150, Math.min(210, H * 0.24)) - (parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--sab")) || 0);
 }
-addEventListener("resize", resize);
+addEventListener("resize", () => { resize(); if (typeof S !== "undefined" && S.mode !== "start") { S.px = clampX(S.px); S.py = clampY(S.py); } });
 resize();
 const laneX = i => trackX + laneW * (i + 0.5);
 
 /* ---------- State ---------- */
 const S = {
   mode:"start", t:0, lives:3, score:0, speed:0, level:0,
-  lane:1, px:0, dist:0, nextRow:0, items:[], particles:[], floats:[],
+  lane:1, px:0, py:0, dist:0, nextRow:0, items:[], particles:[], floats:[],
   route:0, hurt:0, shake:0, meter:0, collected:{}, hits:{}, cleared:0, markets:0, lastLevelAt:0,
-  held:false, kb:false, everHeld:false
+  held:false, kb:false, everHeld:false, keys:{}, missTap:0
 };
 const BASE_SPEED = 250, STEP = 0.12, MAX_LEVEL = 10, ROUTE_TIME = 5;
 let best = 0;
@@ -389,9 +389,9 @@ try { best = +localStorage.getItem("bl-liquidrun-best") || 0; } catch (e) {}
 function reset() {
   Object.assign(S, {
     mode:"play", t:0, lives:3, score:0, speed:BASE_SPEED, level:0,
-    lane:1, px:laneX(1), dist:0, nextRow:220, items:[], particles:[], floats:[],
+    lane:1, px:laneX(1), py:playerY, dist:0, nextRow:220, items:[], particles:[], floats:[],
     route:0, hurt:0, shake:0, meter:0, collected:{}, hits:{}, cleared:0, markets:0, lastLevelAt:0,
-    held:false, kb:false, everHeld:false
+    held:false, kb:false, everHeld:false, keys:{}, missTap:0
   });
   toastsEl.innerHTML = ""; routeToast = null;
   updateHud(true);
@@ -405,27 +405,50 @@ function nextProblem() {
   let p; do { p = pick(PROBLEMS); } while (p.id === lastProblem);
   lastProblem = p.id; return p;
 }
+const BLOCK_W = () => Math.min(laneW - 14, 132);
+function freeX(halfW, taken, minGap) {
+  const lo = trackX + halfW + 8, hi = trackX + trackW - halfW - 8;
+  for (let k = 0; k < 24; k++) {
+    const x = rnd(lo, hi);
+    if (taken.every(o => Math.abs(o.x - x) >= o.half + halfW + minGap)) return x;
+  }
+  return null;
+}
 function spawnRow() {
   const y = -90;
-  const lanes = [0,1,2].sort(() => Math.random() - 0.5);
   const hasPower = S.items.some(i => i.type === "power");
   const obstacleChance = Math.min(0.62 + S.level * 0.03, 0.85);
+  const taken = [], bw = BLOCK_W();
   if (Math.random() < obstacleChance) {
-    const two = Math.random() < Math.min(0.18 + S.level * 0.07, 0.6);
-    const n = two ? 2 : 1;
-    for (let k = 0; k < n; k++) S.items.push({ type:"block", lane:lanes[k], y, p:nextProblem() });
-    if (Math.random() < 0.45) addPickup(lanes[n], y, hasPower);
+    const n = Math.random() < Math.min(0.18 + S.level * 0.07, 0.6) ? 2 : 1;
+    const row = [];
+    for (let k = 0; k < n; k++) {
+      const x = freeX(bw / 2, row, 10);
+      if (x !== null) row.push({ x, half:bw / 2 });
+    }
+    // there must always be a gap wide enough for the mark (about 84px) to pass
+    const widest = r => {
+      const s = [...r].sort((a, b) => a.x - b.x); let edge = trackX, g = 0;
+      for (const o of s) { g = Math.max(g, o.x - o.half - edge); edge = o.x + o.half; }
+      return Math.max(g, trackX + trackW - edge);
+    };
+    while (row.length > 1 && widest(row) < 84) row.pop();
+    for (const o of row) { taken.push(o); S.items.push({ type:"block", x:o.x, y, w:bw, p:nextProblem() }); }
+    if (Math.random() < 0.45) addPickup(taken, y, hasPower);
   } else {
-    addPickup(lanes[0], y, hasPower);
-    if (Math.random() < 0.25) addPickup(lanes[1], y - 0, true);
+    addPickup(taken, y, hasPower);
+    if (Math.random() < 0.3) addPickup(taken, y, true);
   }
 }
-function addPickup(lane, y, noPower) {
+function addPickup(taken, y, noPower) {
+  const x = freeX(30, taken, 24);
+  if (x === null) return;
+  taken.push({ x, half:30 });
   const r = Math.random();
-  if (!noPower && S.route <= 0 && S.t > 8 && r < 0.07) { S.items.push({ type:"power", lane, y }); return; }
-  if (r < 0.17) { S.items.push({ type:"bonus", lane, y, b:pick(BONUS) }); return; }
+  if (!noPower && S.route <= 0 && S.t > 8 && r < 0.07) { S.items.push({ type:"power", x, y }); return; }
+  if (r < 0.17) { S.items.push({ type:"bonus", x, y, b:pick(BONUS) }); return; }
   const sym = Math.random() < 0.62 ? pick(STOCKS) : pick(CRYPTO);
-  S.items.push({ type:"coin", lane, y, sym, spin:Math.random() * 6 });
+  S.items.push({ type:"coin", x, y, sym, spin:Math.random() * 6 });
 }
 
 /* ---------- Effects ---------- */
@@ -452,7 +475,7 @@ function dismiss(el) { if (!el || !el.isConnected) return; el.classList.add("out
 
 /* ---------- Collisions ---------- */
 function collect(it) {
-  const x = laneX(it.lane);
+  const x = it.x;
   if (it.type === "coin") {
     const m = MARKETS[it.sym];
     S.score += m.value; S.markets++;
@@ -486,7 +509,7 @@ function startRoute() {
   if (!routeToast || !routeToast.isConnected) routeToast = toast("Trade in INR, 24/7.", "route");
 }
 function hitBlock(it) {
-  const x = laneX(it.lane);
+  const x = it.x;
   if (S.route > 0) {
     it.dead = true; S.cleared++;
     S.score += 1000;
@@ -502,7 +525,7 @@ function hitBlock(it) {
   S.hits[it.p.label] = (S.hits[it.p.label] || 0) + 1;
   if (!reduceMotion) S.shake = 0.28;
   burst(x, it.y, COL.loss, 26, 300);
-  floatText(laneX(S.lane), playerY - 44, it.p.label, COL.loss);
+  floatText(S.px, S.py - 50, it.p.label, COL.loss);
   if (navigator.vibrate) try { navigator.vibrate(60); } catch (e) {}
   updateHud();
   if (S.lives <= 0) endRun();
@@ -521,7 +544,12 @@ function update(dt) {
 
   if (S.dist >= S.nextRow) { spawnRow(); S.nextRow = S.dist + Math.max(150, 215 - S.level * 6) + rnd(0, 70); }
 
-  if (S.kb) { const tx = laneX(S.lane); S.px += (tx - S.px) * Math.min(1, dt * 18); }
+  if (S.kb) {
+    const K = S.keys, v = 380 * dt;
+    const dxk = (K.right ? 1 : 0) - (K.left ? 1 : 0), dyk = (K.down ? 1 : 0) - (K.up ? 1 : 0);
+    S.px = clampX(S.px + dxk * v); S.py = clampY(S.py + dyk * v);
+  }
+  if (S.missTap > 0) S.missTap -= dt;
 
   if (S.route > 0) { S.route -= dt; if (S.route <= 0) { S.route = 0; dismiss(routeToast); routeToast = null; } }
   if (S.hurt > 0) S.hurt -= dt;
@@ -532,11 +560,10 @@ function update(dt) {
     it.y += dy;
     if (it.spin !== undefined) it.spin += dt * 3.2;
     if (it.dead) continue;
-    const ix = laneX(it.lane), dxp = Math.abs(ix - S.px);
+    const dxp = Math.abs(it.x - S.px), dyp = Math.abs(it.y - S.py);
     if (it.type === "block") {
-      if (dxp > (laneW - 14) / 2 + pr - 10) continue;
-      if (it.y + bh / 2 > playerY - pr + 6 && it.y - bh / 2 < playerY + pr - 6) hitBlock(it);
-    } else if (dxp < pr + 22 && Math.abs(it.y - playerY) < pr + 20) { it.dead = true; collect(it); }
+      if (dxp < it.w / 2 + pr - 8 && dyp < bh / 2 + pr - 8) hitBlock(it);
+    } else if (dxp < pr + 22 && dyp < pr + 20) { it.dead = true; collect(it); }
   }
   S.items = S.items.filter(it => !it.dead && it.y < H + 120);
 
@@ -575,13 +602,11 @@ function drawTrack(now) {
     ctx.fillStyle = COL.charcoal;
     ctx.fillRect(trackX - 1, 0, 1, H); ctx.fillRect(trackX + trackW, 0, 1, H);
   }
-  // dashed lane dividers scrolling with distance
-  const dash = 28, gap = 26, off = S.dist % (dash + gap);
+  // open surface: a scrolling dot field, no lanes
+  const step = 36, off = S.dist % step;
   ctx.fillStyle = COL.charcoal;
-  for (let l = 1; l < 3; l++) {
-    const x = trackX + laneW * l - 1;
-    for (let y = -dash + off; y < H; y += dash + gap) ctx.fillRect(x, y, 2, dash);
-  }
+  for (let y = -step + off; y < H; y += step)
+    for (let x = trackX + step / 2; x < trackX + trackW; x += step) ctx.fillRect(x - 1, y - 1, 2, 2);
   // Deep Azure speed ticks at the edges, denser as pace rises
   ctx.fillStyle = S.route > 0 ? COL.dark : COL.deep;
   const tick = 90 - S.level * 4, toff = (S.dist * 1.6) % tick;
@@ -620,9 +645,9 @@ function drawCoin(x, y, r, sym, spin) {
 }
 
 function drawItems(now) {
-  const bw = laneW - 14, bh = blockH(), cr = Math.min(24, laneW * 0.2);
+  const bh = blockH(), cr = Math.min(24, laneW * 0.2);
   for (const it of S.items) {
-    const x = laneX(it.lane), y = it.y;
+    const x = it.x, y = it.y, bw = it.w || 0;
     if (it.type === "block") {
       ctx.fillStyle = "rgba(229,72,77,0.14)";
       roundRect(ctx, x - bw/2, y - bh/2, bw, bh, 10); ctx.fill();
@@ -664,16 +689,18 @@ function drawItems(now) {
 }
 
 function drawPlayer(now) {
-  const x = S.px, y = playerY;
+  const x = S.px, y = S.py;
   if (S.mode === "play" && !S.held && !S.kb) {
     const pulse = (now / 1100) % 1;
     ctx.strokeStyle = COL.light; ctx.lineWidth = 2;
     ctx.globalAlpha = 1 - pulse; ctx.beginPath(); ctx.arc(x, y, 34 + pulse * 26, 0, 7); ctx.stroke(); ctx.globalAlpha = 1;
     ctx.fillStyle = COL.white; ctx.textAlign = "center"; ctx.textBaseline = "middle";
     ctx.font = `600 20px ${F_NUM}`;
+    if (S.missTap > 0) { ctx.globalAlpha = 0.6 + 0.4 * Math.sin(now / 60); }
     ctx.fillText(S.everHeld ? "Paused" : "Hold the mark", x, y - 92);
+    ctx.globalAlpha = 1;
     ctx.fillStyle = COL.light; ctx.font = `400 15px ${F_BODY}`;
-    ctx.fillText(S.everHeld ? "Put your finger back on it to keep running" : "Then slide to steer", x, y - 66);
+    ctx.fillText(S.everHeld ? "Put your finger back on the mark" : "Then move it anywhere", x, y - 66);
   }
   if (S.hurt > 0 && Math.floor(S.hurt * 12) % 2 === 0) return; // brief blink after a hit
   // the BL Route shield: Light Azure ring with a time arc
@@ -757,7 +784,7 @@ function show(name) {
 function setBestLine() { $("startBest").textContent = best > 0 ? "Best portfolio: " + rupees(best) : ""; }
 setBestLine();
 
-function start() { reset(); S.px = laneX(1); show(null); last = performance.now(); }
+function start() { reset(); S.px = laneX(1); S.py = playerY; show(null); last = performance.now(); }
 function pause() { if (S.mode !== "play") return; drag = null; S.held = false; S.mode = "pause"; show("pause"); }
 function resume() { if (S.mode !== "pause") return; S.mode = "play"; show(null); last = performance.now(); }
 
@@ -819,35 +846,34 @@ $("shareBtn").addEventListener("click", async () => {
 });
 
 /* ---------- Input ---------- */
-const minX = () => trackX + 34, maxX = () => trackX + trackW - 34;
-function move(d) {
-  if (S.mode !== "play") return;
-  if (!S.kb) { S.kb = true; S.lane = Math.round((S.px - trackX) / laneW - 0.5); }
-  S.lane = Math.max(0, Math.min(2, S.lane + d));
-}
+const clampX = x => Math.max(trackX + 34, Math.min(trackX + trackW - 34, x));
+const clampY = y => Math.max(hud.offsetHeight + 60, Math.min(H - 44, y));
+const KEYMAP = { ArrowLeft:"left", a:"left", A:"left", ArrowRight:"right", d:"right", D:"right",
+                 ArrowUp:"up", w:"up", W:"up", ArrowDown:"down", s:"down", S:"down" };
 addEventListener("keydown", e => {
   const k = e.key;
   if (S.mode === "play") {
-    if (k === "ArrowLeft" || k === "a" || k === "A") { move(-1); e.preventDefault(); }
-    else if (k === "ArrowRight" || k === "d" || k === "D") { move(1); e.preventDefault(); }
+    if (KEYMAP[k]) { S.keys[KEYMAP[k]] = true; S.kb = true; e.preventDefault(); }
     else if (k === "p" || k === "P" || k === "Escape") pause();
   } else if (S.mode === "pause" && (k === "p" || k === "P" || k === "Escape")) resume();
 });
-/* Hold the mark and drag: the mark follows the finger sideways, keeping the grab offset */
+addEventListener("keyup", e => { if (KEYMAP[e.key]) S.keys[KEYMAP[e.key]] = false; });
+/* Hold the mark: put a finger on it and it moves with the finger anywhere on the surface */
+const GRAB_R = 80;
 let drag = null;
 cv.addEventListener("pointerdown", e => {
   if (S.mode !== "play") return;
   e.preventDefault();
+  if (Math.hypot(e.clientX - S.px, e.clientY - S.py) > GRAB_R) { S.missTap = 0.6; return; } // must touch the mark
   try { cv.setPointerCapture(e.pointerId); } catch (_) {}
-  drag = { id:e.pointerId, off:S.px - e.clientX };
-  // grabbing near the mark picks it up exactly; anywhere else keeps the offset
-  if (Math.abs(S.px - e.clientX) < 60 && Math.abs(playerY - e.clientY) < 90) drag.off = S.px - e.clientX;
-  S.held = true; S.kb = false; S.everHeld = true;
+  drag = { id:e.pointerId, ox:S.px - e.clientX, oy:S.py - e.clientY };
+  S.held = true; S.kb = false; S.keys = {}; S.everHeld = true;
   last = performance.now();
 });
 cv.addEventListener("pointermove", e => {
   if (!drag || e.pointerId !== drag.id || S.mode !== "play") return;
-  S.px = Math.max(minX(), Math.min(maxX(), e.clientX + drag.off));
+  S.px = clampX(e.clientX + drag.ox);
+  S.py = clampY(e.clientY + drag.oy);
 });
 function release(e) {
   if (!drag || (e && e.pointerId !== drag.id)) return;
