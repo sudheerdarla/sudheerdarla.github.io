@@ -92,6 +92,7 @@
 
   .pausebtn{position:fixed;right:max(12px,calc(50% - 240px + 12px));bottom:calc(12px + env(safe-area-inset-bottom));width:40px;height:40px;border-radius:10px;border:1px solid var(--charcoal);background:var(--onyx2);display:none;align-items:center;justify-content:center;cursor:pointer}
   .pausebtn.on{display:flex}
+  @media (hover:none){.desk-only{display:none}.pausebtn.on{display:none}}
   .pausebtn svg{width:16px;height:16px;fill:var(--white)}
   @media (prefers-reduced-motion:reduce){.toast{animation:none}}
 </style>
@@ -138,7 +139,7 @@
     <h1 id="t1">Liquid Run</h1>
     <p class="tagline">Dodge the old way. Reach the world's markets.</p>
     <ul class="how">
-      <li><svg viewBox="0 0 24 24"><path d="M9 6l-6 6 6 6M15 6l6 6-6 6"/></svg><div><b>Move between three lanes.</b> <span class="kbd">←</span> <span class="kbd">→</span> or <span class="kbd">A</span> <span class="kbd">D</span>. On a phone, swipe or tap a side.</div></li>
+      <li><svg viewBox="0 0 24 24"><path d="M9 11V5.5a1.5 1.5 0 0 1 3 0V11M12 10.5V9a1.5 1.5 0 0 1 3 0v2M15 10.5a1.5 1.5 0 0 1 3 0V15a6 6 0 0 1-6 6h-.5a5.5 5.5 0 0 1-4.4-2.2L4.3 15a1.6 1.6 0 0 1 2.4-2.1L9 15"/></svg><div><b>Hold the BharatLiquid mark.</b> Keep your finger on it and slide left or right to steer. Lift your finger to pause.<span class="desk-only"> On a computer, drag with the mouse or use <span class="kbd">←</span> <span class="kbd">→</span>.</span></div></li>
       <li><svg class="red" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M8 12h8"/></svg><div><b>Dodge the red blocks.</b> Fees, delays and limits. Each hit costs one of your 3 lives.</div></li>
       <li><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v10M9 10h6"/></svg><div><b>Collect global markets.</b> Stocks and crypto add to your portfolio in ₹. Fill the meter for a free BL Route.</div></li>
       <li><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="2"/><path d="M12 3v4M12 17v4M3 12h4M17 12h4M5.6 5.6l2.8 2.8M15.6 15.6l2.8 2.8M5.6 18.4l2.8-2.8M15.6 8.4l2.8-2.8"/></svg><div><b>Grab the BL Route.</b> 5 seconds where obstacles dissolve on contact.</div></li>
@@ -368,7 +369,7 @@ function resize() {
   trackW = Math.min(W, 480);
   trackX = (W - trackW) / 2;
   laneW = trackW / 3;
-  playerY = H - Math.max(110, Math.min(160, H * 0.18)) - (parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--sab")) || 0);
+  playerY = H - Math.max(150, Math.min(210, H * 0.24)) - (parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--sab")) || 0);
 }
 addEventListener("resize", resize);
 resize();
@@ -378,7 +379,8 @@ const laneX = i => trackX + laneW * (i + 0.5);
 const S = {
   mode:"start", t:0, lives:3, score:0, speed:0, level:0,
   lane:1, px:0, dist:0, nextRow:0, items:[], particles:[], floats:[],
-  route:0, hurt:0, shake:0, meter:0, collected:{}, hits:{}, cleared:0, markets:0, lastLevelAt:0
+  route:0, hurt:0, shake:0, meter:0, collected:{}, hits:{}, cleared:0, markets:0, lastLevelAt:0,
+  held:false, kb:false, everHeld:false
 };
 const BASE_SPEED = 250, STEP = 0.12, MAX_LEVEL = 10, ROUTE_TIME = 5;
 let best = 0;
@@ -388,7 +390,8 @@ function reset() {
   Object.assign(S, {
     mode:"play", t:0, lives:3, score:0, speed:BASE_SPEED, level:0,
     lane:1, px:laneX(1), dist:0, nextRow:220, items:[], particles:[], floats:[],
-    route:0, hurt:0, shake:0, meter:0, collected:{}, hits:{}, cleared:0, markets:0, lastLevelAt:0
+    route:0, hurt:0, shake:0, meter:0, collected:{}, hits:{}, cleared:0, markets:0, lastLevelAt:0,
+    held:false, kb:false, everHeld:false
   });
   toastsEl.innerHTML = ""; routeToast = null;
   updateHud(true);
@@ -518,8 +521,7 @@ function update(dt) {
 
   if (S.dist >= S.nextRow) { spawnRow(); S.nextRow = S.dist + Math.max(150, 215 - S.level * 6) + rnd(0, 70); }
 
-  const tx = laneX(S.lane);
-  S.px += (tx - S.px) * Math.min(1, dt * 18);
+  if (S.kb) { const tx = laneX(S.lane); S.px += (tx - S.px) * Math.min(1, dt * 18); }
 
   if (S.route > 0) { S.route -= dt; if (S.route <= 0) { S.route = 0; dismiss(routeToast); routeToast = null; } }
   if (S.hurt > 0) S.hurt -= dt;
@@ -530,11 +532,11 @@ function update(dt) {
     it.y += dy;
     if (it.spin !== undefined) it.spin += dt * 3.2;
     if (it.dead) continue;
-    const ix = laneX(it.lane);
-    if (Math.abs(ix - S.px) > laneW * 0.42) continue;
+    const ix = laneX(it.lane), dxp = Math.abs(ix - S.px);
     if (it.type === "block") {
+      if (dxp > (laneW - 14) / 2 + pr - 10) continue;
       if (it.y + bh / 2 > playerY - pr + 6 && it.y - bh / 2 < playerY + pr - 6) hitBlock(it);
-    } else if (Math.abs(it.y - playerY) < pr + 20) { it.dead = true; collect(it); }
+    } else if (dxp < pr + 22 && Math.abs(it.y - playerY) < pr + 20) { it.dead = true; collect(it); }
   }
   S.items = S.items.filter(it => !it.dead && it.y < H + 120);
 
@@ -663,6 +665,16 @@ function drawItems(now) {
 
 function drawPlayer(now) {
   const x = S.px, y = playerY;
+  if (S.mode === "play" && !S.held && !S.kb) {
+    const pulse = (now / 1100) % 1;
+    ctx.strokeStyle = COL.light; ctx.lineWidth = 2;
+    ctx.globalAlpha = 1 - pulse; ctx.beginPath(); ctx.arc(x, y, 34 + pulse * 26, 0, 7); ctx.stroke(); ctx.globalAlpha = 1;
+    ctx.fillStyle = COL.white; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    ctx.font = `600 20px ${F_NUM}`;
+    ctx.fillText(S.everHeld ? "Paused" : "Hold the mark", x, y - 92);
+    ctx.fillStyle = COL.light; ctx.font = `400 15px ${F_BODY}`;
+    ctx.fillText(S.everHeld ? "Put your finger back on it to keep running" : "Then slide to steer", x, y - 66);
+  }
   if (S.hurt > 0 && Math.floor(S.hurt * 12) % 2 === 0) return; // brief blink after a hit
   // the BL Route shield: Light Azure ring with a time arc
   if (S.route > 0) {
@@ -715,9 +727,6 @@ function draw(now) {
 /* Start-screen backdrop: the track idles behind the menu */
 function drawAttract(now) {
   S.dist += 1.2;
-  ctx.globalAlpha = 0.5;
-  drawSun(ctx, laneX(1), playerY, 46, COL.white);
-  ctx.globalAlpha = 1;
 }
 
 /* ---------- HUD ---------- */
@@ -748,8 +757,8 @@ function show(name) {
 function setBestLine() { $("startBest").textContent = best > 0 ? "Best portfolio: " + rupees(best) : ""; }
 setBestLine();
 
-function start() { reset(); show(null); last = performance.now(); }
-function pause() { if (S.mode !== "play") return; S.mode = "pause"; show("pause"); }
+function start() { reset(); S.px = laneX(1); show(null); last = performance.now(); }
+function pause() { if (S.mode !== "play") return; drag = null; S.held = false; S.mode = "pause"; show("pause"); }
 function resume() { if (S.mode !== "pause") return; S.mode = "play"; show(null); last = performance.now(); }
 
 function coinChip(sym, n) {
@@ -810,7 +819,12 @@ $("shareBtn").addEventListener("click", async () => {
 });
 
 /* ---------- Input ---------- */
-function move(d) { if (S.mode !== "play") return; S.lane = Math.max(0, Math.min(2, S.lane + d)); }
+const minX = () => trackX + 34, maxX = () => trackX + trackW - 34;
+function move(d) {
+  if (S.mode !== "play") return;
+  if (!S.kb) { S.kb = true; S.lane = Math.round((S.px - trackX) / laneW - 0.5); }
+  S.lane = Math.max(0, Math.min(2, S.lane + d));
+}
 addEventListener("keydown", e => {
   const k = e.key;
   if (S.mode === "play") {
@@ -819,16 +833,29 @@ addEventListener("keydown", e => {
     else if (k === "p" || k === "P" || k === "Escape") pause();
   } else if (S.mode === "pause" && (k === "p" || k === "P" || k === "Escape")) resume();
 });
-let tStart = null;
-cv.addEventListener("pointerdown", e => { if (S.mode === "play") tStart = { x:e.clientX, y:e.clientY, t:performance.now() }; });
-cv.addEventListener("pointerup", e => {
-  if (S.mode !== "play" || !tStart) return;
-  const dx = e.clientX - tStart.x, dy = e.clientY - tStart.y;
-  if (Math.abs(dx) > 24 && Math.abs(dx) > Math.abs(dy)) move(dx > 0 ? 1 : -1);      // swipe
-  else if (Math.abs(dx) < 12 && Math.abs(dy) < 12) move(e.clientX < S.px ? -1 : 1);  // tap a side of the player
-  tStart = null;
+/* Hold the mark and drag: the mark follows the finger sideways, keeping the grab offset */
+let drag = null;
+cv.addEventListener("pointerdown", e => {
+  if (S.mode !== "play") return;
+  e.preventDefault();
+  try { cv.setPointerCapture(e.pointerId); } catch (_) {}
+  drag = { id:e.pointerId, off:S.px - e.clientX };
+  // grabbing near the mark picks it up exactly; anywhere else keeps the offset
+  if (Math.abs(S.px - e.clientX) < 60 && Math.abs(playerY - e.clientY) < 90) drag.off = S.px - e.clientX;
+  S.held = true; S.kb = false; S.everHeld = true;
+  last = performance.now();
 });
-cv.addEventListener("pointercancel", () => { tStart = null; });
+cv.addEventListener("pointermove", e => {
+  if (!drag || e.pointerId !== drag.id || S.mode !== "play") return;
+  S.px = Math.max(minX(), Math.min(maxX(), e.clientX + drag.off));
+});
+function release(e) {
+  if (!drag || (e && e.pointerId !== drag.id)) return;
+  drag = null; S.held = false;
+}
+cv.addEventListener("pointerup", release);
+cv.addEventListener("pointercancel", release);
+cv.addEventListener("lostpointercapture", release);
 document.addEventListener("visibilitychange", () => { if (document.hidden) pause(); });
 addEventListener("blur", () => pause());
 
@@ -836,7 +863,7 @@ addEventListener("blur", () => pause());
 let last = performance.now();
 function frame(now) {
   const dt = Math.min(0.05, (now - last) / 1000); last = now;
-  if (S.mode === "play") update(dt);
+  if (S.mode === "play" && (S.held || S.kb)) update(dt);
   draw(now);
   requestAnimationFrame(frame);
 }
