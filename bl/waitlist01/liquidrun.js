@@ -22,6 +22,22 @@
     var gw = w < 640 ? w : Math.min(460, w - 96);
     root.style.setProperty('--lr-gw', gw + 'px');
     root.style.setProperty('--lr-shift', (w < 640 ? w / 2 : gw / 2) + 'px');
+    var nav = document.querySelector('.top');
+    root.style.setProperty('--lr-top', (nav ? Math.round(nav.getBoundingClientRect().bottom) : 0) + 'px');
+  }
+
+  // the parts of the page under the game: everything except the navbar
+  function blocked() { return Array.prototype.filter.call(page.children, function (el) { return !el.classList.contains('top'); }); }
+
+  // copies restart their CSS animations; line them up with the live page so the ring doesn't jump
+  function syncMotion(wrap) {
+    var src = page.querySelectorAll('*'), dst = wrap.firstChild.querySelectorAll('*');
+    for (var i = 0; i < src.length && i < dst.length; i++) {
+      var a = src[i].getAnimations ? src[i].getAnimations() : [];
+      if (!a.length) continue;
+      var b = dst[i].getAnimations();
+      for (var j = 0; j < b.length && j < a.length; j++) { try { b[j].currentTime = a[j].currentTime; } catch (e) {} }
+    }
   }
 
   function make(cls, tag) { var el = document.createElement(tag || 'div'); el.className = cls; return el; }
@@ -32,15 +48,18 @@
     clearTimers();
     size();
 
-    // The left half is a still copy of the page; the real page stays live as the right half.
-    var left = make('lr-half lr-half--left');
-    var copy = page.cloneNode(true);
-    copy.removeAttribute('id');
-    copy.querySelectorAll('[id]').forEach(function (el) { el.removeAttribute('id'); });
-    left.appendChild(copy);
-    left.setAttribute('aria-hidden', 'true');
-    left.inert = true;
-
+    // Each half is a copy of the page, clipped to below the navbar. The real page and its navbar stay put.
+    function half(side) {
+      var wrap = make('lr-half lr-half--' + side);
+      var copy = page.cloneNode(true);
+      copy.querySelectorAll('[id]').forEach(function (el) { el.removeAttribute('id'); });
+      wrap.appendChild(copy);
+      wrap.setAttribute('aria-hidden', 'true');
+      wrap.inert = true;
+      return wrap;
+    }
+    var left = half('left'), right = half('right');
+    var back = make('lr-back');
     var dim = make('lr-dim');
     dim.addEventListener('click', close);
     var seam = make('lr-seam');
@@ -51,12 +70,13 @@
     iframe = document.createElement('iframe');
     iframe.title = 'Liquid Run';
     iframe.src = GAME_URL;
-    iframe.allow = 'autoplay; fullscreen';
+    iframe.allow = 'autoplay; fullscreen; clipboard-write';
     stage.appendChild(iframe);
 
-    nodes = [left, dim, seam, stage];
+    nodes = [back, left, right, dim, seam, stage];
     nodes.forEach(function (n) { document.body.appendChild(n); });
-    page.inert = true;
+    syncMotion(left); syncMotion(right);
+    blocked().forEach(function (el) { el.inert = true; });
     root.classList.add('lr-split');
 
     var loaded = false, parted = false;
@@ -91,7 +111,7 @@
           root.classList.remove('lr-split');
           nodes.forEach(function (n) { n.remove(); });
           nodes = []; iframe = null;
-          page.inert = false;
+          blocked().forEach(function (el) { el.inert = false; });
           busy = false;
           if (lastFocus && lastFocus.focus) lastFocus.focus({ preventScroll: true });
         }, SEAM_MS);

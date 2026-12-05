@@ -11,22 +11,27 @@
 @media (max-width: 480px) { .pill--ghost { height: 42px; padding: 0 18px; } }
 
 /* Split state */
-:root { --lr-shift: 0px; --lr-ms: 700ms; --lr-ease: cubic-bezier(.72, 0, .18, 1); }
+:root { --lr-shift: 0px; --lr-top: 0px; --lr-ms: 700ms; --lr-ease: cubic-bezier(.72, 0, .18, 1); }
 
 .lr-half {
   position: fixed; inset: 0; z-index: 30;
   transition: transform var(--lr-ms) var(--lr-ease);
   will-change: transform;
 }
-.lr-half--left { clip-path: inset(0 50% 0 0); pointer-events: none; }
-html.lr-open .lr-half--left { transform: translateX(calc(var(--lr-shift) * -1)); }
+/* Two copies of the page, each showing one half of everything below the navbar.
+   The navbar itself never moves: the copies are clipped to start under it. */
+.lr-half { pointer-events: none; }
+.lr-half--left  { clip-path: inset(var(--lr-top) 50% 0 0); }
+.lr-half--right { clip-path: inset(var(--lr-top) 0 0 50%); }
+html.lr-open .lr-half--left  { transform: translateX(calc(var(--lr-shift) * -1)); }
+html.lr-open .lr-half--right { transform: translateX(var(--lr-shift)); }
 
-/* the real page becomes the right half, so its own motion keeps running */
-html.lr-split body > .page { clip-path: inset(0 0 0 50%); transition: transform var(--lr-ms) var(--lr-ease); will-change: transform; }
-html.lr-open body > .page { transform: translateX(var(--lr-shift)); }
+/* keep the navbar (and its language menu) above the split */
+html.lr-split .top { z-index: 45; }
+@media (min-width: 861px) { html.lr-split .top { position: relative; } }
 
 .lr-seam {
-  position: fixed; top: 0; bottom: 0; left: 50%; z-index: 41; width: 2px; margin-left: -1px;
+  position: fixed; top: var(--lr-top); bottom: 0; left: 50%; z-index: 41; width: 2px; margin-left: -1px;
   background: #BFD8E3; transform: scaleY(0); transform-origin: 50% 50%;
   transition: transform 260ms var(--lr-ease), opacity 300ms ease;
   pointer-events: none;
@@ -35,7 +40,7 @@ html.lr-seam-on .lr-seam { transform: scaleY(1); }
 html.lr-open .lr-seam { opacity: 0; }
 
 .lr-stage {
-  position: fixed; top: 0; bottom: 0; left: 50%; z-index: 40;
+  position: fixed; top: var(--lr-top); bottom: 0; left: 50%; z-index: 40;
   width: var(--lr-gw); margin-left: calc(var(--lr-gw) / -2);
   background: #000;
   clip-path: inset(0 50% 0 50%);
@@ -49,7 +54,9 @@ html.lr-open .lr-stage { clip-path: inset(0 0 0 0); }
 html.lr-ready .lr-stage iframe { opacity: 1; transform: none; }
 
 /* the parted halves dim a touch so the game reads first */
-.lr-dim { position: fixed; inset: 0; z-index: 35; background: #000; opacity: 0; pointer-events: none; transition: opacity var(--lr-ms) ease; }
+/* solid ground under the parting halves, so nothing from the live page shows through */
+.lr-back { position: fixed; inset: var(--lr-top) 0 0 0; z-index: 29; background: #000; }
+.lr-dim { position: fixed; inset: var(--lr-top) 0 0 0; z-index: 35; background: #000; opacity: 0; pointer-events: none; transition: opacity var(--lr-ms) ease; }
 html.lr-open .lr-dim { opacity: .45; pointer-events: auto; }
 
 @media (prefers-reduced-motion: reduce) {
