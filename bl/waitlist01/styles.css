@@ -299,3 +299,27 @@ html[lang="te"] .title { font-size: calc(var(--fs-display) * 0.84); }
 .top .pill--black .arrow { filter: invert(1); }
 .top .lang__btn { border-color: rgba(255, 255, 255, 0.28); color: rgba(255, 255, 255, 0.85); }
 .top .lang__btn:hover, .top .lang__btn[aria-expanded="true"] { background: rgba(255, 255, 255, 0.12); border-color: rgba(255, 255, 255, 0.5); color: var(--paper); }
+
+/* Footer: X, legal name and privacy policy on the left; the risk line on the right */
+.foot__inner { width: 100%; justify-content: space-between; gap: 24px; padding: 0 calc(var(--gutter) + 9px); color: rgba(255, 255, 255, 0.72); }
+.foot__left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.foot__left p { white-space: nowrap; }
+.foot__link { color: var(--paper); white-space: nowrap; }
+.foot__link:hover { text-decoration: underline; text-underline-offset: 3px; }
+.foot__risk { color: rgba(255, 255, 255, 0.85); text-align: right; }
+
+/* The ring, 20% smaller, still centred on the card's right edge */
+.ring { width: calc(var(--rw) * .8); right: calc(var(--rw) * .8 * -0.5); top: calc(50% - var(--rw) * .8 * 0.42); }
+
+@media (max-width: 860px) {
+  :root { --foot: 70px; }
+  .foot { height: auto; min-height: var(--foot); padding: 10px var(--gutter) calc(10px + env(safe-area-inset-bottom)); }
+  .foot__inner { flex-direction: column-reverse; gap: 4px; padding: 0 40px; text-align: center; }
+  .foot__left { gap: 6px; }
+  .foot__risk { text-align: center; max-width: 300px; }
+  .foot .lang { top: auto; bottom: calc(10px + env(safe-area-inset-bottom)); transform: none; }
+  .ring { width: calc(var(--rw) * .8); top: auto; right: calc(var(--rw) * .8 * -0.42); bottom: calc(var(--rw) * .8 * -0.42); }
+}
+@media (max-width: 960px) and (max-height: 520px) and (orientation: landscape) {
+  .ring { top: calc(50% - var(--rw) * .8 * 0.42); bottom: auto; right: calc(var(--rw) * .8 * -0.5); }
+}
