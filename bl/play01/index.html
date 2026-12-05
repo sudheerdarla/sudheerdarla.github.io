@@ -1,0 +1,588 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BL Play — gamified trading concepts · BharatLiquid</title>
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Inter:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,300;6..72,400&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#202120;--text:#505050;--muted:#6b6b6b;--faint:#9c9c9c;--line:#efefef;--line-2:#e5e7eb;
+  --soft:#f9f9f9;--slate:#f1f4f8;--indigo:#4f39f6;--indigo-soft:#eef0ff;--green:#3e7f00;--green-2:#15803d;
+  --red:#c8372d;--red-soft:#fdecea;--orange:#b54708;--peach:#fcecda;--mint:#e7fded;--lilac:#d7caf2;--lav:#f6f2fa;--sky:#c0e6ff;
+  --serif:"Newsreader",Georgia,serif;--sans:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;--mono:"DM Mono",ui-monospace,monospace;
+}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:#fff;color:var(--ink);font-family:var(--sans);-webkit-font-smoothing:antialiased}
+p,h1,h2,h3,h4,ul,ol{margin:0}ul,ol{padding:0;list-style:none}
+.wrap{max-width:1280px;margin:0 auto;padding:0 64px}
+.display{font-family:var(--serif);font-weight:300;letter-spacing:-1.2px}
+.eyebrow{font-size:12px;letter-spacing:1.2px;text-transform:uppercase;color:var(--muted)}
+.lede{font-size:18px;line-height:27px;color:var(--text)}
+
+/* Intro */
+.intro{padding:72px 0 40px;border-bottom:1px solid var(--line)}
+.intro__top{display:flex;justify-content:space-between;align-items:center;margin-bottom:48px}
+.intro h1{font-size:64px;line-height:66px;margin:14px 0 18px}
+.intro .lede{max-width:760px}
+.promise{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:40px}
+.promise div{background:var(--soft);border-radius:16px;padding:18px 20px;font-size:14px;line-height:21px;color:var(--text)}
+.promise b{display:block;color:var(--ink);font-weight:500;margin-bottom:4px}
+
+/* Idea section */
+.idea{padding:72px 0;border-bottom:1px solid var(--line)}
+.idea--lav{background:var(--lav)}
+.idea--mint{background:#f3fbf5}
+.idea--peach{background:#fdf7f0}
+.idea__grid{display:grid;grid-template-columns:360px 1fr;gap:56px;align-items:start}
+.idea__num{font-family:var(--mono);font-size:13px;color:var(--muted)}
+.idea h2{font-size:48px;line-height:50px;margin:10px 0 6px}
+.idea__tag{font-family:var(--serif);font-size:22px;color:var(--text);margin-bottom:20px}
+.idea p.body{font-size:15px;line-height:23px;color:var(--text);margin-bottom:20px}
+.how{display:flex;flex-direction:column;gap:10px;margin-bottom:22px}
+.how li{font-size:14px;line-height:20px;color:var(--text);padding-left:22px;position:relative}
+.how li::before{content:"";position:absolute;left:4px;top:7px;width:7px;height:7px;border-radius:50%;background:var(--indigo)}
+.how b{color:var(--ink);font-weight:500}
+.trust{background:#fff;border-radius:14px;padding:14px 16px;box-shadow:0 0 0 .5px rgba(74,74,74,.25)}
+.trust h4{font-size:12px;letter-spacing:1px;text-transform:uppercase;color:var(--green-2);font-weight:500;margin-bottom:8px;display:flex;gap:6px;align-items:center}
+.trust li{font-size:13px;line-height:19px;color:var(--text);margin-top:5px}
+.phones{display:flex;gap:32px;justify-content:flex-end}
+.cap{font-size:12px;color:var(--muted);text-align:center;margin-top:12px}
+
+/* Phone */
+.phone{width:360px;height:740px;border-radius:48px;background:#111;padding:10px;box-shadow:0 30px 60px -30px rgba(20,17,14,.45),0 0 0 1px #000}
+.screen{width:100%;height:100%;border-radius:39px;overflow:hidden;background:#fff;position:relative;display:flex;flex-direction:column;font-size:13px}
+.sb{height:44px;display:flex;justify-content:space-between;align-items:center;padding:0 26px 0 30px;font-weight:600;font-size:14px;flex:none}
+.sb i{display:inline-block;width:22px;height:11px;border:1.5px solid currentColor;border-radius:3px;position:relative;opacity:.9}
+.sb i::after{content:"";position:absolute;inset:1.5px;right:4px;background:currentColor;border-radius:1px}
+.island{position:absolute;top:11px;left:50%;transform:translateX(-50%);width:110px;height:30px;border-radius:20px;background:#000}
+.apphead{display:flex;justify-content:space-between;align-items:center;padding:6px 16px 10px;flex:none}
+.apphead img{height:16px;width:auto}
+.realchip{display:flex;align-items:center;gap:6px;background:#fff;border-radius:999px;padding:5px 10px 5px 8px;font-size:11.5px;font-weight:500;box-shadow:0 0 0 .5px rgba(74,74,74,.3)}
+.realchip .dot{width:7px;height:7px;border-radius:50%;background:#22a447;box-shadow:0 0 0 3px #e3f6e8}
+.realchip span{color:var(--muted);font-weight:400}
+.limitbar{margin:0 16px 10px;background:var(--slate);border-radius:12px;padding:8px 10px;display:flex;align-items:center;gap:8px;font-size:11px;color:var(--text);flex:none}
+.limitbar .bar{flex:1;height:5px;border-radius:5px;background:#dfe4ea;overflow:hidden}
+.limitbar .bar i{display:block;height:100%;background:var(--green-2);border-radius:5px}
+.limitbar b{color:var(--ink);font-weight:500}
+.tabbar{margin-top:auto;height:74px;border-top:1px solid var(--line);display:flex;justify-content:space-around;padding-top:10px;font-size:10px;color:var(--faint);flex:none;background:#fff}
+.tabbar div{display:flex;flex-direction:column;align-items:center;gap:4px}
+.tabbar s{display:block;width:20px;height:20px;border-radius:6px;background:#e6e6e6;text-decoration:none}
+.tabbar .on{color:var(--ink);font-weight:500}.tabbar .on s{background:var(--ink)}
+.homeind{position:absolute;bottom:7px;left:50%;transform:translateX(-50%);width:120px;height:4px;border-radius:4px;background:#111}
+
+.btn{display:flex;align-items:center;justify-content:center;background:var(--ink);color:#fff;border-radius:999px;height:48px;font-weight:500;font-size:14.5px}
+.btn small{font-weight:400;opacity:.7;margin-left:6px}
+.ghost{display:flex;align-items:center;justify-content:center;height:40px;border-radius:999px;font-size:13px;color:var(--ink);box-shadow:0 0 0 .5px rgba(74,74,74,.35);background:#fff}
+.mono{font-family:var(--mono)}
+.up{color:var(--green)}.down{color:var(--red)}
+.k{color:var(--muted)}
+
+/* Sheet */
+.dim{position:absolute;inset:0;background:rgba(20,20,20,.38)}
+.sheet{position:absolute;left:0;right:0;bottom:0;background:#fff;border-radius:26px 26px 0 0;padding:10px 18px 26px}
+.grab{width:38px;height:5px;border-radius:5px;background:#ddd;margin:0 auto 12px}
+.row{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid var(--line);font-size:13px}
+.row:last-child{border-bottom:0}
+.row .v{font-weight:500}
+.maxloss{background:var(--red-soft);border-radius:14px;padding:12px 14px;display:flex;justify-content:space-between;align-items:center;margin:12px 0 10px}
+.maxloss p{font-size:12px;color:#8a2a22}
+.maxloss b{font-family:var(--mono);font-size:20px;color:var(--red);font-weight:500}
+.fine{font-size:10.5px;line-height:15px;color:var(--muted);text-align:center;margin-top:10px}
+
+/* ---------- Idea 1: Passport ---------- */
+.map{position:relative;flex:1;background:linear-gradient(180deg,#f6f2fa 0%,#eef3fb 55%,#f3fbf5 100%);overflow:hidden}
+.map svg.path{position:absolute;inset:0}
+.stop{position:absolute;display:flex;align-items:center;gap:9px}
+.stop .st{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font-family:var(--serif);font-size:19px;background:#fff;box-shadow:0 0 0 .5px rgba(74,74,74,.3),0 6px 14px -8px rgba(0,0,0,.35);flex:none}
+.stop.done .st{background:var(--ink);color:#fff}
+.stop.now .st{background:var(--indigo);color:#fff;box-shadow:0 0 0 6px rgba(79,57,246,.16),0 0 0 12px rgba(79,57,246,.07)}
+.stop.lock .st{background:#f1f1f1;color:#b5b5b5}
+.stop .lab{font-size:11.5px;line-height:15px}
+.stop .lab b{display:block;font-weight:600;font-size:12.5px}
+.stop .lab span{color:var(--muted)}
+.stop.lock .lab{opacity:.65}
+.stamp{position:absolute;right:16px;top:12px;background:#fff;border-radius:12px;padding:8px 10px;font-size:11px;box-shadow:0 0 0 .5px rgba(74,74,74,.25)}
+.stamp b{font-family:var(--serif);font-size:18px;font-weight:400;display:block}
+.mission{margin:-6px 12px 10px;position:relative;background:#fff;border-radius:20px;padding:14px;box-shadow:0 10px 30px -14px rgba(20,17,14,.35),0 0 0 .5px rgba(74,74,74,.2);flex:none}
+.mission .t{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.pill{display:inline-flex;align-items:center;gap:5px;border-radius:999px;padding:3px 9px;font-size:10.5px;font-weight:500;white-space:nowrap}
+.pill--indigo{background:var(--indigo-soft);color:var(--indigo)}
+.pill--mint{background:var(--mint);color:var(--green-2)}
+.pill--peach{background:var(--peach);color:var(--orange)}
+.pill--slate{background:var(--slate);color:var(--text)}
+.pill--red{background:var(--red-soft);color:var(--red)}
+.mission h3{font-family:var(--serif);font-weight:400;font-size:21px;line-height:24px;margin-bottom:4px}
+.mission p{font-size:12px;line-height:17px;color:var(--text);margin-bottom:10px}
+.prog{display:flex;gap:5px;margin-bottom:12px}.prog i{flex:1;height:5px;border-radius:4px;background:#e8e8e8}.prog i.on{background:var(--indigo)}
+
+/* ---------- Idea 2: Garden ---------- */
+.garden{flex:1;background:linear-gradient(180deg,#eaf6ff 0%,#f3fbf5 38%,#e3f3e4 100%);position:relative;overflow:hidden}
+.gsum{padding:2px 18px 0}
+.gsum .k{font-size:11px}
+.gsum h3{font-family:var(--serif);font-weight:300;font-size:34px;letter-spacing:-.8px;line-height:38px}
+.gsum .d{font-size:12px}
+.weather{position:absolute;right:14px;top:104px;background:rgba(255,255,255,.85);border-radius:12px;padding:7px 10px;font-size:10.5px;line-height:14px;text-align:right;box-shadow:0 0 0 .5px rgba(74,74,74,.2)}
+.weather b{display:block;font-size:11.5px;color:var(--ink)}
+.plots{position:absolute;left:14px;right:14px;bottom:14px;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.plot{background:rgba(255,255,255,.78);backdrop-filter:blur(4px);border-radius:18px;padding:8px 10px 10px;position:relative;box-shadow:0 0 0 .5px rgba(74,74,74,.18)}
+.plot svg{display:block;margin:0 auto}
+.plot .n{display:flex;justify-content:space-between;font-size:11.5px;font-weight:600;margin-top:4px}
+.plot .s{display:flex;justify-content:space-between;font-size:10.5px;color:var(--muted);margin-top:2px}
+.plot .tagline{display:flex;gap:4px;margin-top:6px;flex-wrap:wrap}
+.plot .tagline .pill{font-size:9.5px;padding:2px 7px}
+.plot--empty{display:grid;place-items:center;text-align:center;border:1.5px dashed #9fc7a5;background:rgba(255,255,255,.45);color:var(--green-2);font-weight:500;font-size:12px}
+.plot--empty b{display:block;font-size:26px;font-weight:300;line-height:28px}
+.seedpick{display:flex;gap:8px;margin:4px 0 12px}
+.seedpick div{flex:1;border-radius:12px;padding:8px 6px;text-align:center;font-size:12px;font-weight:500;box-shadow:0 0 0 .5px rgba(74,74,74,.3)}
+.seedpick div.on{box-shadow:0 0 0 1.5px var(--ink);background:var(--soft)}
+.seedpick small{display:block;font-weight:400;color:var(--muted);font-size:10px}
+.ctrl{margin-bottom:12px}
+.ctrl .l{display:flex;justify-content:space-between;font-size:12px;margin-bottom:6px}
+.ctrl .l b{font-weight:600}
+.track{height:6px;border-radius:6px;background:#eee;position:relative}
+.track i{position:absolute;left:0;top:0;bottom:0;border-radius:6px}
+.track u{position:absolute;top:50%;width:18px;height:18px;margin:-9px 0 0 -9px;border-radius:50%;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.25),0 0 0 .5px rgba(0,0,0,.2)}
+.ctrl .h{font-size:10.5px;color:var(--muted);margin-top:6px}
+
+/* ---------- Idea 3: Rounds ---------- */
+.dark .screen{background:#0f1020;color:#fff}
+.dark .sb{color:#fff}
+.dark .homeind{background:#fff}
+.dark .realchip{background:#1c1e33;color:#fff;box-shadow:0 0 0 .5px rgba(255,255,255,.15)}
+.dark .realchip span{color:#a3a6c2}
+.dark .realchip .dot{box-shadow:0 0 0 3px rgba(34,164,71,.25)}
+.lobby{padding:0 16px;flex:1;display:flex;flex-direction:column;gap:10px}
+.rhead h3{font-family:var(--serif);font-weight:300;font-size:30px;letter-spacing:-.6px;line-height:34px}
+.rhead p{font-size:12px;color:#a3a6c2}
+.rcard{background:#1a1c31;border-radius:18px;padding:12px;box-shadow:0 0 0 .5px rgba(255,255,255,.08)}
+.rcard .top{display:flex;align-items:center;gap:10px}
+.logo{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;font-weight:600;font-size:13px;flex:none}
+.rcard .nm{flex:1}
+.rcard .nm b{display:block;font-size:13.5px}
+.rcard .nm span{font-size:11px;color:#a3a6c2}
+.rcard .px{text-align:right;font-family:var(--mono);font-size:12.5px}
+.rcard .px span{display:block;font-size:10.5px}
+.call{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.call div{height:38px;border-radius:12px;display:flex;align-items:center;justify-content:center;gap:6px;font-weight:600;font-size:13px}
+.call .u{background:rgba(52,199,89,.14);color:#5ee08a}
+.call .d{background:rgba(255,99,90,.14);color:#ff8a80}
+.rmeta{display:flex;justify-content:space-between;font-size:10.5px;color:#a3a6c2;margin-top:8px}
+.league{background:linear-gradient(135deg,#2a1f6e,#1a1c31);border-radius:18px;padding:12px;box-shadow:0 0 0 .5px rgba(255,255,255,.1)}
+.league .lt{display:flex;justify-content:space-between;align-items:center;font-size:12px;margin-bottom:8px}
+.league .lt b{font-size:13px}
+.lrow{display:flex;align-items:center;gap:8px;font-size:12px;padding:5px 0}
+.lrow .r{width:18px;color:#a3a6c2;font-family:var(--mono)}
+.lrow .av{width:22px;height:22px;border-radius:50%;flex:none}
+.lrow .nm{flex:1}
+.lrow .sc{font-family:var(--mono)}
+.lrow.me{background:rgba(255,255,255,.07);border-radius:10px;padding:5px 6px;margin:0 -6px}
+.live{flex:1;display:flex;flex-direction:column;padding:0 16px}
+.timer{display:flex;align-items:center;gap:14px;margin:4px 0 10px}
+.ring{width:62px;height:62px;flex:none;position:relative}
+.ring b{position:absolute;inset:0;display:grid;place-items:center;font-family:var(--mono);font-size:12.5px;font-weight:500}
+.pnl{font-family:var(--serif);font-size:40px;font-weight:300;letter-spacing:-1px;line-height:42px;color:#5ee08a}
+.chartbox{background:#15172b;border-radius:18px;padding:10px 8px 6px;position:relative;box-shadow:0 0 0 .5px rgba(255,255,255,.08)}
+.chartbox .lg{position:absolute;right:12px;font-size:10px;font-family:var(--mono);padding:2px 6px;border-radius:6px}
+.guard{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
+.guard div{background:#1a1c31;border-radius:14px;padding:10px 12px;font-size:11px;color:#a3a6c2}
+.guard b{display:block;font-family:var(--mono);font-size:16px;font-weight:500;margin-top:2px}
+.streak{display:flex;align-items:center;gap:10px;background:rgba(79,57,246,.18);border-radius:14px;padding:10px 12px;font-size:11.5px;line-height:15px;color:#d7d2ff;margin-bottom:10px}
+.streak .dots{display:flex;gap:3px}.streak .dots i{width:8px;height:16px;border-radius:3px;background:#7c6dff}.streak .dots i.off{background:#3a3666}
+.btn--light{background:#fff;color:#0f1020}
+.dark .fine{color:#8b8ea8}
+
+/* Pros / cons */
+.pc{padding:80px 0;border-bottom:1px solid var(--line)}
+.pc h2,.rules h2,.rec h2{font-size:48px;line-height:50px;margin:10px 0 36px}
+.pc__grid{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+.col{border-radius:20px;padding:28px}
+.col--pro{background:#f3fbf5}.col--con{background:#fdf3f2}
+.col h3{font-size:14px;font-weight:600;letter-spacing:.6px;text-transform:uppercase;margin-bottom:16px}
+.col--pro h3{color:var(--green-2)}.col--con h3{color:var(--red)}
+.col li{padding:14px 0;border-top:1px solid rgba(0,0,0,.07);font-size:14.5px;line-height:22px;color:var(--text)}
+.col li b{color:var(--ink);font-weight:600;display:block;margin-bottom:2px}
+.col li em{font-style:normal;display:block;margin-top:6px;font-size:13px;color:var(--green-2)}
+.col li em::before{content:"Mitigation · ";font-weight:600}
+
+.rules{padding:80px 0;background:var(--soft);border-bottom:1px solid var(--line)}
+.rules__grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.rule{background:#fff;border-radius:18px;padding:20px;box-shadow:0 0 0 .5px rgba(74,74,74,.2)}
+.rule .n{font-family:var(--mono);font-size:12px;color:var(--indigo)}
+.rule h4{font-family:var(--serif);font-weight:400;font-size:21px;line-height:25px;margin:8px 0 8px}
+.rule p{font-size:13.5px;line-height:20px;color:var(--text)}
+
+.rec{padding:80px 0 96px}
+.rec__grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.phase{border-radius:18px;padding:22px;background:var(--lav)}
+.phase .n{font-size:12px;letter-spacing:1px;text-transform:uppercase;color:var(--muted)}
+.phase h4{font-family:var(--serif);font-weight:400;font-size:24px;margin:6px 0 8px}
+.phase p{font-size:14px;line-height:21px;color:var(--text)}
+.phase .m{margin-top:12px;font-size:12.5px;color:var(--ink)}
+.foot{font-size:12px;color:var(--muted);margin-top:40px;line-height:18px;max-width:900px}
+</style>
+</head>
+<body>
+
+<!-- ===================== INTRO ===================== -->
+<section class="intro" id="intro">
+  <div class="wrap">
+    <div class="intro__top">
+      <img src="../assets/bl-logo.svg" width="183" height="32" alt="BharatLiquid">
+      <span class="pill pill--slate" style="font-size:12px;padding:5px 12px">Concept exploration · BL Play</span>
+    </div>
+    <p class="eyebrow">Gamified trading · three directions</p>
+    <h1 class="display">Play the markets.<br>Never lose sight of the rupee.</h1>
+    <p class="lede">BharatLiquid lets Indians trade global equities, gold, crypto and pre-IPO markets on Hyperliquid, with rupees in and out and every fee shown up front. BL Play makes that feel like a game people love to open, while every trade stays a real order in real rupees, with the most it can lose shown before you tap.</p>
+    <div class="promise">
+      <div><b>Real money, always labelled</b>A green “Real ₹” chip sits on every screen. No coins, gems or points ever stand in for rupees.</div>
+      <div><b>The most you can lose, in ₹, before every tap</b>Each move shows its maximum loss and fees in rupees. Guard rails come on by default.</div>
+      <div><b>Reward good habits, not volume</b>Points come from setting stops, sizing small and keeping to your limits, never from trading more.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== IDEA 1 ===================== -->
+<section class="idea idea--lav" id="idea1">
+  <div class="wrap idea__grid">
+    <div>
+      <p class="idea__num">IDEA 01 · PROGRESSION</p>
+      <h2 class="display">BL Passport</h2>
+      <p class="idea__tag">A journey across the world’s markets, one real trade at a time.</p>
+      <p class="body">Onboarding becomes a route from Rupee Shore to the Pre-IPO Frontier. Each stop is a short mission that ends in a small real trade. You earn a stamp for doing it safely, and more of the product opens up as you show you can handle it.</p>
+      <ul class="how">
+        <li><b>Missions, not tutorials.</b> “Buy ₹500 of gold with a stop” teaches the order ticket by using it.</li>
+        <li><b>Skill unlocks power.</b> You start on 1× leverage with a ₹1,000 trade cap. 2× opens after three protected trades, and pre-IPO markets after a short risk quiz.</li>
+        <li><b>Stamps for safe habits.</b> First stop-loss, first withdrawal, first week inside your limit.</li>
+      </ul>
+      <div class="trust">
+        <h4>✓ Built-in trust</h4>
+        <ul><li>Leverage unlocks are slow by design. You can’t skip a stop on the route.</li><li>The mission card shows the real order: market, size, stop and fee.</li><li>Practice mode for every mission, clearly marked “Practice · no money”.</li></ul>
+      </div>
+    </div>
+    <div>
+      <div class="phones">
+        <!-- Phone 1a: map -->
+        <div>
+        <div class="phone"><div class="screen">
+          <div class="island"></div>
+          <div class="sb"><span>9:41</span><i></i></div>
+          <div class="apphead"><img src="../assets/bl-logo.svg" alt="BharatLiquid"><div class="realchip"><i class="dot"></i>Real ₹ <span>24,850</span></div></div>
+          <div class="limitbar">Daily limit<div class="bar"><i style="width:30%"></i></div><b>₹1,400</b> left</div>
+          <div class="map">
+            <svg class="path" viewBox="0 0 340 420" preserveAspectRatio="none">
+              <path d="M70 400 C 70 350, 290 360, 290 305 S 70 260, 80 215 S 300 175, 295 125 S 90 90, 90 40" fill="none" stroke="#202120" stroke-width="3" stroke-linecap="round" stroke-dasharray="1 9"/>
+              <path d="M70 400 C 70 350, 290 360, 290 305 S 70 260, 80 215" fill="none" stroke="#4f39f6" stroke-width="3" stroke-linecap="round"/>
+            </svg>
+            <div class="stamp"><span class="k">Stamps</span><b>4 / 12</b></div>
+            <div class="stop lock" style="left:66px;top:18px"><div class="st">◆</div><div class="lab"><b>Pre-IPO Frontier</b><span>OpenAI · Anthropic</span></div></div>
+            <div class="stop lock" style="right:18px;top:104px;flex-direction:row-reverse;text-align:right"><div class="st">2×</div><div class="lab"><b>Leverage Peaks</b><span>Unlocks 2× after<br>3 protected trades</span></div></div>
+            <div class="stop now" style="left:56px;top:192px"><div class="st">⛨</div><div class="lab"><b>Stop-loss Bridge</b><span style="color:var(--indigo)">You are here</span></div></div>
+            <div class="stop done" style="right:18px;top:282px;flex-direction:row-reverse;text-align:right"><div class="st">Au</div><div class="lab"><b>Gold Harbour</b><span>First trade · ₹500</span></div></div>
+            <div class="stop done" style="left:46px;top:362px"><div class="st">₹</div><div class="lab"><b>Rupee Shore</b><span>Funded via UPI</span></div></div>
+          </div>
+          <div class="mission">
+            <div class="t"><span class="pill pill--indigo">Mission 3 of 12</span><span class="k" style="font-size:11px">~2 min</span></div>
+            <h3>Protect a trade</h3>
+            <p>Buy ₹500 of Gold and set a stop, so you can never lose more than ₹25 on it.</p>
+            <div class="prog"><i class="on"></i><i class="on"></i><i></i></div>
+            <div class="btn">Start mission</div>
+          </div>
+          <div class="tabbar"><div class="on"><s></s>Journey</div><div><s></s>Markets</div><div><s></s>Portfolio</div><div><s></s>Wallet</div></div>
+          <div class="homeind"></div>
+        </div></div>
+        <p class="cap">The route · current mission and what it unlocks</p>
+        </div>
+        <!-- Phone 1b: mission ticket -->
+        <div>
+        <div class="phone"><div class="screen">
+          <div class="island"></div>
+          <div class="sb"><span>9:41</span><i></i></div>
+          <div class="apphead"><img src="../assets/bl-logo.svg" alt="BharatLiquid"><div class="realchip"><i class="dot"></i>Real ₹ <span>24,850</span></div></div>
+          <div class="map" style="filter:blur(.5px)"></div>
+          <div class="dim"></div>
+          <div class="sheet">
+            <div class="grab"></div>
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px"><span class="pill pill--indigo">Mission 3 · Protect a trade</span><span class="pill pill--mint">Real order</span></div>
+            <h3 style="font-family:var(--serif);font-weight:400;font-size:24px;margin:8px 0 2px">Buy Gold with a stop</h3>
+            <p class="k" style="font-size:12px;margin-bottom:6px">XAU-PERP · $3,986.20 · Open 24/7</p>
+            <div class="row"><span class="k">Amount</span><span class="v mono">₹500.00</span></div>
+            <div class="row"><span class="k">Leverage</span><span class="v">1× <span class="pill pill--slate" style="margin-left:4px">2× locked</span></span></div>
+            <div class="row"><span class="k">Stop-loss</span><span class="v mono">$3,786.89 · −5%</span></div>
+            <div class="row"><span class="k">Fees</span><span class="v mono">₹0.40</span></div>
+            <div class="maxloss"><p>Most you can lose<br>on this trade, including fees</p><b>₹25.40</b></div>
+            <div style="background:var(--lav);border-radius:14px;padding:10px 12px;display:flex;gap:10px;align-items:center;margin-bottom:12px">
+              <div style="width:38px;height:38px;border-radius:50%;background:#fff;display:grid;place-items:center;font-family:var(--serif);font-size:18px;box-shadow:0 0 0 1.5px var(--indigo) inset;color:var(--indigo)">⛨</div>
+              <div style="font-size:11.5px;line-height:16px"><b style="font-weight:600">Earns the Bridge Builder stamp</b><br><span class="k">Two more protected trades open 2× leverage</span></div>
+            </div>
+            <div class="btn">Place real order<small>₹500</small></div>
+            <div class="ghost" style="margin-top:8px">Try it in practice first</div>
+            <p class="fine">Gold trades as a perpetual future on Hyperliquid. Prices can gap past your stop.</p>
+          </div>
+          <div class="homeind"></div>
+        </div></div>
+        <p class="cap">Mission ticket · real order, max loss in ₹, practice option</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== IDEA 2 ===================== -->
+<section class="idea idea--mint" id="idea2">
+  <div class="wrap idea__grid">
+    <div>
+      <p class="idea__num">IDEA 02 · LIVING PORTFOLIO</p>
+      <h2 class="display">Market Garden</h2>
+      <p class="idea__tag">Your portfolio as a garden that rewards patience.</p>
+      <p class="body">Every position is a plant. A stop-loss is a fence and a take-profit is the harvest. Plants grow with time held and good care, not with price swings. Market volatility shows up as weather. It’s a calm, slow game that steers people away from overtrading, the habit that hurts new traders most.</p>
+      <ul class="how">
+        <li><b>Plant a seed</b> is a real trade: you choose the market, the amount in ₹, the fence and the harvest.</li>
+        <li><b>Care, not churn.</b> Plants grow for having a fence, staying sized within your limit and spreading across markets.</li>
+        <li><b>Weather = volatility.</b> “Windy over Bitcoin” is a gentle risk cue. A plant without a fence gets a nudge, not a scolding.</li>
+      </ul>
+      <div class="trust">
+        <h4>✓ Built-in trust</h4>
+        <ul><li>Live P&amp;L in ₹ under every plant. The garden never hides a loss.</li><li>Leverage is “fertiliser”. It stays off for new gardens and tops out at 3× here.</li><li>“Pro view” on any plant opens the plain order and position details.</li></ul>
+      </div>
+    </div>
+    <div>
+      <div class="phones">
+        <!-- Phone 2a: garden -->
+        <div>
+        <div class="phone"><div class="screen">
+          <div class="island"></div>
+          <div class="sb"><span>9:41</span><i></i></div>
+          <div class="apphead"><img src="../assets/bl-logo.svg" alt="BharatLiquid"><div class="realchip"><i class="dot"></i>Real ₹ <span>24,850</span></div></div>
+          <div class="garden">
+            <div class="gsum">
+              <p class="k">Garden value</p>
+              <h3>₹12,480</h3>
+              <p class="d"><span class="up">▲ ₹264 today</span> <span class="k">· 4 plants · all fenced</span></p>
+            </div>
+            <div class="weather"><b>Windy over Bitcoin</b>Moves bigger than usual<br>Your fence holds at −₹200</div>
+            <!-- hills -->
+            <svg style="position:absolute;left:0;right:0;top:150px" width="340" height="120" viewBox="0 0 340 120"><path d="M0 70 Q 80 20 170 60 T 340 40 V120 H0Z" fill="#cfead3"/><path d="M0 95 Q 110 55 220 85 T 340 75 V120 H0Z" fill="#bfe2c4"/><circle cx="290" cy="20" r="14" fill="#ffe7a8"/></svg>
+            <div class="plots">
+              <div class="plot">
+                <svg width="80" height="78" viewBox="0 0 80 78"><ellipse cx="40" cy="72" rx="26" ry="5" fill="#a8d5ae"/><rect x="38" y="30" width="4" height="42" rx="2" fill="#6b8f3a"/><ellipse cx="40" cy="22" rx="20" ry="18" fill="#3e7f00"/><ellipse cx="30" cy="34" rx="12" ry="10" fill="#5aa21b"/><ellipse cx="52" cy="32" rx="11" ry="9" fill="#5aa21b"/><path d="M8 72 V54 M20 72 V54 M60 72 V54 M72 72 V54 M4 60 H76" stroke="#8a6a44" stroke-width="2" stroke-linecap="round"/></svg>
+                <div class="n"><span>NVIDIA</span><span class="up mono">+₹312</span></div>
+                <div class="s"><span>₹4,000 · day 12</span><span>Tree</span></div>
+                <div class="tagline"><span class="pill pill--mint">Fenced −₹200</span><span class="pill pill--slate">Harvest +₹600</span></div>
+              </div>
+              <div class="plot">
+                <svg width="80" height="78" viewBox="0 0 80 78"><ellipse cx="40" cy="72" rx="26" ry="5" fill="#a8d5ae"/><rect x="38.5" y="38" width="3" height="34" rx="1.5" fill="#6b8f3a"/><circle cx="40" cy="32" r="13" fill="#f2c14e"/><circle cx="40" cy="32" r="6" fill="#d99a1e"/><ellipse cx="31" cy="54" rx="8" ry="4" fill="#5aa21b" transform="rotate(-25 31 54)"/><path d="M8 72 V54 M20 72 V54 M60 72 V54 M72 72 V54 M4 60 H76" stroke="#8a6a44" stroke-width="2" stroke-linecap="round"/></svg>
+                <div class="n"><span>Gold</span><span class="down mono">−₹48</span></div>
+                <div class="s"><span>₹3,000 · day 5</span><span>Bloom</span></div>
+                <div class="tagline"><span class="pill pill--mint">Fenced −₹150</span></div>
+              </div>
+              <div class="plot">
+                <svg width="80" height="78" viewBox="0 0 80 78"><ellipse cx="40" cy="72" rx="26" ry="5" fill="#a8d5ae"/><path d="M40 72 Q 36 50 46 36" stroke="#6b8f3a" stroke-width="3" fill="none" stroke-linecap="round"/><ellipse cx="48" cy="30" rx="9" ry="13" fill="#f39c3d" transform="rotate(20 48 30)"/><ellipse cx="34" cy="52" rx="9" ry="4" fill="#5aa21b" transform="rotate(-20 34 52)"/><path d="M60 14 q6 -2 10 2 M58 22 q8 -2 14 3" stroke="#9fb4c8" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M8 72 V54 M20 72 V54 M60 72 V54 M72 72 V54 M4 60 H76" stroke="#8a6a44" stroke-width="2" stroke-linecap="round"/></svg>
+                <div class="n"><span>Bitcoin</span><span class="up mono">+₹96</span></div>
+                <div class="s"><span>₹2,000 · day 2</span><span>Sprout</span></div>
+                <div class="tagline"><span class="pill pill--peach">Windy</span><span class="pill pill--mint">Fenced</span></div>
+              </div>
+              <div class="plot plot--empty"><div><b>+</b>Plant a seed<br><span class="k" style="font-weight:400;font-size:10.5px">from ₹500</span></div></div>
+            </div>
+          </div>
+          <div class="tabbar"><div class="on"><s></s>Garden</div><div><s></s>Markets</div><div><s></s>Activity</div><div><s></s>Wallet</div></div>
+          <div class="homeind"></div>
+        </div></div>
+        <p class="cap">The garden · positions as plants, ₹ P&amp;L always visible</p>
+        </div>
+        <!-- Phone 2b: plant seed -->
+        <div>
+        <div class="phone"><div class="screen">
+          <div class="island"></div>
+          <div class="sb"><span>9:41</span><i></i></div>
+          <div class="apphead"><img src="../assets/bl-logo.svg" alt="BharatLiquid"><div class="realchip"><i class="dot"></i>Real ₹ <span>24,850</span></div></div>
+          <div class="garden"></div>
+          <div class="dim"></div>
+          <div class="sheet">
+            <div class="grab"></div>
+            <div style="display:flex;justify-content:space-between;align-items:center"><h3 style="font-family:var(--serif);font-weight:400;font-size:24px">Plant a seed</h3><span class="pill pill--mint">Real order</span></div>
+            <p class="k" style="font-size:12px;margin:2px 0 10px">S&amp;P 500 · SPX-PERP · $6,842.10</p>
+            <div class="seedpick"><div>₹500<small>Seed</small></div><div class="on">₹1,000<small>Sapling</small></div><div>₹2,000<small>Big root</small></div></div>
+            <div class="ctrl"><div class="l"><span>Fence · stop-loss</span><b class="down">lose at most ₹100</b></div><div class="track"><i style="width:40%;background:var(--red)"></i><u style="left:40%"></u></div><p class="h">Closes the position if S&amp;P 500 falls 10% to $6,157.89</p></div>
+            <div class="ctrl"><div class="l"><span>Harvest · take-profit</span><b class="up">collect at +₹200</b></div><div class="track"><i style="width:55%;background:var(--green-2)"></i><u style="left:55%"></u></div><p class="h">Takes profit if it rises 20% to $8,210.52</p></div>
+            <div class="row"><span class="k">Fertiliser · leverage</span><span class="v">1× <span class="pill pill--slate" style="margin-left:4px">Opens on day 7</span></span></div>
+            <div class="row"><span class="k">Fees to open + close</span><span class="v mono">₹1.60</span></div>
+            <div class="maxloss"><p>Most you can lose,<br>including fees</p><b>₹101.60</b></div>
+            <div class="btn">Plant for ₹1,000</div>
+            <p class="fine">Exposure to the index price, not shares. Stops can fill past your price in fast markets.</p>
+          </div>
+          <div class="homeind"></div>
+        </div></div>
+        <p class="cap">Plant a seed · stop and target as fence and harvest</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== IDEA 3 ===================== -->
+<section class="idea idea--peach" id="idea3">
+  <div class="wrap idea__grid">
+    <div>
+      <p class="idea__num">IDEA 03 · ROUNDS &amp; LEAGUES</p>
+      <h2 class="display">Market Rounds</h2>
+      <p class="idea__tag">Short, timed rounds with a capped stake, played in friends’ leagues.</p>
+      <p class="body">This is the high-energy mode. You pick a market, call Up or Down, choose how much you can lose and a round length (1 hour, 4 hours or until the close). Each round is a real position with its stop and target already attached, and you can cash out any time. Leagues rank friends by a <b>Steady score</b>, which rewards consistency and discipline. Raw profit doesn’t win the league.</p>
+      <ul class="how">
+        <li><b>Rounds around real moments:</b> the US open at 8 PM IST, CPI night, NVIDIA earnings.</li>
+        <li><b>Steady score</b> combines how evenly your returns come, stops kept and staying under your limit. One big risky win doesn’t top the league.</li>
+        <li><b>Seasons with practice leagues.</b> Friends can play the same season with no money until they’re ready.</li>
+      </ul>
+      <div class="trust">
+        <h4>✓ Built-in trust</h4>
+        <ul><li>You pick your max loss first. The stop is placed with the order and can’t be removed mid-round.</li><li>Three rounds a day by default. After two losses in a row, a 30-minute cool-down starts.</li><li>No “double or nothing”, no auto-replay, no spinning-wheel effects.</li></ul>
+      </div>
+    </div>
+    <div>
+      <div class="phones">
+        <!-- Phone 3a: lobby -->
+        <div>
+        <div class="phone dark"><div class="screen">
+          <div class="island"></div>
+          <div class="sb"><span>9:41</span><i></i></div>
+          <div class="apphead"><img src="../assets/bl-logo.svg" alt="BharatLiquid" style="filter:invert(1)"><div class="realchip"><i class="dot"></i>Real ₹ <span>24,850</span></div></div>
+          <div class="lobby">
+            <div class="rhead"><h3>Tonight’s rounds</h3><p>US open · 8:00 PM IST · 2 of 3 rounds left today</p></div>
+            <div class="rcard">
+              <div class="top"><div class="logo" style="background:#76b900;color:#fff">N</div><div class="nm"><b>NVIDIA</b><span>Round · 1 hour</span></div><div class="px">$202.81<span class="up" style="color:#5ee08a">▲ 2.80%</span></div></div>
+              <div class="call"><div class="u">▲ Up</div><div class="d">▼ Down</div></div>
+              <div class="rmeta"><span>₹10,000 at 1× · max loss ₹200</span><span>2,418 playing</span></div>
+            </div>
+            <div class="rcard">
+              <div class="top"><div class="logo" style="background:#f2c14e;color:#3b2a00">Au</div><div class="nm"><b>Gold</b><span>Round · until close</span></div><div class="px">$3,986.20<span style="color:#ff8a80">▼ 0.56%</span></div></div>
+              <div class="call"><div class="u">▲ Up</div><div class="d">▼ Down</div></div>
+              <div class="rmeta"><span>₹10,000 at 1× · max loss ₹500</span><span>CPI at 6:00 PM</span></div>
+            </div>
+            <div class="league">
+              <div class="lt"><b>College Friends League</b><span style="color:#a3a6c2">Season 3 · 9 days left</span></div>
+              <div class="lrow"><span class="r">1</span><i class="av" style="background:#f39c3d"></i><span class="nm">Ananya</span><span class="sc">82 steady</span></div>
+              <div class="lrow me"><span class="r">2</span><i class="av" style="background:#7c6dff"></i><span class="nm">You</span><span class="sc">78 steady</span></div>
+              <div class="lrow"><span class="r">3</span><i class="av" style="background:#4cc3ff"></i><span class="nm">Rohit</span><span class="sc">71 steady</span></div>
+            </div>
+          </div>
+          <div class="tabbar" style="background:#0f1020;border-color:#23253d"><div class="on" style="color:#fff"><s style="background:#fff"></s>Rounds</div><div><s style="background:#2a2c45"></s>League</div><div><s style="background:#2a2c45"></s>Markets</div><div><s style="background:#2a2c45"></s>Wallet</div></div>
+          <div class="homeind"></div>
+        </div></div>
+        <p class="cap">Lobby · rounds around real events, league ranked by Steady score</p>
+        </div>
+        <!-- Phone 3b: live round -->
+        <div>
+        <div class="phone dark"><div class="screen">
+          <div class="island"></div>
+          <div class="sb"><span>9:41</span><i></i></div>
+          <div class="apphead"><span style="font-size:13px;color:#a3a6c2">‹ NVIDIA · Up</span><div class="realchip"><i class="dot"></i>Real ₹ <span>Round live</span></div></div>
+          <div class="live">
+            <div class="timer">
+              <div class="ring"><svg width="62" height="62" viewBox="0 0 62 62"><circle cx="31" cy="31" r="26" stroke="#2a2c45" stroke-width="6" fill="none"/><circle cx="31" cy="31" r="26" stroke="#7c6dff" stroke-width="6" fill="none" stroke-linecap="round" stroke-dasharray="163.4" stroke-dashoffset="47" transform="rotate(-90 31 31)"/></svg><b>42:10</b></div>
+              <div><p style="font-size:11px;color:#a3a6c2">Live result</p><p class="pnl">+₹60.40</p><p style="font-size:11px;color:#a3a6c2">Entry $201.90 · now $203.12</p></div>
+            </div>
+            <div class="chartbox">
+              <span class="lg" style="top:20px;background:rgba(52,199,89,.16);color:#5ee08a">Target +₹300 · $207.96</span>
+              <span class="lg" style="top:132px;background:rgba(255,99,90,.16);color:#ff8a80">Stop −₹200 · $197.86</span>
+              <svg width="100%" height="160" viewBox="0 0 304 160" preserveAspectRatio="none">
+                <rect x="0" y="0" width="304" height="47" fill="rgba(52,199,89,.08)"/>
+                <rect x="0" y="122" width="304" height="38" fill="rgba(255,99,90,.08)"/>
+                <line x1="0" y1="47" x2="304" y2="47" stroke="#5ee08a" stroke-dasharray="4 4" stroke-width="1"/>
+                <line x1="0" y1="122" x2="304" y2="122" stroke="#ff8a80" stroke-dasharray="4 4" stroke-width="1"/>
+                <line x1="0" y1="92" x2="304" y2="92" stroke="#6b6f92" stroke-dasharray="2 4" stroke-width="1"/>
+                <text x="6" y="88" fill="#8b8ea8" font-size="9" font-family="DM Mono">entry</text>
+                <path d="M0 94 L18 92 L32 94 L46 91 L60 93 L74 90 L88 90 L102 87 L116 89 L130 86 L144 87 L158 83 L172 85 L186 82 L198 83" fill="none" stroke="#7c6dff" stroke-width="2.2" stroke-linejoin="round"/>
+                <path d="M0 94 L18 92 L32 94 L46 91 L60 93 L74 90 L88 90 L102 87 L116 89 L130 86 L144 87 L158 83 L172 85 L186 82 L198 83 V160 H0Z" fill="url(#g)" opacity=".5"/>
+                <defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7c6dff" stop-opacity=".45"/><stop offset="1" stop-color="#7c6dff" stop-opacity="0"/></linearGradient></defs>
+                <circle cx="198" cy="83" r="4.5" fill="#fff"/><circle cx="198" cy="83" r="9" fill="#7c6dff" opacity=".3"/>
+                <line x1="198" y1="0" x2="198" y2="160" stroke="#3a3d5c" stroke-width="1"/>
+              </svg>
+            </div>
+            <div class="guard">
+              <div>Most you can lose<b style="color:#fff">₹200</b><span style="font-size:10px">₹10,000 at 1× · stop locked</span></div>
+              <div>Fees so far<b style="color:#fff">₹0.82</b><span style="font-size:10px">Funding included</span></div>
+            </div>
+            <div class="streak"><div class="dots"><i></i><i></i><i></i><i></i><i></i><i></i><i class="off"></i></div><div><b style="color:#fff">6-day steady streak</b><br>Every round sized within your limit</div></div>
+            <div class="btn btn--light">Cash out now · +₹60.40</div>
+            <p class="fine">Real NVDA-PERP position · Exposure to price, not shares · Rounds end automatically at the timer</p>
+          </div>
+          <div class="homeind"></div>
+        </div></div>
+        <p class="cap">Live round · locked stop, timer, cash out any time</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== PROS / CONS ===================== -->
+<section class="pc" id="proscons">
+  <div class="wrap">
+    <p class="eyebrow">Should BL gamify at all?</p>
+    <h2 class="display">Advantages and disadvantages</h2>
+    <div class="pc__grid">
+      <div class="col col--pro">
+        <h3>Advantages</h3>
+        <ul>
+          <li><b>Lower fear of the first trade</b>Global perps and leverage are intimidating. Small missions turn a scary first order into a ₹500 step you can finish.</li>
+          <li><b>Learning by doing</b>Stops, sizing and leverage are learned by using them, so they stick far better than reading an FAQ.</li>
+          <li><b>Safer habits can become the default</b>The game rewards whatever we choose. If it rewards stops and small sizes, the safe path is also the fun path.</li>
+          <li><b>Retention and habit</b>Streaks, seasons and gardens give a reason to open the app that isn’t “the market moved, panic”.</li>
+          <li><b>Word of mouth</b>Leagues and stamps are easy to share with friends. In India, people often start investing because friends do.</li>
+          <li><b>Stands out from rivals</b>Most trading apps compete on fees and charts. A calm, joyful, honest game is a brand position few hold.</li>
+          <li><b>Progressive unlocks protect users and BL</b>Leverage that has to be earned cuts early blow-ups, complaints and churn.</li>
+        </ul>
+      </div>
+      <div class="col col--con">
+        <h3>Disadvantages &amp; risks</h3>
+        <ul>
+          <li><b>It can feel like gambling</b>Timed Up/Down rounds can look like betting or binary options. That hurts trust and draws regulators’ attention.<em>Real positions only, exit any time, no fixed payouts, stop shown up front, daily round cap.</em></li>
+          <li><b>Encouraging overtrading</b>Points, streaks and confetti can push people to trade more, which usually loses money once fees are counted.<em>Never reward volume. Reward stops, sizing, holding time and staying within limits.</em></li>
+          <li><b>Hiding real risk</b>Cute plants and maps can make a ₹20,000 loss feel like a game event.<em>₹ P&amp;L on every element, “Real ₹” chip, and a one-tap Pro view of the plain order.</em></li>
+          <li><b>Regulatory exposure</b>Offshore derivatives for Indian residents (LRS, FEMA, SEBI rules on promoting derivatives) already need care. Gamification may get extra scrutiny.<em>Legal review before launch. Keep leagues and rounds in practice mode where rules are unclear.</em></li>
+          <li><b>Losses feel worse in a game</b>Losing a “plant” or breaking a streak can feel personal and lead to chasing losses.<em>Neutral loss states, cool-downs, no streak loss for a stopped-out trade.</em></li>
+          <li><b>Serious traders may feel talked down to</b>Experienced users want speed and depth, not missions.<em>Game layer is optional: a Pro toggle shows the standard terminal.</em></li>
+          <li><b>Cost and complexity</b>Two interfaces on the same order system, plus scoring, anti-abuse and content for missions.<em>Ship Passport first. It is mostly onboarding and reuses the order ticket.</em></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== TRUST RULES ===================== -->
+<section class="rules" id="rules">
+  <div class="wrap">
+    <p class="eyebrow">Fun and trust together</p>
+    <h2 class="display">Eight rules every game screen follows</h2>
+    <div class="rules__grid">
+      <div class="rule"><p class="n">01</p><h4>Rupees, never tokens</h4><p>All amounts are in ₹. No coins, gems or chips that make money feel unreal.</p></div>
+      <div class="rule"><p class="n">02</p><h4>Max loss before the tap</h4><p>Every real action shows “Most you can lose” including fees, in one number.</p></div>
+      <div class="rule"><p class="n">03</p><h4>Real vs practice is obvious</h4><p>Green “Real ₹” chip vs grey “Practice”. Different button colours. No mixing the two.</p></div>
+      <div class="rule"><p class="n">04</p><h4>Reward behaviour, not volume</h4><p>Stamps, growth and Steady score come from stops, sizing and patience, never from trade count or deposits.</p></div>
+      <div class="rule"><p class="n">05</p><h4>Limits you set, kept by default</h4><p>Daily loss limit, round cap and cool-downs are on from day one. Raising a limit takes 24 hours.</p></div>
+      <div class="rule"><p class="n">06</p><h4>No casino tricks</h4><p>No near-miss animations, loot boxes, auto-replay or celebrations on deposits. Wins get a quiet tick, not fireworks.</p></div>
+      <div class="rule"><p class="n">07</p><h4>Pro view is one tap away</h4><p>Any plant, mission or round opens the plain order: instrument, size, leverage, liquidation, fees, receipt.</p></div>
+      <div class="rule"><p class="n">08</p><h4>Money out is as easy as money in</h4><p>Withdraw to your bank from any game screen. Taking profit home counts as a win in the game.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== RECOMMENDATION ===================== -->
+<section class="rec" id="rec">
+  <div class="wrap">
+    <p class="eyebrow">Suggested path</p>
+    <h2 class="display">Start calm, earn the right to be exciting</h2>
+    <div class="rec__grid">
+      <div class="phase"><p class="n">Phase 1 · Launch</p><h4>BL Passport</h4><p>Ship as the onboarding for every new account. Small real trades, slow leverage unlocks and stamps for safe habits.</p><p class="m">Measure: % funding a first trade, % of trades with stops, 30-day blow-up rate.</p></div>
+      <div class="phase" style="background:#f3fbf5"><p class="n">Phase 2 · Habit</p><h4>Market Garden</h4><p>An optional portfolio view for people who prefer to hold. Encourages patience, diversification and fences.</p><p class="m">Measure: average holding time, trades per user (should not rise), 90-day retention.</p></div>
+      <div class="phase" style="background:#fdf7f0"><p class="n">Phase 3 · Social</p><h4>Market Rounds</h4><p>Launch leagues in practice mode first. Open real-money rounds only after legal review and with strict daily caps.</p><p class="m">Measure: complaints, cool-down triggers, share of users breaching limits.</p></div>
+    </div>
+    <p class="foot">Concept exploration only. Prices, names and numbers are illustrative. Equity-linked markets provide trading exposure, not share ownership. Derivatives and leverage can result in the loss of all your trading capital.</p>
+  </div>
+</section>
+
+</body>
+</html>
