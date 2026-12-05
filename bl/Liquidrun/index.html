@@ -82,6 +82,8 @@
   .btn--icon svg{flex:none;width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
   .row .btn{flex:1 1 0;min-width:0;white-space:nowrap;padding:0 12px}
   .btn--save{white-space:nowrap}
+  .plays{flex:none;margin-top:12px;text-align:center;font-size:13px;color:var(--neutral)}
+  .plays .num{color:var(--white)}
   .linkbtn--tight{margin-top:2px;padding:6px 4px}
   .panel{width:100%;max-width:420px;margin:auto}
   .lockup{display:block;height:22px;width:auto;color:var(--white)}
@@ -89,7 +91,9 @@
   .topbar .snd{position:absolute;right:0;top:50%;transform:translateY(-50%)}
   .center{text-align:center}
   h1,h2{font-family:var(--num);font-weight:600;letter-spacing:-.02em;line-height:1.1}
+  @font-face{font-family:"Banxel";src:url("fonts/Banxel_24-04.ttf") format("truetype");font-display:swap}
   h1{font-size:clamp(44px,12vw,56px)}
+  #t1{font-family:"Banxel",var(--num);font-weight:400;letter-spacing:.02em;line-height:1}
   h2{font-size:28px}
   .tagline{font-size:18px;color:var(--light);margin-top:10px;line-height:1.4}
   .how{list-style:none;margin:32px 0;border-top:1px solid var(--charcoal)}
@@ -122,6 +126,8 @@
   .board li{display:grid;grid-template-columns:32px 1fr auto;gap:10px;align-items:center;padding:7px 10px;border-bottom:1px solid var(--charcoal);font-size:15px}
   .board .rk{font:500 14px var(--num);color:var(--neutral)}
   .board li:nth-child(-n+3) .rk{color:var(--white)}
+  .medal{display:block;width:24px;height:28px}
+  .board li.me .medal text{fill:var(--onyx)}
   .board .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .board .vl{font:500 15px var(--num);font-variant-numeric:tabular-nums}
   .board li.me{background:var(--light);color:var(--onyx);border-radius:8px;border-bottom-color:transparent}
@@ -299,6 +305,7 @@
       <button class="btn" id="boardAgainBtn">Play again</button>
       <button class="btn btn--ghost" id="boardCloseBtn">Close</button>
     </div>
+    <p class="plays"><span class="num" id="totalPlays">0</span> total plays</p>
   </div>
 </section>
 
@@ -327,8 +334,12 @@ const Leaderboard = {
     { name:"Saanvi B.", score:56250 },  { name:"Arjun N.",  score:38900 }
   ],
   async top() { return this.sample.slice(0, 10); },          // → [{ name, score }] highest first
+  samplePlays: 24816,
+  async totalPlays() { return this.samplePlays + localPlays(); },   // → number of runs played by everyone
   async submit(score, user) { return { saved:false }; }      // → { saved, rank? } once a backend exists
 };
+function localPlays() { try { return +localStorage.getItem("bl-liquidrun-plays") || 0; } catch (e) { return 0; } }
+function countPlay() { try { localStorage.setItem("bl-liquidrun-plays", String(localPlays() + 1)); } catch (e) {} }
 {
   const q = new URLSearchParams(location.search).get("user");
   if (q) Leaderboard.user = { name:q.slice(0, 24) };
@@ -783,6 +794,7 @@ function update(dt) {
   S.speed = BASE_SPEED * (1 + STEP * S.level) * Math.min(1, 0.55 + S.t * 0.3);
   const dy = S.speed * dt;
   S.dist += dy;
+  moveStars(dt);
   S.score += 100 * dt; // ₹100 for every second you stay in the market
 
   if (S.dist >= S.nextRow) { spawnRow(); S.nextRow = S.dist + Math.max(150, 215 - S.level * 6) + rnd(0, 70); }
@@ -848,14 +860,28 @@ function makeStars() {
       tw:Math.random() * 6.28, blue:Math.random() < 0.18 };
   });
 }
-const STAR_SPEED = [0.06, 0.14, 0.28];
+const STAR_SPEED = [0.1, 0.22, 0.42];
+// how far the starfield has travelled: road speed plus the player's own up/down motion,
+// and a sideways drift opposite to the player's sideways motion (parallax)
+let STAR_T = 0, STAR_X = 0, lastPx = null, lastPy = null, pvx = 0, pvy = 0;
+const wrap = (v, m) => ((v % m) + m) % m;
+function moveStars(dt) {
+  if (lastPx === null) { lastPx = S.px; lastPy = S.py; }
+  const vx = (S.px - lastPx) / dt, vy = (lastPy - S.py) / dt;   // vy > 0 when moving up
+  lastPx = S.px; lastPy = S.py;
+  const k = Math.min(1, dt * 8);
+  pvx += (vx - pvx) * k; pvy += (vy - pvy) * k;
+  const climb = Math.max(-S.speed * 0.7, Math.min(pvy, 1200));
+  STAR_T += (S.speed + climb) * dt;
+  STAR_X -= pvx * 0.35 * dt;
+}
 function drawTrack(now) {
   ctx.fillStyle = COL.onyx; ctx.fillRect(0, 0, W, H);
   for (const s of STARS) {
-    const y = (s.y + S.dist * STAR_SPEED[s.layer]) % H;
+    const y = wrap(s.y + STAR_T * STAR_SPEED[s.layer], H), x = wrap(s.x + STAR_X * STAR_SPEED[s.layer] * 2, W);
     ctx.globalAlpha = s.a * (0.8 + 0.2 * Math.sin(now / 900 + s.tw));   // a very slow twinkle
     ctx.fillStyle = s.blue ? COL.light : COL.white;
-    ctx.beginPath(); ctx.arc(s.x, y, s.r, 0, 6.283); ctx.fill();
+    ctx.beginPath(); ctx.arc(x, y, s.r, 0, 6.283); ctx.fill();
   }
   ctx.globalAlpha = 1;
   // the edges of the play area: solid lines in the brand colour at 50%
@@ -1003,7 +1029,7 @@ function draw(now) {
 
 /* Start-screen backdrop: the track idles behind the menu */
 function drawAttract(now) {
-  S.dist += 1.2;
+  S.dist += 1.2; STAR_T += 1.2;
 }
 
 /* ---------- HUD ---------- */
@@ -1036,7 +1062,7 @@ function show(name) {
 function setBestLine() { $("startBest").textContent = best > 0 ? "Best portfolio: " + rupees(best) : ""; }
 setBestLine();
 
-function start() { SFX.unlock(); SFX.resetBeat(); reset(); S.px = laneX(1); S.py = playerY; show(null); last = performance.now(); }
+function start() { SFX.unlock(); SFX.resetBeat(); reset(); lastPx = null; pvx = pvy = 0; countPlay(); S.px = laneX(1); S.py = playerY; show(null); last = performance.now(); }
 function pause() { if (S.mode !== "play") return; drag = null; S.held = false; S.mode = "pause"; show("pause"); }
 function resume() { if (S.mode !== "pause") return; S.mode = "play"; show(null); last = performance.now(); }
 
@@ -1092,6 +1118,15 @@ document.querySelectorAll("[data-snd]").forEach(b => b.addEventListener("pointer
 syncSoundButtons();
 $("againBtn").addEventListener("click", start);
 let lastScore = 0;
+// Medals for the top three: a ribbon and a coin with the place number
+const MEDALS = [["#F2C94C", "#C99A1E"], ["#D9DEE2", "#A7B0B7"], ["#D08B55", "#A2633A"]];
+function medal(i) {
+  const [face, edge] = MEDALS[i];
+  return `<svg class="medal" viewBox="0 0 24 28" aria-hidden="true">
+    <path d="M6 1h5l3 8H9z" fill="${COL.dark}"/><path d="M18 1h-5l-3 8h5z" fill="${COL.light}"/>
+    <circle cx="12" cy="18" r="8.5" fill="${edge}"/><circle cx="12" cy="18" r="6.6" fill="${face}"/>
+    <text x="12" y="21.6" text-anchor="middle" font-family="Manrope, sans-serif" font-weight="700" font-size="10" fill="#141414">${i + 1}</text></svg>`;
+}
 async function openBoard() {
   const list = await Leaderboard.top();
   const me = Leaderboard.user;
@@ -1103,11 +1138,13 @@ async function openBoard() {
   const ol = $("boardList"); ol.innerHTML = "";
   rows.forEach((r, i) => {
     const li = document.createElement("li"); if (r.me) li.className = "me";
-    const rk = document.createElement("span"); rk.className = "rk"; rk.textContent = i + 1;
+    const rk = document.createElement("span"); rk.className = "rk";
+    if (i < 3) { rk.innerHTML = medal(i); rk.setAttribute("aria-label", "Rank " + (i + 1)); } else rk.textContent = i + 1;
     const nm = document.createElement("span"); nm.className = "nm"; nm.textContent = r.name;
     const vl = document.createElement("span"); vl.className = "vl"; vl.textContent = rupees(r.score);
     li.append(rk, nm, vl); ol.appendChild(li);
   });
+  $("totalPlays").textContent = inr.format(await Leaderboard.totalPlays());
   $("mineRank").textContent = "#" + rank;
   $("mineName").textContent = myName;
   $("mineVal").textContent = rupees(lastScore);
