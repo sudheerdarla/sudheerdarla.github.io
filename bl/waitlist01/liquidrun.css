@@ -1,0 +1,58 @@
+/* Liquid Run: the page splits down the middle and the game rises in the gap. */
+
+.pill--ghost {
+  height: 44px; padding: 0 22px; gap: 10px;
+  background: transparent; color: var(--paper);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.42);
+}
+.pill--ghost:hover { background: rgba(255, 255, 255, 0.08); }
+.pill--ghost:focus-visible { outline: 2px solid #BFD8E3; outline-offset: 3px; }
+.pill__play { width: 14px; height: 14px; fill: currentColor; flex: none; }
+@media (max-width: 480px) { .pill--ghost { height: 42px; padding: 0 18px; } }
+
+/* Split state */
+:root { --lr-shift: 0px; --lr-ms: 700ms; --lr-ease: cubic-bezier(.72, 0, .18, 1); }
+
+.lr-half {
+  position: fixed; inset: 0; z-index: 30;
+  transition: transform var(--lr-ms) var(--lr-ease);
+  will-change: transform;
+}
+.lr-half--left { clip-path: inset(0 50% 0 0); pointer-events: none; }
+html.lr-open .lr-half--left { transform: translateX(calc(var(--lr-shift) * -1)); }
+
+/* the real page becomes the right half, so its own motion keeps running */
+html.lr-split body > .page { clip-path: inset(0 0 0 50%); transition: transform var(--lr-ms) var(--lr-ease); will-change: transform; }
+html.lr-open body > .page { transform: translateX(var(--lr-shift)); }
+
+.lr-seam {
+  position: fixed; top: 0; bottom: 0; left: 50%; z-index: 41; width: 2px; margin-left: -1px;
+  background: #BFD8E3; transform: scaleY(0); transform-origin: 50% 50%;
+  transition: transform 260ms var(--lr-ease), opacity 300ms ease;
+  pointer-events: none;
+}
+html.lr-seam-on .lr-seam { transform: scaleY(1); }
+html.lr-open .lr-seam { opacity: 0; }
+
+.lr-stage {
+  position: fixed; top: 0; bottom: 0; left: 50%; z-index: 40;
+  width: var(--lr-gw); margin-left: calc(var(--lr-gw) / -2);
+  background: #000;
+  clip-path: inset(0 50% 0 50%);
+  transition: clip-path var(--lr-ms) var(--lr-ease);
+}
+html.lr-open .lr-stage { clip-path: inset(0 0 0 0); }
+.lr-stage iframe {
+  display: block; width: 100%; height: 100%; border: 0; background: #000;
+  opacity: 0; transform: scale(.97); transition: opacity 320ms ease, transform 420ms var(--lr-ease);
+}
+html.lr-ready .lr-stage iframe { opacity: 1; transform: none; }
+
+/* the parted halves dim a touch so the game reads first */
+.lr-dim { position: fixed; inset: 0; z-index: 35; background: #000; opacity: 0; pointer-events: none; transition: opacity var(--lr-ms) ease; }
+html.lr-open .lr-dim { opacity: .45; pointer-events: auto; }
+
+@media (prefers-reduced-motion: reduce) {
+  :root { --lr-ms: 1ms; }
+  .lr-seam { transition: none; }
+}

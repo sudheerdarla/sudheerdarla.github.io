@@ -30,6 +30,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@400;500&family=Manrope:wght@500;600&display=swap" rel="stylesheet">
   <link rel="preload" as="image" href="assets/ring-torus.webp">
   <link rel="stylesheet" href="styles.css?v=14">
+  <link rel="stylesheet" href="liquidrun.css?v=1">
 </head>
 <body>
   <div class="page">
@@ -79,6 +80,10 @@
             <span data-i18n="join">Join Waitlist</span>
             <img class="arrow" src="assets/arrow-light.svg" width="16" height="16" alt="">
           </button>
+          <button class="pill pill--ghost" type="button" data-play aria-haspopup="dialog">
+            <svg class="pill__play" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5v11l9-5.5z"/></svg>
+            <span>Play Liquid Run</span>
+          </button>
         </div>
         <p class="fine" data-i18n="fine">Equity-linked markets provide trading exposure, not share ownership.</p>
       </div>
@@ -118,5 +123,6 @@
   </dialog>
 
   <script src="script.js?v=6"></script>
+  <script src="liquidrun.js?v=1"></script>
 </body>
 </html>
