@@ -72,7 +72,17 @@
   /* Screens */
   .screen{position:fixed;inset:0;display:none;align-items:center;justify-content:center;padding:24px 20px calc(24px + env(safe-area-inset-bottom));background:rgba(0,0,0,.86);overflow-y:auto;touch-action:pan-y}
   .screen.on{display:flex}
-  #overScreen,#boardScreen{background:var(--onyx)}
+  #overScreen,#boardScreen{background:var(--onyx);overflow:hidden}
+  /* End screens never scroll as a page: the panel fits the screen and only the cards scroll */
+  #overScreen .panel,#boardScreen .panel{display:flex;flex-direction:column;max-height:100%;min-height:0}
+  #overScreen .stats{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;align-content:start;scrollbar-width:thin;scrollbar-color:var(--charcoal) transparent}
+  #boardScreen .board{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--charcoal) transparent}
+  #overScreen .center,#overScreen .row,#boardScreen .center,#boardScreen .mine,#boardScreen .row{flex:none}
+  .btn--icon{display:inline-flex;align-items:center;justify-content:center;gap:8px}
+  .btn--icon svg{flex:none;width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  .row .btn{flex:1 1 0;min-width:0;white-space:nowrap;padding:0 12px}
+  .btn--save{white-space:nowrap}
+  .linkbtn--tight{margin-top:2px;padding:6px 4px}
   .panel{width:100%;max-width:420px;margin:auto}
   .lockup{display:block;height:22px;width:auto;color:var(--white)}
   .topbar{position:relative;display:flex;align-items:center;justify-content:center;min-height:36px;margin-bottom:36px}
@@ -153,7 +163,7 @@
   .closebtn:focus-visible{outline:2px solid var(--light);outline-offset:2px}
   .embed .closebtn{display:inline-flex}
   .embed .hud{padding-right:60px}
-  .embed .screen{padding-top:64px}
+  .embed .screen{padding-top:58px}
   .pausebtn{position:fixed;right:max(12px,calc(50% - 240px + 12px));bottom:calc(12px + env(safe-area-inset-bottom));width:40px;height:40px;border-radius:10px;border:1px solid var(--charcoal);background:var(--onyx2);display:none;align-items:center;justify-content:center;cursor:pointer}
   .pausebtn.on{display:flex}
   @media (hover:none){.desk-only{display:none}.pausebtn.on{display:none}}
@@ -259,16 +269,15 @@
         <div class="hitlist" id="oHits"></div>
       </div>
       <div class="card card--wide">
-        <div class="label">Share</div>
+        <div class="label">Outcome</div>
         <p class="share" id="oShare"></p>
       </div>
     </div>
-    <div class="row" style="margin-top:16px">
+    <div class="row" style="margin-top:14px">
       <button class="btn" id="againBtn">Play again</button>
-      <button class="btn btn--ghost" id="shareBtn">Copy link</button>
+      <button class="btn btn--ghost btn--icon" id="boardBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></svg>Leaderboard</button>
     </div>
-    <p class="copied" id="copied" aria-live="polite"></p>
-    <div class="center"><button class="linkbtn" id="boardBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></svg>View leaderboard</button></div>
+    <div class="center"><button class="linkbtn linkbtn--tight" id="shareBtn" aria-live="polite"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1.2 1.2"/><path d="M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1.2-1.2"/></svg><span id="shareLabel">Copy link</span></button></div>
   </div>
 </section>
 
@@ -283,7 +292,7 @@
       <div class="label">Your score</div>
       <div class="mine__row"><span class="mine__rk" id="mineRank">#–</span><span class="mine__nm" id="mineName">You</span><span class="mine__vl" id="mineVal">₹0</span></div>
       <p class="mine__note" id="mineNote"></p>
-      <button class="btn btn--save" id="saveBtn" hidden>Join waitlist to save your score</button>
+      <button class="btn btn--save" id="saveBtn" hidden>Join waitlist to save score</button>
     </div>
     <ol class="board" id="boardList"></ol>
     <div class="row" style="margin-top:16px">
@@ -1071,8 +1080,8 @@ function endRun() {
   $("oHits").innerHTML = hits.map(([k, v]) => `<em>${k}</em>${v > 1 ? " ×" + v : ""}`).join(" · ") +
     (S.cleared ? `<br><span class="muted">BL Route cleared ${S.cleared} ${S.cleared === 1 ? "obstacle" : "obstacles"}.</span>` : "");
   const word = S.markets === 1 ? "global market" : "global markets";
-  $("oShare").textContent = `I reached ${S.markets} ${word} on BharatLiquid`;
-  $("copied").textContent = "";
+  $("oShare").textContent = `I reached ${S.markets} ${word} on Liquid Run`;
+  $("shareLabel").textContent = "Copy link";
   setTimeout(() => show("over"), 450);
 }
 
@@ -1139,9 +1148,9 @@ async function copyText(s) {
 let copiedTimer = 0;
 $("shareBtn").addEventListener("click", async () => {
   const ok = await copyText(siteLink());
-  $("copied").textContent = ok ? "Link copied" : "Couldn't copy. " + siteLink();
+  $("shareLabel").textContent = ok ? "Link copied" : "Couldn't copy";
   clearTimeout(copiedTimer);
-  if (ok) copiedTimer = setTimeout(() => { $("copied").textContent = ""; }, 2400);
+  copiedTimer = setTimeout(() => { $("shareLabel").textContent = "Copy link"; }, 2400);
 });
 
 /* ---------- Input ---------- */
