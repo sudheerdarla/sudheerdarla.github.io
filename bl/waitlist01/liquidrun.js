@@ -3,7 +3,13 @@
    Close: the game folds away and the two halves close back into the page. */
 (function () {
   'use strict';
-  var GAME_URL = '../Liquidrun/?embed=1&v=4';
+  /* Hooks for the real backend later:
+     - set window.LiquidRun.user = { name, id } when someone is signed in; the game shows their name
+       on the leaderboard instead of asking them to join the waitlist.
+     - when a guest taps "Join waitlist to save your score", the Join Waitlist form opens and the
+       score waits in window.LiquidRun.pendingScore (a 'liquidrun:save' event fires on window too). */
+  window.LiquidRun = window.LiquidRun || { user: null, pendingScore: null };
+  var GAME_URL = '../Liquidrun/?embed=1&v=5';
   var root = document.documentElement;
   var page = document.querySelector('.page');
   var trigger = document.querySelector('[data-play]');
@@ -86,7 +92,11 @@
       busy = false;
       try { iframe.focus(); iframe.contentWindow.focus(); } catch (e) {}
     }
-    iframe.addEventListener('load', function () { loaded = true; ready(); }, { once: true });
+    iframe.addEventListener('load', function () {
+      loaded = true; ready();
+      var u = window.LiquidRun.user;
+      if (u && iframe) iframe.contentWindow.postMessage({ type: 'liquidrun:user', name: u.name, id: u.id }, location.origin);
+    }, { once: true });
 
     void seam.offsetWidth;                       // commit the start state before animating
     root.classList.add('lr-seam-on');            // 1. the seam draws down the middle
@@ -122,7 +132,14 @@
 
   trigger.addEventListener('click', open);
   window.addEventListener('message', function (e) {
-    if (e.origin === location.origin && e.data && e.data.type === 'liquidrun:close') close();
+    if (e.origin !== location.origin || !e.data) return;
+    if (e.data.type === 'liquidrun:close') close();
+    if (e.data.type === 'liquidrun:join') {
+      window.LiquidRun.pendingScore = e.data.score;
+      window.dispatchEvent(new CustomEvent('liquidrun:save', { detail: { score: e.data.score } }));
+      var join = document.querySelector('[data-join]');   // opens the existing Join Waitlist form
+      if (join) join.click();
+    }
   });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && isOpen) close(); });
   window.addEventListener('resize', function () { if (isOpen) size(); });

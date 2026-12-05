@@ -72,6 +72,7 @@
   /* Screens */
   .screen{position:fixed;inset:0;display:none;align-items:center;justify-content:center;padding:24px 20px calc(24px + env(safe-area-inset-bottom));background:rgba(0,0,0,.86);overflow-y:auto;touch-action:pan-y}
   .screen.on{display:flex}
+  #overScreen,#boardScreen{background:var(--onyx)}
   .panel{width:100%;max-width:420px;margin:auto}
   .lockup{display:block;height:22px;width:auto;color:var(--white)}
   .topbar{position:relative;display:flex;align-items:center;justify-content:center;min-height:36px;margin-bottom:36px}
@@ -94,6 +95,26 @@
   .row{display:flex;gap:10px;margin-top:12px}
   .btn--start{display:inline-flex;align-items:center;justify-content:center;gap:10px;width:auto;height:46px;padding:0 30px;border-radius:999px}
   .btn--start svg{width:12px;height:12px;fill:currentColor}
+  .linkbtn{appearance:none;background:none;border:0;cursor:pointer;display:inline-flex;align-items:center;gap:6px;margin:6px auto 0;padding:8px 4px;font:500 15px var(--body);color:var(--light)}
+  .linkbtn:hover{text-decoration:underline;text-underline-offset:3px}
+  .linkbtn svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  .tag{display:inline-block;margin-top:8px;padding:3px 10px;border-radius:999px;border:1px solid var(--charcoal);font:500 12px var(--body);color:var(--neutral)}
+  .board{list-style:none;margin:14px 0 0;border-top:1px solid var(--charcoal)}
+  .board li{display:grid;grid-template-columns:32px 1fr auto;gap:10px;align-items:center;padding:7px 10px;border-bottom:1px solid var(--charcoal);font-size:15px}
+  .board .rk{font:500 14px var(--num);color:var(--neutral)}
+  .board li:nth-child(-n+3) .rk{color:var(--white)}
+  .board .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .board .vl{font:500 15px var(--num);font-variant-numeric:tabular-nums}
+  .board li.me{background:var(--light);color:var(--onyx);border-radius:8px;border-bottom-color:transparent}
+  .board li.me .rk{color:var(--onyx)}
+  .mine{margin-top:18px;background:var(--onyx2);border-radius:12px;padding:14px 16px}
+  .mine__row{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:baseline;margin-top:6px}
+  .mine__rk{font:600 20px var(--num);color:var(--light)}
+  .mine__nm{font-size:16px;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .mine__vl{font:500 20px var(--num)}
+  .mine__note{margin-top:8px;font-size:14px;color:var(--neutral)}
+  .btn--save{margin-top:10px;height:42px;border-radius:999px;background:var(--white);color:var(--onyx)}
+  .btn--save:hover,.btn--save:active{background:#E6EEF2}
   .copied{margin-top:10px;font-size:13px;color:var(--light);text-align:center;min-height:20px}
   .best{margin-top:16px;font-size:14px;color:var(--neutral);text-align:center}
   .foot{margin-top:28px;font-size:12px;color:var(--neutral);line-height:1.5}
@@ -238,6 +259,28 @@
       <button class="btn btn--ghost" id="shareBtn">Copy link</button>
     </div>
     <p class="copied" id="copied" aria-live="polite"></p>
+    <div class="center"><button class="linkbtn" id="boardBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></svg>View leaderboard</button></div>
+  </div>
+</section>
+
+<!-- Leaderboard -->
+<section class="screen" id="boardScreen" aria-labelledby="t4">
+  <div class="panel">
+    <div class="center">
+      <h2 id="t4">Leaderboard</h2>
+      <span class="tag" id="boardTag">Top 10 · Sample scores</span>
+    </div>
+    <div class="mine" id="mine">
+      <div class="label">Your score</div>
+      <div class="mine__row"><span class="mine__rk" id="mineRank">#–</span><span class="mine__nm" id="mineName">You</span><span class="mine__vl" id="mineVal">₹0</span></div>
+      <p class="mine__note" id="mineNote"></p>
+      <button class="btn btn--save" id="saveBtn" hidden>Join waitlist to save your score</button>
+    </div>
+    <ol class="board" id="boardList"></ol>
+    <div class="row" style="margin-top:16px">
+      <button class="btn" id="boardAgainBtn">Play again</button>
+      <button class="btn btn--ghost" id="boardCloseBtn">Close</button>
+    </div>
   </div>
 </section>
 
@@ -247,6 +290,35 @@
 const EMBED = new URLSearchParams(location.search).has("embed") && window.parent !== window;
 if (EMBED) document.documentElement.classList.add("embed");
 function closeGame() { if (EMBED) window.parent.postMessage({ type:"liquidrun:close" }, location.origin); }
+
+/* ---------- Leaderboard ----------
+   Sample data for now. To connect the real backend later, replace top() and submit() with API calls.
+   The signed-in player comes from one of:
+     - the page that embeds the game: postMessage({ type:"liquidrun:user", name:"…", id:"…" }) to the iframe
+       (bl/waitlist01/liquidrun.js forwards window.LiquidRun.user for you), or
+     - ?user=Name in the game's URL, for testing.
+   Players who aren't signed in are asked to join the waitlist to save their score: the game posts
+   { type:"liquidrun:join", score } to the page, which opens its Join Waitlist form. */
+const Leaderboard = {
+  user: null,                       // { name, id } when signed in, otherwise null
+  sample: [
+    { name:"Aarav M.",  score:186400 }, { name:"Diya K.",   score:162750 },
+    { name:"Kabir S.",  score:149200 }, { name:"Ananya R.", score:131900 },
+    { name:"Vihaan P.", score:118300 }, { name:"Ishaan T.", score:97650 },
+    { name:"Meera J.",  score:84100 },  { name:"Rohan D.",  score:71800 },
+    { name:"Saanvi B.", score:56250 },  { name:"Arjun N.",  score:38900 }
+  ],
+  async top() { return this.sample.slice(0, 10); },          // → [{ name, score }] highest first
+  async submit(score, user) { return { saved:false }; }      // → { saved, rank? } once a backend exists
+};
+{
+  const q = new URLSearchParams(location.search).get("user");
+  if (q) Leaderboard.user = { name:q.slice(0, 24) };
+}
+addEventListener("message", e => {
+  if (e.origin !== location.origin || !e.data) return;
+  if (e.data.type === "liquidrun:user") Leaderboard.user = e.data.name ? { name:String(e.data.name).slice(0, 24), id:e.data.id } : null;
+});
 
 /* ---------- Brand tokens ---------- */
 const COL = {
@@ -926,7 +998,7 @@ function updateHud(force) {
 }
 
 /* ---------- Screens ---------- */
-const screens = { start:$("startScreen"), pause:$("pauseScreen"), over:$("overScreen") };
+const screens = { start:$("startScreen"), pause:$("pauseScreen"), over:$("overScreen"), board:$("boardScreen") };
 function show(name) {
   for (const k in screens) screens[k].classList.toggle("on", k === name);
   const playing = !name;
@@ -962,6 +1034,7 @@ function endRun() {
   dismiss(routeToast); routeToast = null;
   const score = Math.round(S.score);
   const isBest = score > best;
+  lastScore = score;
   if (isBest) { best = score; try { localStorage.setItem("bl-liquidrun-best", String(best)); } catch (e) {} }
   $("oScore").textContent = rupees(score);
   $("oBest").textContent = rupees(best);
@@ -992,6 +1065,43 @@ document.querySelectorAll("[data-snd]").forEach(b => b.addEventListener("click",
 document.querySelectorAll("[data-snd]").forEach(b => b.addEventListener("pointerdown", e => e.stopPropagation()));
 syncSoundButtons();
 $("againBtn").addEventListener("click", start);
+let lastScore = 0;
+async function openBoard() {
+  const list = await Leaderboard.top();
+  const me = Leaderboard.user;
+  const myName = me ? me.name : "You";
+  const rank = list.filter(r => r.score > lastScore).length + 1;
+  // put you in the table when your run makes the top 10
+  const rows = list.map(r => ({ ...r, me:false }));
+  if (rank <= 10 && lastScore > 0) { rows.splice(rank - 1, 0, { name:myName, score:lastScore, me:true }); rows.length = Math.min(rows.length, 10); }
+  const ol = $("boardList"); ol.innerHTML = "";
+  rows.forEach((r, i) => {
+    const li = document.createElement("li"); if (r.me) li.className = "me";
+    const rk = document.createElement("span"); rk.className = "rk"; rk.textContent = i + 1;
+    const nm = document.createElement("span"); nm.className = "nm"; nm.textContent = r.name;
+    const vl = document.createElement("span"); vl.className = "vl"; vl.textContent = rupees(r.score);
+    li.append(rk, nm, vl); ol.appendChild(li);
+  });
+  $("mineRank").textContent = "#" + rank;
+  $("mineName").textContent = myName;
+  $("mineVal").textContent = rupees(lastScore);
+  if (me) {
+    const res = await Leaderboard.submit(lastScore, me);
+    $("mineNote").textContent = res && res.saved ? "Saved to the leaderboard." : "Signed in as " + me.name + ".";
+    $("saveBtn").hidden = true;
+  } else {
+    $("mineNote").textContent = rank <= 10 ? "You made the top 10. Save it so it counts." : "Save your score to get on the board.";
+    $("saveBtn").hidden = false;
+  }
+  show("board");
+}
+$("boardBtn").addEventListener("click", openBoard);
+$("boardCloseBtn").addEventListener("click", () => show("over"));
+$("boardAgainBtn").addEventListener("click", start);
+$("saveBtn").addEventListener("click", () => {
+  if (EMBED) window.parent.postMessage({ type:"liquidrun:join", score:lastScore }, location.origin);
+  else location.href = "../waitlist01/";
+});
 $("resumeBtn").addEventListener("click", resume);
 $("quitBtn").addEventListener("click", () => { S.mode = "play"; S.lives = 0; endRun(); });
 $("pauseBtn").addEventListener("click", e => { e.stopPropagation(); pause(); });

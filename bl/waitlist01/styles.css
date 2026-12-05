@@ -287,3 +287,15 @@ html[lang="te"] .title { font-size: calc(var(--fs-display) * 0.84); }
   .ring__float, .ring__turn, .glow img, .join[open], .join[open]::backdrop { animation: none; }
   .grid, .mark img { transition: none; }
 }
+
+/* One background for the whole page: the navbar floats over the hero on every screen size,
+   in the white-on-dark treatment phones already use. */
+.top { position: absolute; top: 0; left: 0; right: 0; z-index: 5; }
+.hero { --hh: 100dvh; }
+.brand__logo { display: none; }
+.brand__logo--white { display: block; }
+.top .pill--black { background: var(--paper); color: var(--ink); }
+.top .pill--black:hover { background: rgba(255, 255, 255, 0.86); }
+.top .pill--black .arrow { filter: invert(1); }
+.top .lang__btn { border-color: rgba(255, 255, 255, 0.28); color: rgba(255, 255, 255, 0.85); }
+.top .lang__btn:hover, .top .lang__btn[aria-expanded="true"] { background: rgba(255, 255, 255, 0.12); border-color: rgba(255, 255, 255, 0.5); color: var(--paper); }

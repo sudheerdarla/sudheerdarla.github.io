@@ -28,7 +28,6 @@ html.lr-open .lr-half--right { transform: translateX(var(--lr-shift)); }
 
 /* keep the navbar (and its language menu) above the split */
 html.lr-split .top { z-index: 45; }
-@media (min-width: 861px) { html.lr-split .top { position: relative; } }
 
 .lr-seam {
   position: fixed; top: var(--lr-top); bottom: 0; left: 50%; z-index: 41; width: 2px; margin-left: -1px;
