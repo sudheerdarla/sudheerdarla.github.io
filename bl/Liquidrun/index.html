@@ -219,8 +219,6 @@
   .closebtn:hover{background:var(--onyx2)}
   .closebtn:focus-visible{outline:2px solid var(--light);outline-offset:2px}
   .embed .closebtn{display:none}
-  .embed .hud{padding-right:60px}
-  .embed .screen{padding-top:58px}
   .pausebtn{position:fixed;right:max(12px,calc(50% - 240px + 12px));bottom:calc(12px + env(safe-area-inset-bottom));width:40px;height:40px;border-radius:10px;border:1px solid var(--charcoal);background:var(--onyx2);display:none;align-items:center;justify-content:center;cursor:pointer}
   .pausebtn.on{display:flex}
   @media (hover:none){.desk-only{display:none}.pausebtn.on{display:none}}
@@ -829,13 +827,14 @@ function addMeter(n) {
     upgradeForm();
   }
 }
-/* Your ride: a liquid drop, then a rupee, then the BharatLiquid auto, then the rocket.
-   Every full BL Buff moves up one; the rocket stays for the rest of the run. */
-const FORMS = ["Liquid Drop", "Rupee", "BL Auto", "BL Rocket"];
+/* Your ride: the BharatLiquid mark, then a rupee, then the rocket.
+   Every full BL Buff moves up one and raises the base score; the rocket stays for the rest of the run. */
+const FORMS = ["BL Mark", "Rupee", "BL Rocket"];
+const BASE_RATE = [100, 150, 200];          // ₹ per second just for staying in the market, per ride
 function upgradeForm() {
   if (S.form >= FORMS.length - 1) return;
   S.form++;
-  toast(S.form === FORMS.length - 1 ? "BL Rocket unlocked · yours for this run" : "Upgraded to " + FORMS[S.form], "ok", 1900);
+  toast((S.form === FORMS.length - 1 ? "BL Rocket unlocked" : "Upgraded to " + FORMS[S.form]) + " · ₹" + BASE_RATE[S.form] + "/s", "ok", 1900);
   burst(S.px, S.py, COL.light, 30, 300); burst(S.px, S.py, COL.white, 14, 200);
   S.trail.length = 0;
   SFX.level();
@@ -888,7 +887,7 @@ function update(dt) {
   S.speed = BASE_SPEED * (1 + STEP * S.level) * Math.min(1, 0.55 + S.t * 0.3);
   const dy = S.speed * dt;
   S.dist += dy;
-  S.score += 100 * dt; // ₹100 for every second you stay in the market
+  S.score += BASE_RATE[S.form] * dt; // base ₹ per second you stay in the market, higher on each ride
 
   if (S.dist >= S.nextRow) { spawnRow(); S.nextRow = S.dist + Math.max(150, 215 - S.level * 6) + rnd(0, 70); }
 
@@ -928,14 +927,9 @@ function update(dt) {
   S.trail.push({ x:S.px, y:S.py });
   if (S.trail.length > 34) S.trail.shift();
   const f = S.form;
-  if (f === 0 && S.trail.length > 8 && Math.random() < 0.35) {          // drops shed from the stream
-    const q = S.trail[(Math.random() * S.trail.length * 0.6) | 0];
-    S.drops.push({ k:0, x:q.x + rnd(-12, 12), y:q.y + 30 + rnd(0, 10), r:rnd(2, 4.6), life:0, max:rnd(0.45, 0.9) });
-  } else if (f === 1 && Math.random() < 0.16) {                          // little rupees fall off the coin
-    S.drops.push({ k:1, x:S.px + rnd(-22, 22), y:S.py + rnd(8, 26), r:rnd(10, 15), life:0, max:rnd(0.6, 1) });
-  } else if (f === 2 && Math.random() < 0.5) {                           // exhaust puffs from the back of the auto
-    S.drops.push({ k:2, x:S.px + rnd(-8, 8), y:S.py + 42, r:rnd(3, 5), life:0, max:rnd(0.5, 0.8) });
-  } else if (f === 3) {                                                   // sparks from the engine
+  if (f < 2 && Math.random() < 0.09) {                                    // a few ₹ signs fall away
+    S.drops.push({ k:1, x:S.px + rnd(-22, 22), y:S.py + rnd(10, 28), r:rnd(10, 15), life:0, max:rnd(0.6, 1) });
+  } else if (f === 2) {                                                   // sparks from the engine
     for (let i = 0; i < 2; i++) S.drops.push({ k:3, x:S.px + rnd(-7, 7), y:S.py + 52 + rnd(0, 8), r:rnd(1.5, 3), life:0, max:rnd(0.25, 0.5), vx:rnd(-40, 40) });
   }
   for (const d of S.drops) { d.y += dy * 0.92; d.life += dt; if (d.vx) d.x += d.vx * dt; if (d.k === 2) d.r += 18 * dt; }
@@ -1063,10 +1057,8 @@ function drawItems(now) {
 }
 
 /* Each ride leaves its own trail, all in BharatLiquid colours:
-   drop: a tapering liquid stream that sheds droplets
-   rupee: fading coin echoes and falling ₹ signs
-   auto: two tyre tracks and exhaust puffs
-   rocket: an exhaust plume with sparks
+   mark and rupee: fading coin echoes and a few falling ₹ signs
+   rocket: a fire plume with sparks
    While the BL Buff burns, trails run brighter. */
 function trailEdges(width, oy, from) {
   const T = S.trail, n = T.length, L = [], Rt = [];
@@ -1091,64 +1083,37 @@ function fillStream(width, oy, rgb, alpha, from) {
   for (let i = Rt.length - 1; i >= 0; i--) ctx.lineTo(Rt[i][0], Rt[i][1]);
   ctx.closePath(); ctx.fill();
 }
+const FIRE = { red:"232,93,36", orange:"245,165,36", yellow:"255,214,102" };
 const RGB = { dark:"0,99,142", deep:"0,74,107", light:"191,216,227", mist:"140,185,204", white:"255,255,255" };
 function drawTrail(now) {
   const T = S.trail, n = T.length, hot = S.buff > 0, f = S.form;
   // particles
   for (const d of S.drops) {
     const k = 1 - d.life / d.max;
-    if (d.k === 0) { ctx.fillStyle = `rgba(${hot ? RGB.light : RGB.dark},${(0.7 * k).toFixed(3)})`; ctx.beginPath(); ctx.arc(d.x, d.y, d.r * (0.5 + 0.5 * k), 0, 7); ctx.fill(); }
-    else if (d.k === 1) { ctx.fillStyle = `rgba(${RGB.light},${(0.8 * k).toFixed(3)})`; ctx.font = `700 ${d.r | 0}px ${F_NUM}`; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText("₹", d.x, d.y); }
-    else if (d.k === 2) { ctx.fillStyle = `rgba(${RGB.mist},${(0.35 * k).toFixed(3)})`; ctx.beginPath(); ctx.arc(d.x, d.y, d.r, 0, 7); ctx.fill(); }
-    else { ctx.fillStyle = `rgba(${d.r > 2.2 ? RGB.light : RGB.white},${k.toFixed(3)})`; ctx.fillRect(d.x - d.r / 2, d.y - d.r / 2, d.r, d.r); }
+    if (d.k === 1) { ctx.fillStyle = `rgba(${RGB.light},${(0.8 * k).toFixed(3)})`; ctx.font = `700 ${d.r | 0}px ${F_NUM}`; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText("₹", d.x, d.y); }
+    else { ctx.fillStyle = `rgba(${d.r > 2.2 ? FIRE.orange : FIRE.yellow},${k.toFixed(3)})`; ctx.fillRect(d.x - d.r / 2, d.y - d.r / 2, d.r, d.r); }
   }
   if (n < 4) return;
   if (Math.hypot(T[n - 1].x - T[0].x, T[n - 1].y - T[0].y) < 12) return;
   const ripple = (base, amt) => (k, i) => base * Math.pow(k, 0.85) * (1 + amt * Math.sin(now / 95 + i * 0.75));
-  if (f === 0) {
-    fillStream(ripple(20, 0.12), 20, hot ? RGB.light : RGB.dark, 0.85);
-    fillStream(ripple(7, 0.12), 20, hot ? RGB.white : RGB.light, 0.55);
-  } else if (f === 1) {
-    for (let i = 0; i < n - 3; i += 4) {
+  if (f < 2) {                                         // fading coin echoes
+    for (let i = 0; i < n - 4; i += 6) {
       const k = i / (n - 1), p = T[i];
-      ctx.fillStyle = `rgba(${hot ? RGB.light : RGB.dark},${(0.4 * k).toFixed(3)})`;
+      ctx.fillStyle = `rgba(${hot ? RGB.light : RGB.dark},${(0.35 * k).toFixed(3)})`;
       ctx.beginPath(); ctx.arc(p.x, p.y, 30 * (0.45 + 0.55 * k), 0, 7); ctx.fill();
     }
-  } else if (f === 2) {
-    for (const side of [-1, 1]) {
-      const [L, Rt] = trailEdges(29, 26, 0);
-      const pts = side < 0 ? L : Rt;
-      ctx.lineCap = "round";
-      for (let i = 1; i < pts.length; i++) {
-        const k = i / (pts.length - 1);
-        ctx.strokeStyle = `rgba(${hot ? RGB.mist : RGB.deep},${(0.9 * k).toFixed(3)})`; ctx.lineWidth = 7;
-        ctx.beginPath(); ctx.moveTo(pts[i - 1][0], pts[i - 1][1]); ctx.lineTo(pts[i][0], pts[i][1]); ctx.stroke();
-      }
-    }
-  } else {
+  } else {                                             // rocket fire: red-orange flame, orange body, yellow and white core
     const flick = 0.75 + 0.25 * Math.sin(now / 35) * Math.sin(now / 53);
     const from = Math.max(0, Math.floor(n * (1 - 0.7 * flick)));
-    fillStream(ripple(17, 0.18), 48, RGB.dark, 0.9, from);
-    fillStream(ripple(10, 0.2), 48, RGB.light, 0.9, Math.min(n - 3, from + 3));
-    fillStream(ripple(4, 0.2), 48, RGB.white, 1, Math.min(n - 3, from + 8));
+    fillStream(ripple(18, 0.2), 48, FIRE.red, 0.85, from);
+    fillStream(ripple(12, 0.22), 48, FIRE.orange, 0.95, Math.min(n - 3, from + 3));
+    fillStream(ripple(6, 0.22), 48, FIRE.yellow, 1, Math.min(n - 3, from + 7));
+    fillStream(ripple(2.5, 0.2), 48, RGB.white, 1, Math.min(n - 3, from + 11));
   }
 }
 
 /* The four rides. The BharatLiquid mark is always white on Dark Azure and never rotated. */
 function rrect(x, y, w, h, r) { ctx.beginPath(); ctx.roundRect ? ctx.roundRect(x, y, w, h, r) : ctx.rect(x, y, w, h); }
-function drawDrop(x, y, now) {
-  const s = Math.sin(now / 160) * 0.04;
-  ctx.save(); ctx.translate(x, y); ctx.scale(1 + s, 1 - s);
-  ctx.beginPath(); ctx.moveTo(0, -48);
-  ctx.bezierCurveTo(9, -32, 30, -16, 30, 4);
-  ctx.arc(0, 4, 30, 0, Math.PI, false);
-  ctx.bezierCurveTo(-30, -16, -9, -32, 0, -48);
-  ctx.closePath(); ctx.fillStyle = COL.dark; ctx.fill();
-  ctx.strokeStyle = COL.light; ctx.globalAlpha = 0.75; ctx.lineWidth = 3; ctx.lineCap = "round";
-  ctx.beginPath(); ctx.arc(0, 4, 23, Math.PI * 1.08, Math.PI * 1.38); ctx.stroke(); ctx.globalAlpha = 1;
-  ctx.restore();
-  drawSun(ctx, x, y + 6, 34, COL.white);
-}
 function drawRupee(x, y, now) {
   const sx = 0.72 + 0.28 * Math.abs(Math.cos(now / 380));   // a slow coin spin
   ctx.save(); ctx.translate(x, y); ctx.scale(sx, 1);
@@ -1159,24 +1124,6 @@ function drawRupee(x, y, now) {
   ctx.fillStyle = COL.white; ctx.font = `800 38px ${F_NUM}`; ctx.textAlign = "center"; ctx.textBaseline = "middle";
   ctx.fillText("₹", 0, 2);
   ctx.restore();
-}
-function drawAuto(x, y, now) {
-  const by = Math.sin(now / 80) * 0.8;
-  ctx.save(); ctx.translate(x, y + by);
-  ctx.fillStyle = COL.onyx;                          // three wheels: one at the front, two at the back
-  rrect(-35, 10, 9, 22, 3); ctx.fill(); rrect(26, 10, 9, 22, 3); ctx.fill(); rrect(-5, -48, 10, 16, 3); ctx.fill();
-  ctx.fillStyle = COL.deep;                          // body
-  ctx.beginPath(); ctx.moveTo(-12, -40); ctx.lineTo(12, -40);
-  ctx.quadraticCurveTo(28, -22, 28, -2); ctx.lineTo(28, 32); ctx.quadraticCurveTo(28, 40, 20, 40);
-  ctx.lineTo(-20, 40); ctx.quadraticCurveTo(-28, 40, -28, 32); ctx.lineTo(-28, -2);
-  ctx.quadraticCurveTo(-28, -22, -12, -40); ctx.closePath(); ctx.fill();
-  ctx.fillStyle = COL.light;                         // windscreen
-  ctx.beginPath(); ctx.moveTo(-10, -33); ctx.lineTo(10, -33); ctx.lineTo(20, -17); ctx.lineTo(-20, -17); ctx.closePath(); ctx.fill();
-  ctx.fillStyle = COL.dark; rrect(-25, -14, 50, 50, 9); ctx.fill();   // canopy
-  ctx.strokeStyle = COL.light; ctx.lineWidth = 1.5; rrect(-25, -14, 50, 50, 9); ctx.stroke();
-  ctx.fillStyle = COL.light; ctx.fillRect(-25, 30, 50, 2);             // trim stripe
-  ctx.restore();
-  drawSun(ctx, x, y + by + 10, 32, COL.white);       // the mark on the roof
 }
 function drawRocket(x, y, now) {
   const by = Math.sin(now / 70) * 1.2;
@@ -1201,9 +1148,14 @@ function drawRocket(x, y, now) {
   ctx.restore();
   drawSun(ctx, x, y + by - 16, 22, COL.white);       // the mark in the porthole
 }
+function drawMark(x, y) {
+  ctx.fillStyle = COL.dark;                            // Dark Azure pad, white mark, never rotated
+  ctx.beginPath(); ctx.arc(x, y, 32, 0, Math.PI * 2); ctx.fill();
+  drawSun(ctx, x, y, 46, COL.white);
+}
 function drawRide(x, y, now) {
   const f = S.form;
-  if (f === 0) drawDrop(x, y, now); else if (f === 1) drawRupee(x, y, now); else if (f === 2) drawAuto(x, y, now); else drawRocket(x, y, now);
+  if (f === 0) drawMark(x, y); else if (f === 1) drawRupee(x, y, now); else drawRocket(x, y, now);
 }
 
 function drawPlayer(now) {
