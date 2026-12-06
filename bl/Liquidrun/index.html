@@ -117,6 +117,16 @@
   @font-face{font-family:"Banxel";src:url("fonts/Banxel_24-04.ttf") format("truetype");font-display:swap}
   h1{font-size:clamp(44px,12vw,56px)}
   #t1{font-family:"Banxel",var(--num);font-weight:400;letter-spacing:.02em;line-height:1}
+  /* the game font: title, end-screen headline, every button and the tug-of-war labels */
+  #t3{font-family:"Banxel",var(--num);font-weight:400;letter-spacing:.03em;font-size:32px;line-height:1.05}
+  button.btn,button.linkbtn{font-family:"Banxel",var(--num);font-weight:400;letter-spacing:.02em}
+  button.btn{font-size:17px}
+  button.btn--icon{gap:6px}
+  button.btn--save{font-size:15px;padding:0 16px}
+  @media (max-width:380px){button.btn{font-size:15px}.row button.btn{padding:0 8px}button.btn--save{font-size:13px}}
+  button.linkbtn{font-size:16px}
+  button.btn--start{font-size:22px}
+  .tug__labels{font-family:"Banxel",var(--num);font-weight:400;font-size:13px;letter-spacing:.06em;text-transform:none}
   h2{font-size:28px}
   .tagline{font-size:18px;color:var(--light);margin-top:10px;line-height:1.4}
   .how{list-style:none;margin:32px 0;border-top:1px solid var(--charcoal)}
@@ -655,7 +665,7 @@ const S = {
   mode:"start", t:0, lives:3, score:0, speed:0, level:0,
   lane:1, px:0, py:0, dist:0, nextRow:0, items:[], particles:[], floats:[],
   route:0, hurt:0, shake:0, meter:0, collected:{}, hits:{}, cleared:0, markets:0, lastLevelAt:0,
-  held:false, kb:false, everHeld:false, keys:{}, missTap:0, buff:0, tug:0, lostTo:""
+  held:false, kb:false, everHeld:false, keys:{}, missTap:0, buff:0, tug:0, lostTo:"", trail:[], drops:[]
 };
 const BASE_SPEED = 250, STEP = 0.12, MAX_LEVEL = 10, ROUTE_TIME = 5;
 let best = 0;
@@ -666,7 +676,7 @@ function reset() {
     mode:"play", t:0, lives:3, score:0, speed:BASE_SPEED, level:0,
     lane:1, px:laneX(1), py:playerY, dist:0, nextRow:220, items:[], particles:[], floats:[],
     route:0, hurt:0, shake:0, meter:0, collected:{}, hits:{}, cleared:0, markets:0, lastLevelAt:0,
-    held:false, kb:false, everHeld:false, keys:{}, missTap:0, buff:0, tug:0, lostTo:""
+    held:false, kb:false, everHeld:false, keys:{}, missTap:0, buff:0, tug:0, lostTo:"", trail:[], drops:[]
   });
   toastsEl.innerHTML = ""; routeToast = null;
   updateHud(true);
@@ -887,6 +897,16 @@ function update(dt) {
 
   for (const p of S.particles) { p.x += p.vx * dt; p.y += p.vy * dt + dy * 0.4; p.vy += 300 * dt; p.life -= dt; }
   S.particles = S.particles.filter(p => p.life > 0);
+  // the liquid trail: where the mark has been, carried down the track as the world moves
+  for (const p of S.trail) p.y += dy;
+  S.trail.push({ x:S.px, y:S.py });
+  if (S.trail.length > 34) S.trail.shift();
+  if (S.trail.length > 8 && Math.random() < 0.35) {
+    const q = S.trail[(Math.random() * S.trail.length * 0.6) | 0];
+    S.drops.push({ x:q.x + rnd(-12, 12), y:q.y + rnd(0, 10), r:rnd(2, 4.6), life:0, max:rnd(0.45, 0.9) });
+  }
+  for (const d of S.drops) { d.y += dy * 0.92; d.life += dt; }
+  S.drops = S.drops.filter(d => d.life < d.max);
   for (const f of S.floats) { f.y -= 50 * dt; f.life -= dt; }
   S.floats = S.floats.filter(f => f.life > 0);
 
@@ -1009,8 +1029,43 @@ function drawItems(now) {
   }
 }
 
+/* A liquid trail behind the mark: a tapering, gently rippling stream of Deep Azure with a light core,
+   shedding drops. It runs flame orange while the BL Buff burns. */
+function drawTrail(now) {
+  const T = S.trail, n = T.length;
+  const hot = S.buff > 0;
+  const rgb = hot ? "245,165,36" : "0,99,142", core = hot ? "255,236,200" : "191,216,227";
+  for (const d of S.drops) {
+    const k = 1 - d.life / d.max;
+    ctx.fillStyle = `rgba(${rgb},${(0.7 * k).toFixed(3)})`;
+    ctx.beginPath(); ctx.arc(d.x, d.y, d.r * (0.5 + 0.5 * k), 0, 7); ctx.fill();
+  }
+  if (n < 4) return;
+  const head = T[n - 1], tail = T[0];
+  if (Math.hypot(head.x - tail.x, head.y - tail.y) < 12) return;
+  function stream(width, color, alpha) {
+    const L = [], Rt = [];
+    for (let i = 0; i < n; i++) {
+      const a = T[i], b = T[Math.min(n - 1, i + 1)], c = T[Math.max(0, i - 1)];
+      let ux = b.x - c.x, uy = b.y - c.y; const d = Math.hypot(ux, uy) || 1; ux /= d; uy /= d;
+      const k = i / (n - 1);                       // 0 at the tail, 1 at the mark
+      const w = width * Math.pow(k, 0.85) * (1 + 0.12 * Math.sin(now / 95 + i * 0.75));
+      L.push([a.x - uy * w, a.y + ux * w]); Rt.push([a.x + uy * w, a.y - ux * w]);
+    }
+    const g = ctx.createLinearGradient(head.x, head.y, tail.x, tail.y);
+    g.addColorStop(0, `rgba(${color},${alpha})`); g.addColorStop(1, `rgba(${color},0)`);
+    ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(L[0][0], L[0][1]);
+    for (let i = 1; i < n; i++) ctx.lineTo(L[i][0], L[i][1]);
+    for (let i = n - 1; i >= 0; i--) ctx.lineTo(Rt[i][0], Rt[i][1]);
+    ctx.closePath(); ctx.fill();
+  }
+  stream(27, rgb, 0.85);
+  stream(9, core, 0.55);
+}
+
 function drawPlayer(now) {
   const x = S.px, y = S.py;
+  if (S.mode !== "start" && !(S.hurt > 0 && Math.floor(S.hurt * 12) % 2 === 0)) drawTrail(now);
   if (S.mode === "play" && !S.held && !S.kb) {
     const pulse = (now / 1100) % 1;
     ctx.strokeStyle = COL.light; ctx.lineWidth = 2;
