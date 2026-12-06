@@ -76,5 +76,6 @@ html.lr-open .lr-dim { opacity: .45; pointer-events: auto; }
 .lr-x:focus-visible { outline: 2px solid #BFD8E3; outline-offset: 3px; }
 html.lr-ready .lr-x { opacity: 1; transform: none; pointer-events: auto; }
 @media (max-width: 639px) {
-  .lr-x { top: 8px; left: auto; right: 12px; }
+  .lr-x { top: 6px; left: auto; right: 10px; width: 36px; height: 36px; }
+  .lr-x svg { width: 14px; height: 14px; }
 }

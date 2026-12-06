@@ -16,7 +16,7 @@
   :root{
     --onyx:#000000; --onyx2:#141414; --charcoal:#2B2B2B;
     --dark:#00638E; --deep:#004A6B; --light:#BFD8E3; --mist:#8CB9CC;
-    --white:#FFFFFF; --loss:#E5484D; --neutral:#8A9199;
+    --white:#FFFFFF; --loss:#E5484D; --gain:#30A46C; --neutral:#8A9199;
     --num:"Manrope", ui-sans-serif, system-ui, sans-serif;
     --body:"Host Grotesk", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   }
@@ -30,7 +30,18 @@
   /* HUD */
   .hud{position:fixed;left:50%;top:0;transform:translateX(-50%);width:min(100%,480px);padding:calc(12px + env(safe-area-inset-top)) 14px 0;display:grid;grid-template-columns:1fr auto;align-items:center;gap:12px 12px;pointer-events:none;opacity:0;transition:opacity .2s}
   .hud.on{opacity:1}
-  .hud__value{font-size:24px;line-height:1.1}
+  .hud__value{font-size:24px;line-height:1.1;display:flex;align-items:center;gap:6px}
+  #hudScore{transition:color .25s}
+  /* trading-style trend: green up arrow when the portfolio grows from a pickup, red down arrow when a rock costs you */
+  .trend{display:inline-flex;width:14px;height:14px;visibility:hidden}
+  .trend svg{width:14px;height:14px;display:none}
+  .trend.up,.trend.dn{visibility:visible}
+  .trend.up .trend__up{display:block;fill:var(--gain)}
+  .trend.dn .trend__dn{display:block;fill:var(--loss)}
+  .trend.pop{animation:tpop .45s cubic-bezier(.3,.7,.4,1)}
+  .hud__value.up #hudScore{color:var(--gain)}
+  .hud__value.dn #hudScore{color:var(--loss)}
+  @keyframes tpop{0%{transform:scale(.4)}60%{transform:scale(1.3)}100%{transform:scale(1)}}
   .hud__right{display:flex;gap:12px;align-items:center;justify-content:flex-end}
   .hud__right > div{display:flex;flex-direction:column;align-items:flex-end}
   .snd{pointer-events:auto;appearance:none;border:1px solid var(--charcoal);background:var(--onyx);color:var(--white);width:36px;height:36px;border-radius:10px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;flex:none}
@@ -90,6 +101,27 @@
   @keyframes cheer{0%,100%{transform:translateY(0) scale(1.15)}40%{transform:translateY(-6px) scale(1.05,1.25)}70%{transform:translateY(0) scale(1.3,1)}}
   @media (prefers-reduced-motion:reduce){.tug .mon{animation:none!important}}
   .hud__time{font-size:14px;color:var(--neutral)}
+
+  /* Phones: the same HUD, smaller, so the track gets more room */
+  @media (pointer:coarse){
+    .hud{padding:calc(8px + env(safe-area-inset-top)) 12px 0;gap:6px 10px}
+    .hud .label{font-size:10px}
+    .hud__value{font-size:19px;gap:5px}
+    .trend,.trend svg{width:11px;height:11px}
+    .hud__time{font-size:12px}
+    .hud__right{gap:8px}
+    .lives{gap:4px;margin-top:3px}
+    .lives i,.lives svg{width:15px;height:13px}
+    .hud .snd{width:30px;height:30px;border-radius:8px}
+    .hud .snd svg{width:15px;height:15px}
+    .tug{gap:4px 10px}
+    .tug__lb{font-size:12px}
+    .tug .flame,.tug .mon{width:20px;height:20px}
+    .tug__bar,.tug__half{height:6px}
+    .tug__div{height:12px}
+    .toasts{top:calc(92px + env(safe-area-inset-top))}
+    .toast{font-size:14px;padding:6px 12px}
+  }
 
   /* Toasts */
   .toasts{position:fixed;left:50%;top:calc(128px + env(safe-area-inset-top));transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:8px;pointer-events:none;width:max-content;max-width:92vw}
@@ -232,7 +264,7 @@
 <div class="hud" id="hud" aria-live="off">
   <div>
     <div class="label">Portfolio</div>
-    <div class="hud__value num" id="hudScore">₹0</div>
+    <div class="hud__value num"><span id="hudScore">₹0</span><span class="trend" id="hudTrend" aria-hidden="true"><svg class="trend__up" viewBox="0 0 12 12" aria-hidden="true"><path d="M6 2l4.5 7h-9z"/></svg><svg class="trend__dn" viewBox="0 0 12 12" aria-hidden="true"><path d="M6 10L1.5 3h9z"/></svg></span></div>
   </div>
   <div class="hud__right">
     <div>
@@ -666,7 +698,7 @@ function resize() {
   trackW = Math.min(W, 480);
   trackX = (W - trackW) / 2;
   laneW = trackW / 3;
-  playerY = H - Math.max(150, Math.min(210, H * 0.24)) - (parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--sab")) || 0);
+  playerY = H - (matchMedia("(pointer:coarse)").matches ? Math.max(130, Math.min(175, H * 0.2)) : Math.max(150, Math.min(210, H * 0.24))) - (parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--sab")) || 0);
 }
 addEventListener("resize", () => { resize(); if (typeof S !== "undefined" && S.mode !== "start") { S.px = clampX(S.px); S.py = clampY(S.py); } });
 resize();
@@ -691,6 +723,7 @@ function reset() {
     held:false, kb:false, everHeld:false, keys:{}, missTap:0, buff:0, tug:0, lostTo:"", trail:[], drops:[], form:0
   });
   toastsEl.innerHTML = ""; routeToast = null;
+  const tr = $("hudTrend"); tr.classList.remove("up", "dn", "pop"); tr.parentNode.classList.remove("up", "dn");
   updateHud(true);
 }
 
@@ -799,6 +832,7 @@ function collect(it) {
     floatText(x, it.y - 34, "+" + rupees(m.value), COL.light);
     toast("Settled in ₹INR!", "ok", 1100);
     SFX.coin(m.kind === "crypto");
+    trend("up");
     addMeter(COIN_PULL);
   } else if (it.type === "bonus") {
     S.score += it.b.value;
@@ -806,6 +840,7 @@ function collect(it) {
     burst(x, it.y, COL.light, 18, 240);
     floatText(x, it.y - 30, "+" + rupees(it.b.value), COL.light);
     SFX.bonus();
+    trend("up");
     addMeter(BONUS_PULL);
   } else if (it.type === "power") {
     startRoute();
@@ -852,6 +887,15 @@ function startRoute() {
   S.route = ROUTE_TIME;
   if (!routeToast || !routeToast.isConnected) routeToast = toast("Trade in INR, 24/7.", "route");
 }
+const HIT_COST = 1500;                 // a rock knocks this off your portfolio
+let trendTimer = 0;
+function trend(dir) {
+  const el = $("hudTrend"), box = el.parentNode;
+  el.classList.remove("up", "dn", "pop"); void el.offsetWidth;
+  el.classList.add(dir, "pop");
+  box.classList.remove("up", "dn"); box.classList.add(dir);
+  clearTimeout(trendTimer); trendTimer = setTimeout(() => box.classList.remove("up", "dn"), 650);
+}
 function hitBlock(it) {
   const x = it.x;
   if (S.route > 0) {
@@ -860,6 +904,7 @@ function hitBlock(it) {
     burst(x, it.y, COL.light, 22, 260);
     burst(x, it.y, COL.loss, 8, 160);
     floatText(x, it.y - 36, "Cleared · +" + rupees(1000), COL.light);
+    trend("up");
     updateHud();
     return;
   }
@@ -871,6 +916,10 @@ function hitBlock(it) {
   if (!reduceMotion) S.shake = 0.28;
   burst(x, it.y, COL.loss, 26, 300);
   floatText(S.px, S.py - 50, it.p.label, COL.loss);
+  const lost = Math.min(HIT_COST, Math.floor(S.score));
+  S.score -= lost;
+  if (lost > 0) floatText(S.px, S.py - 74, "−" + rupees(lost), COL.loss);
+  trend("dn");
   if (navigator.vibrate) try { navigator.vibrate(60); } catch (e) {}
   updateHud();
   if (S.lives <= 0) endRun();

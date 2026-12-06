@@ -9,7 +9,7 @@
      - when a guest taps "Join waitlist to save your score", the Join Waitlist form opens and the
        score waits in window.LiquidRun.pendingScore (a 'liquidrun:save' event fires on window too). */
   window.LiquidRun = window.LiquidRun || { user: null, pendingScore: null };
-  var GAME_URL = '../Liquidrun/?embed=1&v=17';
+  var GAME_URL = '../Liquidrun/?embed=1&v=18';
   var root = document.documentElement;
   var page = document.querySelector('.page');
   var trigger = document.querySelector('[data-play]');
@@ -29,8 +29,8 @@
     root.style.setProperty('--lr-gw', gw + 'px');
     root.style.setProperty('--lr-shift', (w < 640 ? w / 2 : gw / 2) + 'px');
     root.style.setProperty('--lr-top', '0px');   // the whole screen splits, navbar included
-    // phones: the game sits under a 60px strip that holds the close button; wider screens: the button sits beside the game
-    root.style.setProperty('--lr-gt', (w < 640 ? 60 : 0) + 'px');
+    // phones: the game sits under a 48px strip that holds the close button; wider screens: the button sits beside the game
+    root.style.setProperty('--lr-gt', (w < 640 ? 48 : 0) + 'px');
   }
 
   // the parts of the page under the game: all of it
