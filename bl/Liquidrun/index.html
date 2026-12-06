@@ -142,8 +142,8 @@
   .hud .snd,.toast,.tug__half{transition:color .8s,background-color .8s,border-color .8s}
 
   /* Music picker */
-  .music{display:flex;align-items:center;justify-content:center;gap:6px;margin-top:14px;font-size:14px;color:var(--neutral)}
-  .music__lb{margin-right:4px}
+  .music{display:flex;flex-direction:column;align-items:center;gap:8px;margin-top:18px}
+  .music__pick{display:flex;align-items:center;justify-content:center;gap:6px}
   .music__name{min-width:122px;text-align:center;font-family:"Banxel",var(--num);font-size:15px;letter-spacing:.03em;color:var(--white)}
   .music__arrow{appearance:none;width:32px;height:32px;border-radius:999px;border:1px solid var(--charcoal);background:transparent;color:var(--white);display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
   .music__arrow:hover{background:var(--onyx2)}
@@ -217,14 +217,26 @@
   @keyframes hop{0%,62%,100%{transform:translateY(0) scale(1)}70%{transform:translateY(-6px) scale(1.05,.97)}78%{transform:translateY(0) scale(1.04,.94)}86%{transform:translateY(-2px) scale(.99,1.02)}93%{transform:translateY(0) scale(1)}}
   @keyframes nudge{0%,64%,100%{transform:translateX(0)}74%{transform:translateX(4px)}84%{transform:translateX(-1px)}}
   @keyframes ping{0%,72%{opacity:0;transform:scale(1)}76%{opacity:.7;transform:scale(1)}100%{opacity:0;transform:scale(1.18,1.45)}}
+  /* very short screens (small phones with the waitlist close strip) */
+  @media (max-height:560px){
+    #startScreen h1{font-size:36px!important}
+    #startScreen .tagline{font-size:14px!important}
+    #startScreen .how li{padding:6px 0!important;font-size:13px!important}
+    #startScreen .how{margin:10px 0!important}
+    #startScreen .btn--start{height:40px}
+    #startScreen .topbar{margin-bottom:8px!important;min-height:32px}
+    #startScreen{padding-top:10px!important;padding-bottom:10px!important}
+  }
   /* short screens (small phones, or the game under the close strip): keep Play above the fold */
   @media (max-height:700px){
     #startScreen .topbar{margin-bottom:16px}
     #startScreen h1{font-size:44px}
     #startScreen .tagline{font-size:16px;margin-top:6px}
-    #startScreen .how{margin:18px 0}
-    #startScreen .how li{padding:9px 0;font-size:14px}
-    #startScreen .foot{margin-top:10px}
+    #startScreen .how{margin:14px 0}
+    #startScreen .how li{padding:8px 0;font-size:14px}
+    #startScreen .foot{margin-top:6px;font-size:11px}
+    #startScreen .music{margin-top:10px;gap:4px}
+    #startScreen .topbar{margin-bottom:12px}
     #startScreen{padding-top:16px}
   }
   @media (prefers-reduced-motion:reduce){.btn--start,.btn--start svg,.btn--start::after{animation:none}}
@@ -258,11 +270,13 @@
   .stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:24px}
   .card{background:var(--onyx2);border-radius:12px;padding:14px 16px}
   .card--wide{grid-column:1/-1}
+  .pv{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+  .pv__lev{text-align:right}
   .card .label{margin-bottom:6px}
   .big{font-size:32px;line-height:1.1}
   .mid{font-size:20px;line-height:1.2}
   .newbest{color:var(--light);font-size:13px;margin-top:4px}
-  .chips{display:flex;flex-wrap:wrap;gap:6px}
+  .chips{display:flex;flex-wrap:wrap;gap:6px;max-height:138px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--charcoal) transparent}   /* 4 rows of 30px chips */
   .chip{display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 10px 0 4px;border-radius:999px;background:var(--onyx);border:1px solid var(--charcoal);font:500 13px var(--num);color:var(--white)}
   .chip canvas{position:static;width:22px;height:22px}
   .chip--txt{padding-left:10px}
@@ -340,10 +354,9 @@
       <li><svg class="red" viewBox="0 0 24 24"><path d="M12 3.2c.9 0 1.4.9 1.1 1.7A8 8 0 0 1 20 12.8v6.6c0 .8-.9 1.2-1.5.7l-1.1-.9a1 1 0 0 0-1.3 0l-1.2 1a1 1 0 0 1-1.3 0L12 19l-1.6 1.2a1 1 0 0 1-1.3 0l-1.2-1a1 1 0 0 0-1.3 0l-1.1.9c-.6.5-1.5.1-1.5-.7v-6.6a8 8 0 0 1 6.9-7.9c-.3-.8.2-1.7 1.1-1.7z"/><circle cx="9.5" cy="12" r=".6"/><circle cx="14.5" cy="12" r=".6"/></svg><div><b>Miss coins</b> and the Liquid Monster grows.</div></li>
     </ul>
     <div class="center"><button class="btn btn--start" id="startBtn"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 1.2v9.6l8-4.8z"/></svg>Play</button></div>
-    <div class="music" data-music><span class="music__lb">Music</span><button class="music__arrow" type="button" data-music-prev aria-label="Previous track"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M7.5 2.5L4 6l3.5 3.5"/></svg></button><span class="music__name" data-music-name aria-live="polite">Market Open</span><button class="music__arrow" type="button" data-music-next aria-label="Next track"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M4.5 2.5L8 6 4.5 9.5"/></svg></button></div>
-    
     <p class="best" id="startBest"></p>
     <p class="foot">A game. No real money, prices or orders. Market names and logos belong to their owners and appear for illustration only.</p>
+    <div class="music" data-music><span class="music__lb label">Music</span><div class="music__pick"><button class="music__arrow" type="button" data-music-prev aria-label="Previous track"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M7.5 2.5L4 6l3.5 3.5"/></svg></button><span class="music__name" data-music-name aria-live="polite">Market Open</span><button class="music__arrow" type="button" data-music-next aria-label="Next track"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M4.5 2.5L8 6 4.5 9.5"/></svg></button></div></div>
   </div>
 </section>
 
@@ -356,7 +369,7 @@
       <button class="btn" id="resumeBtn">Resume</button>
       <button class="btn btn--ghost" id="quitBtn">End run</button>
     </div>
-    <div class="music" data-music><span class="music__lb">Music</span><button class="music__arrow" type="button" data-music-prev aria-label="Previous track"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M7.5 2.5L4 6l3.5 3.5"/></svg></button><span class="music__name" data-music-name aria-live="polite">Market Open</span><button class="music__arrow" type="button" data-music-next aria-label="Next track"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M4.5 2.5L8 6 4.5 9.5"/></svg></button></div>
+    <div class="music" data-music><span class="music__lb label">Music</span><div class="music__pick"><button class="music__arrow" type="button" data-music-prev aria-label="Previous track"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M7.5 2.5L4 6l3.5 3.5"/></svg></button><span class="music__name" data-music-name aria-live="polite">Market Open</span><button class="music__arrow" type="button" data-music-next aria-label="Next track"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M4.5 2.5L8 6 4.5 9.5"/></svg></button></div></div>
     <div class="sndrow"><button class="snd" data-snd aria-pressed="true" aria-label="Sound on. Tap to mute."><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><g class="on"><path d="M15.5 9a4 4 0 0 1 0 6"/><path d="M18 6.5a7.5 7.5 0 0 1 0 11"/></g><g class="off"><path d="M16 9.5l5 5M21 9.5l-5 5"/></g></svg></button><span data-snd-label>Sound on</span></div>
   </div>
 </section>
@@ -370,8 +383,16 @@
     </div>
     <div class="stats">
       <div class="card card--wide">
-        <div class="label">Portfolio value</div>
-        <div class="big num" id="oScore">₹0</div>
+        <div class="pv">
+          <div>
+            <div class="label">Portfolio value</div>
+            <div class="big num" id="oScore">₹0</div>
+          </div>
+          <div class="pv__lev">
+            <div class="label">Avg. leverage</div>
+            <div class="big num" id="oLev">1x</div>
+          </div>
+        </div>
         <div class="newbest" id="oNewBest" hidden>New best run</div>
       </div>
       <div class="card"><div class="label">Best</div><div class="mid num" id="oBest">₹0</div></div>
@@ -937,7 +958,7 @@ const S = {
   mode:"start", t:0, lives:3, score:0, speed:0, level:0,
   lane:1, px:0, py:0, dist:0, nextRow:0, items:[], particles:[], floats:[],
   route:0, hurt:0, shake:0, meter:0, collected:{}, hits:{}, cleared:0, markets:0, lastLevelAt:0,
-  held:false, kb:false, everHeld:false, keys:{}, missTap:0, buff:0, tug:0, lostTo:"", trail:[], drops:[], form:0, lev:1, levT:0, light:false
+  held:false, kb:false, everHeld:false, keys:{}, missTap:0, buff:0, tug:0, lostTo:"", trail:[], drops:[], form:0, lev:1, levT:0, light:false, levs:[]
 };
 const BASE_SPEED = 250, STEP = 0.12, MAX_LEVEL = 10, ROUTE_TIME = 5;
 let best = 0;
@@ -948,7 +969,7 @@ function reset() {
     mode:"play", t:0, lives:3, score:0, speed:BASE_SPEED, level:0,
     lane:1, px:laneX(1), py:playerY, dist:0, nextRow:220, items:[], particles:[], floats:[],
     route:0, hurt:0, shake:0, meter:0, collected:{}, hits:{}, cleared:0, markets:0, lastLevelAt:0,
-    held:false, kb:false, everHeld:false, keys:{}, missTap:0, buff:0, tug:0, lostTo:"", trail:[], drops:[], form:0, lev:1, levT:0, light:false
+    held:false, kb:false, everHeld:false, keys:{}, missTap:0, buff:0, tug:0, lostTo:"", trail:[], drops:[], form:0, lev:1, levT:0, light:false, levs:[]
   });
   setLight(false);
   toastsEl.innerHTML = ""; routeToast = null;
@@ -1063,7 +1084,7 @@ function collect(it) {
     trend("up");
     addMeter(COIN_PULL);
   } else if (it.type === "lev") {
-    S.lev = it.lev; S.levT = LEV_TIME;
+    S.lev = it.lev; S.levT = LEV_TIME; S.levs.push(it.lev);
     S.collected[it.lev + "x"] = (S.collected[it.lev + "x"] || 0) + 1;
     burst(x, it.y, COL.white, 18, 240); burst(x, it.y, COL.light, 12, 200);
     floatText(x, it.y - 30, it.lev + "x leverage", COL.white, "Gains and losses ×" + it.lev);
@@ -1180,8 +1201,6 @@ function update(dt) {
     if (S.tug <= -1) { S.tug = -1; updateHud(); monsterWins(); return; }
   }
 
-  const day = Math.floor(S.t / 60) % 2 === 1;          // every minute: night, day, night...
-  if (day !== S.light) { setLight(day); toast(day ? "Day session · light mode" : "Night session · dark mode", "", 1600); }
   if (S.levT > 0) { S.levT -= dt; if (S.levT <= 0) { S.levT = 0; S.lev = 1; } }
   if (S.route > 0) { S.route -= dt; if (S.route <= 0) { S.route = 0; SFX.routeEnd(); dismiss(routeToast); routeToast = null; } }
   if (S.hurt > 0) S.hurt -= dt;
@@ -1595,6 +1614,9 @@ function endRun(delay) {
   $("oBest").textContent = rupees(best);
   $("oNewBest").hidden = !isBest || score === 0;
   $("oTime").textContent = mmss(S.t);
+  // average of the leverage coins collected this run; 1x when none were taken
+  const avgLev = S.levs.length ? S.levs.reduce((a, b) => a + b, 0) / S.levs.length : 1;
+  $("oLev").textContent = (Math.round(avgLev * 10) / 10) + "x";
   $("oCount").textContent = S.markets;
   const chips = $("oChips"); chips.innerHTML = "";
   const order = [...STOCKS, ...CRYPTO, ...COMMODITIES];
