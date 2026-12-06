@@ -9,7 +9,7 @@
      - when a guest taps "Join waitlist to save your score", the Join Waitlist form opens and the
        score waits in window.LiquidRun.pendingScore (a 'liquidrun:save' event fires on window too). */
   window.LiquidRun = window.LiquidRun || { user: null, pendingScore: null };
-  var GAME_URL = '../Liquidrun/?embed=1&v=15';
+  var GAME_URL = '../Liquidrun/?embed=1&v=16';
   var root = document.documentElement;
   var page = document.querySelector('.page');
   var trigger = document.querySelector('[data-play]');

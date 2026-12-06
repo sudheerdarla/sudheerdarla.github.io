@@ -28,10 +28,11 @@
   .label{font-family:var(--body);font-weight:500;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--neutral)}
 
   /* HUD */
-  .hud{position:fixed;left:50%;top:0;transform:translateX(-50%);width:min(100%,480px);padding:calc(12px + env(safe-area-inset-top)) 16px 0;display:grid;grid-template-columns:1fr auto;gap:8px 16px;pointer-events:none;opacity:0;transition:opacity .2s}
+  .hud{position:fixed;left:50%;top:0;transform:translateX(-50%);width:min(100%,480px);padding:calc(12px + env(safe-area-inset-top)) 14px 0;display:grid;grid-template-columns:1fr auto;align-items:center;gap:12px 12px;pointer-events:none;opacity:0;transition:opacity .2s}
   .hud.on{opacity:1}
   .hud__value{font-size:24px;line-height:1.1}
-  .hud__right{text-align:right;display:flex;gap:12px;align-items:flex-start}
+  .hud__right{display:flex;gap:12px;align-items:center;justify-content:flex-end}
+  .hud__right > div{display:flex;flex-direction:column;align-items:flex-end}
   .snd{pointer-events:auto;appearance:none;border:1px solid var(--charcoal);background:var(--onyx);color:var(--white);width:36px;height:36px;border-radius:10px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;flex:none}
   .snd svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
   .snd .off{display:none}
@@ -47,9 +48,14 @@
   .lives svg .hl{fill:var(--light)}
   .lives i.off svg,.lives i.off svg .hl{fill:var(--charcoal)}
   /* Tug of war: BL Buff on the left, Liquid Monster on the right, both growing out from the divider */
-  .tug{grid-column:1/-1;display:grid;grid-template-columns:28px 1fr 28px;align-items:center;gap:10px;margin-top:2px}
-  .tug__mid{min-width:0}
-  .tug__labels{display:flex;justify-content:space-between;font:500 11px var(--body);letter-spacing:.06em;text-transform:uppercase;color:var(--neutral);margin-bottom:5px;white-space:nowrap}
+  /* row 1: flame + BL Buff on the left, Liquid Monster + monster on the right; row 2: the bar, full width */
+  .tug{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:6px 12px}
+  .tug__side{display:flex;align-items:center;gap:6px;min-width:0}
+  .tug__side--mon{justify-content:flex-end}
+  .tug__side .flame{margin-left:-4px}
+  .tug__side .mon{margin-right:-3px}
+  .tug__lb{font-family:"Banxel",var(--num);font-weight:400;font-size:14px;letter-spacing:.06em;color:var(--neutral);white-space:nowrap}
+  .tug__bar{grid-column:1/-1}
   .tug__bar{position:relative;display:flex;align-items:center;height:8px}
   .tug__half{flex:1;height:8px;background:var(--charcoal);overflow:hidden;display:flex}
   .tug__half--buff{border-radius:4px 0 0 4px;justify-content:flex-end}
@@ -58,7 +64,7 @@
   .tug__half--buff .tug__fill{background:var(--light)}
   .tug__half--mon .tug__fill{background:var(--loss)}
   .tug__div{flex:none;width:2px;height:16px;margin:0 2px;border-radius:1px;background:var(--white)}
-  .flame{width:28px;height:28px;overflow:visible}
+  .flame{width:26px;height:26px;overflow:visible;flex:none}
   .flame__outer{fill:none;stroke:var(--neutral);stroke-width:1.6;stroke-linejoin:round;transform-origin:12px 22px}
   .flame__inner{fill:none;transform-origin:12px 22px}
   .tug.lit .tug__lb--buff{color:#F5A524}
@@ -68,7 +74,7 @@
   @keyframes flick{0%{transform:scale(1,1) skewX(0)}35%{transform:scale(.94,1.08) skewX(-3deg)}70%{transform:scale(1.05,.95) skewX(3deg)}100%{transform:scale(.97,1.1) skewX(-1deg)}}
   @keyframes flick2{0%{transform:scale(1,1)}100%{transform:scale(.85,1.18) translateY(-.5px)}}
   /* the Liquid Monster: a red blob with drips. It grumbles when it's close to winning and cheers when it wins */
-  .mon{width:28px;height:28px;overflow:visible;transform-origin:50% 100%}
+  .mon{width:26px;height:26px;overflow:visible;transform-origin:50% 100%;flex:none}
   .mon__body{fill:var(--loss);opacity:.55;transition:opacity .3s}
   .mon__eyes{fill:var(--onyx)}
   .mon__joy,.mon__mouth{fill:none;stroke:var(--onyx);stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}
@@ -128,7 +134,6 @@
   @media (max-width:380px){button.btn{font-size:15px}.row button.btn{padding:0 8px}button.btn--save{font-size:13px}}
   button.linkbtn{font-size:16px}
   button.btn--start{font-size:22px}
-  .tug__labels{font-family:"Banxel",var(--num);font-weight:400;font-size:13px;letter-spacing:.06em;text-transform:none}
   h2{font-size:28px}
   .tagline{font-size:18px;color:var(--light);margin-top:10px;line-height:1.4}
   .how{list-style:none;margin:32px 0;border-top:1px solid var(--charcoal)}
@@ -239,12 +244,9 @@
     <button class="snd" data-snd aria-pressed="true" aria-label="Sound on. Tap to mute."><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><g class="on"><path d="M15.5 9a4 4 0 0 1 0 6"/><path d="M18 6.5a7.5 7.5 0 0 1 0 11"/></g><g class="off"><path d="M16 9.5l5 5M21 9.5l-5 5"/></g></svg></button>
   </div>
   <div class="tug" id="hudBuff" role="meter" aria-label="BL Buff against Liquid Monster" aria-valuemin="-100" aria-valuemax="100" aria-valuenow="0">
-    <svg class="flame" viewBox="0 0 24 24" aria-hidden="true"><path class="flame__outer" d="M12 2.5c.6 3.2 2.6 4.9 4.3 6.8 1.6 1.8 2.7 3.7 2.7 6.1A7 7 0 0 1 12 22a7 7 0 0 1-7-6.6c-.1-2.3.9-4.3 2.4-5.6.2 1.6.9 2.8 2.1 3.4-.4-3.9.9-7.6 2.5-10.7z"/><path class="flame__inner" d="M12 12.5c.3 1.5 1.3 2.3 2 3.2.6.8 1 1.6 1 2.5a3 3 0 0 1-6 0c0-1 .4-1.9 1.1-2.6.1.7.4 1.2.9 1.5-.1-1.7.3-3.3 1-4.6z"/></svg>
-    <div class="tug__mid">
-      <div class="tug__labels"><span class="tug__lb tug__lb--buff">BL Buff</span><span class="tug__lb tug__lb--mon">Liquid Monster</span></div>
-      <div class="tug__bar"><div class="tug__half tug__half--buff"><div class="tug__fill" id="hudBuffFill"></div></div><i class="tug__div"></i><div class="tug__half tug__half--mon"><div class="tug__fill" id="hudMonFill"></div></div></div>
-    </div>
-    <svg class="mon" viewBox="0 0 24 24" aria-hidden="true"><path class="mon__body" d="M12 3.2c.9 0 1.4.9 1.1 1.7A8 8 0 0 1 20 12.8v6.6c0 .8-.9 1.2-1.5.7l-1.1-.9a1 1 0 0 0-1.3 0l-1.2 1a1 1 0 0 1-1.3 0L12 19l-1.6 1.2a1 1 0 0 1-1.3 0l-1.2-1a1 1 0 0 0-1.3 0l-1.1.9c-.6.5-1.5.1-1.5-.7v-6.6a8 8 0 0 1 6.9-7.9c-.3-.8.2-1.7 1.1-1.7z"/><g class="mon__eyes"><circle cx="9" cy="11.5" r="1.9"/><circle cx="15" cy="11.5" r="1.9"/></g><g class="mon__joy"><path d="M7.3 12l1.7-1.6 1.7 1.6M13.3 12l1.7-1.6 1.7 1.6"/></g><path class="mon__mouth" d="M9 15.6l1-.8 1 .8 1-.8 1 .8 1-.8 1 .8"/><path class="mon__grin" d="M8.2 14.4h7.6a3.8 3.8 0 0 1-7.6 0z"/></svg>
+    <div class="tug__side tug__side--buff"><svg class="flame" viewBox="0 0 24 24" aria-hidden="true"><path class="flame__outer" d="M12 2.5c.6 3.2 2.6 4.9 4.3 6.8 1.6 1.8 2.7 3.7 2.7 6.1A7 7 0 0 1 12 22a7 7 0 0 1-7-6.6c-.1-2.3.9-4.3 2.4-5.6.2 1.6.9 2.8 2.1 3.4-.4-3.9.9-7.6 2.5-10.7z"/><path class="flame__inner" d="M12 12.5c.3 1.5 1.3 2.3 2 3.2.6.8 1 1.6 1 2.5a3 3 0 0 1-6 0c0-1 .4-1.9 1.1-2.6.1.7.4 1.2.9 1.5-.1-1.7.3-3.3 1-4.6z"/></svg><span class="tug__lb tug__lb--buff">BL Buff</span></div>
+    <div class="tug__side tug__side--mon"><span class="tug__lb tug__lb--mon">Liquid Monster</span><svg class="mon" viewBox="0 0 24 24" aria-hidden="true"><path class="mon__body" d="M12 3.2c.9 0 1.4.9 1.1 1.7A8 8 0 0 1 20 12.8v6.6c0 .8-.9 1.2-1.5.7l-1.1-.9a1 1 0 0 0-1.3 0l-1.2 1a1 1 0 0 1-1.3 0L12 19l-1.6 1.2a1 1 0 0 1-1.3 0l-1.2-1a1 1 0 0 0-1.3 0l-1.1.9c-.6.5-1.5.1-1.5-.7v-6.6a8 8 0 0 1 6.9-7.9c-.3-.8.2-1.7 1.1-1.7z"/><g class="mon__eyes"><circle cx="9" cy="11.5" r="1.9"/><circle cx="15" cy="11.5" r="1.9"/></g><g class="mon__joy"><path d="M7.3 12l1.7-1.6 1.7 1.6M13.3 12l1.7-1.6 1.7 1.6"/></g><path class="mon__mouth" d="M9 15.6l1-.8 1 .8 1-.8 1 .8 1-.8 1 .8"/><path class="mon__grin" d="M8.2 14.4h7.6a3.8 3.8 0 0 1-7.6 0z"/></svg></div>
+    <div class="tug__bar"><div class="tug__half tug__half--buff"><div class="tug__fill" id="hudBuffFill"></div></div><i class="tug__div"></i><div class="tug__half tug__half--mon"><div class="tug__fill" id="hudMonFill"></div></div></div>
   </div>
 </div>
 <div class="toasts" id="toasts" aria-live="polite"></div>
