@@ -32,6 +32,11 @@
   .hud.on{opacity:1}
   .hud__value{font-size:24px;line-height:1.1;display:flex;align-items:center;gap:6px}
   #hudScore{transition:color .25s}
+  /* leverage badge: the multiplier in the game font, with a bar that drains as the position runs out */
+  .lev{position:relative;display:inline-flex;align-items:center;height:20px;padding:0 7px;border-radius:6px;overflow:hidden;background:var(--light);color:var(--onyx);font:400 13px "Banxel",var(--num);letter-spacing:.04em;animation:tpop .45s cubic-bezier(.3,.7,.4,1)}
+  .lev::after{content:"";position:absolute;left:0;bottom:0;height:2px;width:calc(var(--p,1) * 100%);background:var(--dark)}
+  .lev.x20{background:var(--white)}
+  .lev[hidden]{display:none}
   /* trading-style trend: green up arrow when the portfolio grows from a pickup, red down arrow when a rock costs you */
   .trend{display:inline-flex;width:14px;height:14px;visibility:hidden}
   .trend svg{width:14px;height:14px;display:none}
@@ -108,6 +113,7 @@
     .hud .label{font-size:10px}
     .hud__value{font-size:19px;gap:5px}
     .trend,.trend svg{width:11px;height:11px}
+    .lev{height:17px;padding:0 5px;font-size:11px;border-radius:5px}
     .hud__time{font-size:12px}
     .hud__right{gap:8px}
     .lives{gap:4px;margin-top:3px}
@@ -264,7 +270,7 @@
 <div class="hud" id="hud" aria-live="off">
   <div>
     <div class="label">Portfolio</div>
-    <div class="hud__value num"><span id="hudScore">₹0</span><span class="trend" id="hudTrend" aria-hidden="true"><svg class="trend__up" viewBox="0 0 12 12" aria-hidden="true"><path d="M6 2l4.5 7h-9z"/></svg><svg class="trend__dn" viewBox="0 0 12 12" aria-hidden="true"><path d="M6 10L1.5 3h9z"/></svg></span></div>
+    <div class="hud__value num"><span id="hudScore">₹0</span><span class="lev" id="hudLev" hidden></span><span class="trend" id="hudTrend" aria-hidden="true"><svg class="trend__up" viewBox="0 0 12 12" aria-hidden="true"><path d="M6 2l4.5 7h-9z"/></svg><svg class="trend__dn" viewBox="0 0 12 12" aria-hidden="true"><path d="M6 10L1.5 3h9z"/></svg></span></div>
   </div>
   <div class="hud__right">
     <div>
@@ -480,10 +486,10 @@ const MARKETS = {
 };
 const STOCKS = ["AAPL","NVDA","TSLA","MSFT","AMZN","GOOGL"];
 const CRYPTO = ["BTC","ETH","SOL"];
-const BONUS = [
-  { id:"inr", label:"INR deposits", value:10000 },
-  { id:"247", label:"24/7 markets", value:10000 }
-];
+/* Leverage coins: rare. While leverage is on, every gain and every rock loss is multiplied.
+   It lasts LEV_TIME seconds, or ends at the next rock you hit. */
+const LEVS = [5, 10, 20], LEV_TIME = 10;
+const pickLev = () => { const r = Math.random(); return r < 0.6 ? 5 : r < 0.9 ? 10 : 20; };
 
 function logoAt(c, path, color, scale, underlay) {
   // path is 24×24; draw centred, `scale` = width relative to coin radius
@@ -709,7 +715,7 @@ const S = {
   mode:"start", t:0, lives:3, score:0, speed:0, level:0,
   lane:1, px:0, py:0, dist:0, nextRow:0, items:[], particles:[], floats:[],
   route:0, hurt:0, shake:0, meter:0, collected:{}, hits:{}, cleared:0, markets:0, lastLevelAt:0,
-  held:false, kb:false, everHeld:false, keys:{}, missTap:0, buff:0, tug:0, lostTo:"", trail:[], drops:[], form:0
+  held:false, kb:false, everHeld:false, keys:{}, missTap:0, buff:0, tug:0, lostTo:"", trail:[], drops:[], form:0, lev:1, levT:0
 };
 const BASE_SPEED = 250, STEP = 0.12, MAX_LEVEL = 10, ROUTE_TIME = 5;
 let best = 0;
@@ -720,7 +726,7 @@ function reset() {
     mode:"play", t:0, lives:3, score:0, speed:BASE_SPEED, level:0,
     lane:1, px:laneX(1), py:playerY, dist:0, nextRow:220, items:[], particles:[], floats:[],
     route:0, hurt:0, shake:0, meter:0, collected:{}, hits:{}, cleared:0, markets:0, lastLevelAt:0,
-    held:false, kb:false, everHeld:false, keys:{}, missTap:0, buff:0, tug:0, lostTo:"", trail:[], drops:[], form:0
+    held:false, kb:false, everHeld:false, keys:{}, missTap:0, buff:0, tug:0, lostTo:"", trail:[], drops:[], form:0, lev:1, levT:0
   });
   toastsEl.innerHTML = ""; routeToast = null;
   const tr = $("hudTrend"); tr.classList.remove("up", "dn", "pop"); tr.parentNode.classList.remove("up", "dn");
@@ -753,7 +759,7 @@ function makeRock() {
   }
   return { pts, cracks };
 }
-const BLOCK_W = () => Math.min(laneW - 14, 132);
+const BLOCK_W = () => Math.min(laneW - 24, 112);
 function freeX(halfW, taken, minGap) {
   const lo = trackX + halfW + 8, hi = trackX + trackW - halfW - 8;
   for (let k = 0; k < 24; k++) {
@@ -794,7 +800,7 @@ function addPickup(taken, y, noPower) {
   taken.push({ x, half:30 });
   const r = Math.random();
   if (!noPower && S.route <= 0 && S.t > 8 && r < 0.07) { S.items.push({ type:"power", x, y }); return; }
-  if (r < 0.17) { S.items.push({ type:"bonus", x, y, b:pick(BONUS) }); return; }
+  if (S.t > 4 && r < 0.055) { S.items.push({ type:"lev", x, y, lev:pickLev() }); return; }
   const sym = Math.random() < 0.62 ? pick(STOCKS) : pick(CRYPTO);
   S.items.push({ type:"coin", x, y, sym, spin:Math.random() * 6 });
 }
@@ -806,7 +812,7 @@ function burst(x, y, color, n, spd) {
     S.particles.push({ x, y, vx:Math.cos(a)*v, vy:Math.sin(a)*v - 40, life:rnd(0.35, 0.7), max:0.7, size:rnd(2, 4.5), color });
   }
 }
-function floatText(x, y, text, color) { S.floats.push({ x, y, text, color, life:0.9 }); }
+function floatText(x, y, text, color, sub) { S.floats.push({ x, y, text, color, sub, life:sub ? 1.1 : 0.9 }); }
 
 const toastsEl = document.getElementById("toasts");
 let routeToast = null;
@@ -825,22 +831,20 @@ function dismiss(el) { if (!el || !el.isConnected) return; el.classList.add("out
 function collect(it) {
   const x = it.x;
   if (it.type === "coin") {
-    const m = MARKETS[it.sym];
-    S.score += m.value; S.markets++;
+    const m = MARKETS[it.sym], gain = m.value * S.lev;
+    S.score += gain; S.markets++;
     S.collected[it.sym] = (S.collected[it.sym] || 0) + 1;
     burst(x, it.y, COL.light, 14, 220);
-    floatText(x, it.y - 34, "+" + rupees(m.value), COL.light);
-    toast("Settled in ₹INR!", "ok", 1100);
+    floatText(x, it.y - 34, "+" + rupees(gain) + (S.lev > 1 ? " · " + S.lev + "x" : ""), COL.light, "Settled in ₹INR!");
     SFX.coin(m.kind === "crypto");
     trend("up");
     addMeter(COIN_PULL);
-  } else if (it.type === "bonus") {
-    S.score += it.b.value;
-    S.collected[it.b.label] = (S.collected[it.b.label] || 0) + 1;
-    burst(x, it.y, COL.light, 18, 240);
-    floatText(x, it.y - 30, "+" + rupees(it.b.value), COL.light);
+  } else if (it.type === "lev") {
+    S.lev = it.lev; S.levT = LEV_TIME;
+    S.collected[it.lev + "x"] = (S.collected[it.lev + "x"] || 0) + 1;
+    burst(x, it.y, COL.white, 18, 240); burst(x, it.y, COL.light, 12, 200);
+    floatText(x, it.y - 30, it.lev + "x leverage", COL.white, "Gains and losses ×" + it.lev);
     SFX.bonus();
-    trend("up");
     addMeter(BONUS_PULL);
   } else if (it.type === "power") {
     startRoute();
@@ -900,10 +904,10 @@ function hitBlock(it) {
   const x = it.x;
   if (S.route > 0) {
     it.dead = true; S.cleared++; SFX.dissolve();
-    S.score += 1000;
+    S.score += 1000 * S.lev;
     burst(x, it.y, COL.light, 22, 260);
     burst(x, it.y, COL.loss, 8, 160);
-    floatText(x, it.y - 36, "Cleared · +" + rupees(1000), COL.light);
+    floatText(x, it.y - 36, "Cleared · +" + rupees(1000 * S.lev), COL.light);
     trend("up");
     updateHud();
     return;
@@ -916,9 +920,10 @@ function hitBlock(it) {
   if (!reduceMotion) S.shake = 0.28;
   burst(x, it.y, COL.loss, 26, 300);
   floatText(S.px, S.py - 50, it.p.label, COL.loss);
-  const lost = Math.min(HIT_COST, Math.floor(S.score));
+  const lev = S.lev, lost = Math.min(HIT_COST * lev, Math.floor(S.score));
   S.score -= lost;
-  if (lost > 0) floatText(S.px, S.py - 74, "−" + rupees(lost), COL.loss);
+  if (lost > 0) floatText(S.px, S.py - 74, "−" + rupees(lost) + (lev > 1 ? " · " + lev + "x" : ""), COL.loss);
+  if (lev > 1) { S.lev = 1; S.levT = 0; toast(lev + "x position closed", "loss", 1300); }
   trend("dn");
   if (navigator.vibrate) try { navigator.vibrate(60); } catch (e) {}
   updateHud();
@@ -952,6 +957,7 @@ function update(dt) {
     if (S.tug <= -1) { S.tug = -1; updateHud(); monsterWins(); return; }
   }
 
+  if (S.levT > 0) { S.levT -= dt; if (S.levT <= 0) { S.levT = 0; S.lev = 1; } }
   if (S.route > 0) { S.route -= dt; if (S.route <= 0) { S.route = 0; SFX.routeEnd(); dismiss(routeToast); routeToast = null; } }
   if (S.hurt > 0) S.hurt -= dt;
   if (S.shake > 0) S.shake -= dt;
@@ -979,7 +985,7 @@ function update(dt) {
   if (f < 2 && Math.random() < 0.09) {                                    // a few ₹ signs fall away
     S.drops.push({ k:1, x:S.px + rnd(-22, 22), y:S.py + rnd(10, 28), r:rnd(10, 15), life:0, max:rnd(0.6, 1) });
   } else if (f === 2) {                                                   // sparks from the engine
-    for (let i = 0; i < 2; i++) S.drops.push({ k:3, x:S.px + rnd(-7, 7), y:S.py + 52 + rnd(0, 8), r:rnd(1.5, 3), life:0, max:rnd(0.25, 0.5), vx:rnd(-40, 40) });
+    for (let i = 0; i < 2; i++) S.drops.push({ k:3, x:S.px + rnd(-7, 7), y:S.py + 40 + rnd(0, 6), r:rnd(1.5, 3), life:0, max:rnd(0.25, 0.5), vx:rnd(-40, 40) });
   }
   for (const d of S.drops) { d.y += dy * 0.92; d.life += dt; if (d.vx) d.x += d.vx * dt; if (d.k === 2) d.r += 18 * dt; }
   S.drops = S.drops.filter(d => d.life < d.max);
@@ -992,7 +998,7 @@ function update(dt) {
 let hudTick = 0;
 
 /* ---------- Draw ---------- */
-const blockH = () => 88;
+const blockH = () => 74;
 function roundRect(c, x, y, w, h, r) {
   c.beginPath();
   if (c.roundRect) c.roundRect(x, y, w, h, r);
@@ -1070,28 +1076,27 @@ function drawItems(now) {
       for (const [ax, ay, bx2, by2, cx2, cy2] of it.rock.cracks) {
         ctx.beginPath(); ctx.moveTo(x + ax * rx, y + ay * ry); ctx.lineTo(x + bx2 * rx, y + by2 * ry); ctx.lineTo(x + cx2 * rx * 1.4, y + cy2 * ry * 1.4); ctx.stroke();
       }
-      drawIcon(ctx, it.p.icon, x, y - 15, COL.loss);
-      ctx.font = `500 13px ${F_BODY}`; ctx.textAlign = "center"; ctx.textBaseline = "middle";
-      const lines = wrapLines(ctx, it.p.label, bw - 26);
+      drawIcon(ctx, it.p.icon, x, y - 13, COL.loss);
+      ctx.font = `500 12px ${F_BODY}`; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      const lines = wrapLines(ctx, it.p.label, bw - 20);
       ctx.fillStyle = COL.white;
-      lines.forEach((ln, i) => ctx.fillText(ln, x, y + 13 + (i - (lines.length - 1) / 2) * 15 + (lines.length > 1 ? 4 : 0)));
+      lines.forEach((ln, i) => ctx.fillText(ln, x, y + 11 + (i - (lines.length - 1) / 2) * 13 + (lines.length > 1 ? 3 : 0)));
     } else if (it.type === "coin") {
       drawCoin(x, y, cr, it.sym, it.spin);
       ctx.fillStyle = COL.light; ctx.font = `600 12px ${F_NUM}`; ctx.textAlign = "center"; ctx.textBaseline = "top";
       ctx.fillText(it.sym, x, y + cr + 8);
-    } else if (it.type === "bonus") {
-      ctx.font = `500 13px ${F_BODY}`;
-      const tw = ctx.measureText(it.b.label).width, w = Math.min(laneW - 10, tw + 44), h = 34;
-      ctx.fillStyle = COL.light; roundRect(ctx, x - w/2, y - h/2, w, h, h/2); ctx.fill();
-      ctx.strokeStyle = COL.onyx; ctx.lineWidth = 1.8; ctx.lineCap = "round";
-      const ix = x - w/2 + 18;
-      if (it.b.id === "inr") {
-        ctx.fillStyle = COL.onyx; ctx.font = `600 15px ${F_NUM}`; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText("₹", ix, y + 1);
-      } else {
-        ctx.beginPath(); ctx.arc(ix, y, 7, 0, 7); ctx.moveTo(ix, y - 4); ctx.lineTo(ix, y); ctx.lineTo(ix + 3, y + 2); ctx.stroke();
-      }
-      ctx.fillStyle = COL.onyx; ctx.font = `500 13px ${F_BODY}`; ctx.textAlign = "left"; ctx.textBaseline = "middle";
-      ctx.fillText(it.b.label, ix + 12, y + 1);
+    } else if (it.type === "lev") {
+      // a special coin: Dark Azure face, white rim, a pulsing ring and the multiplier in the game font
+      const r = cr + 3, pulse = (now / 650) % 1;
+      ctx.strokeStyle = COL.white; ctx.lineWidth = 2;
+      ctx.globalAlpha = 0.8 * (1 - pulse); ctx.beginPath(); ctx.arc(x, y, r + 4 + pulse * 14, 0, 7); ctx.stroke(); ctx.globalAlpha = 1;
+      ctx.fillStyle = COL.white; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill();
+      ctx.fillStyle = it.lev === 20 ? COL.deep : COL.dark; ctx.beginPath(); ctx.arc(x, y, r - 3, 0, 7); ctx.fill();
+      ctx.strokeStyle = "rgba(255,255,255,.35)"; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(x, y, r - 6, 0, 7); ctx.stroke();
+      ctx.fillStyle = COL.white; ctx.font = `400 ${it.lev === 5 ? 17 : 15}px "Banxel", ${F_NUM}`; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.fillText(it.lev + "x", x, y + 1);
+      ctx.fillStyle = COL.light; ctx.font = `600 12px ${F_NUM}`; ctx.textBaseline = "top";
+      ctx.fillText("Leverage", x, y + r + 8);
     } else if (it.type === "power") {
       const pulse = (now / 700) % 1;
       ctx.strokeStyle = COL.light; ctx.lineWidth = 2;
@@ -1154,18 +1159,17 @@ function drawTrail(now) {
   } else {                                             // rocket fire: red-orange flame, orange body, yellow and white core
     const flick = 0.75 + 0.25 * Math.sin(now / 35) * Math.sin(now / 53);
     const from = Math.max(0, Math.floor(n * (1 - 0.7 * flick)));
-    fillStream(ripple(18, 0.2), 48, FIRE.red, 0.85, from);
-    fillStream(ripple(12, 0.22), 48, FIRE.orange, 0.95, Math.min(n - 3, from + 3));
-    fillStream(ripple(6, 0.22), 48, FIRE.yellow, 1, Math.min(n - 3, from + 7));
-    fillStream(ripple(2.5, 0.2), 48, RGB.white, 1, Math.min(n - 3, from + 11));
+    fillStream(ripple(14, 0.2), 37, FIRE.red, 0.85, from);
+    fillStream(ripple(9, 0.22), 37, FIRE.orange, 0.95, Math.min(n - 3, from + 3));
+    fillStream(ripple(4.5, 0.22), 37, FIRE.yellow, 1, Math.min(n - 3, from + 7));
+    fillStream(ripple(2, 0.2), 37, RGB.white, 1, Math.min(n - 3, from + 11));
   }
 }
 
 /* The four rides. The BharatLiquid mark is always white on Dark Azure and never rotated. */
 function rrect(x, y, w, h, r) { ctx.beginPath(); ctx.roundRect ? ctx.roundRect(x, y, w, h, r) : ctx.rect(x, y, w, h); }
 function drawRupee(x, y, now) {
-  const sx = 0.72 + 0.28 * Math.abs(Math.cos(now / 380));   // a slow coin spin
-  ctx.save(); ctx.translate(x, y); ctx.scale(sx, 1);
+  ctx.save(); ctx.translate(x, y);
   ctx.fillStyle = COL.deep; ctx.beginPath(); ctx.arc(0, 0, 32, 0, 7); ctx.fill();
   ctx.fillStyle = COL.dark; ctx.beginPath(); ctx.arc(0, 0, 27, 0, 7); ctx.fill();
   ctx.strokeStyle = COL.light; ctx.lineWidth = 2; ctx.setLineDash([2, 4]);
@@ -1174,9 +1178,10 @@ function drawRupee(x, y, now) {
   ctx.fillText("₹", 0, 2);
   ctx.restore();
 }
+const ROCKET_K = 0.76;                               // the rocket is drawn at three quarters of its design size
 function drawRocket(x, y, now) {
   const by = Math.sin(now / 70) * 1.2;
-  ctx.save(); ctx.translate(x, y + by);
+  ctx.save(); ctx.translate(x, y + by); ctx.scale(ROCKET_K, ROCKET_K);
   ctx.fillStyle = COL.dark;                          // side fins
   for (const s of [-1, 1]) { ctx.beginPath(); ctx.moveTo(14 * s, 10); ctx.lineTo(31 * s, 32); ctx.lineTo(31 * s, 46); ctx.lineTo(14 * s, 36); ctx.closePath(); ctx.fill(); }
   ctx.beginPath(); ctx.moveTo(0, -56);               // body
@@ -1195,7 +1200,7 @@ function drawRocket(x, y, now) {
   ctx.fillStyle = COL.dark; ctx.font = `800 20px ${F_NUM}`; ctx.textAlign = "center"; ctx.textBaseline = "middle";
   ctx.fillText("₹", 0, 13);
   ctx.restore();
-  drawSun(ctx, x, y + by - 16, 22, COL.white);       // the mark in the porthole
+  drawSun(ctx, x, y + by - 16 * ROCKET_K, 22 * ROCKET_K, COL.white);       // the mark in the porthole
 }
 function drawMark(x, y) {
   ctx.fillStyle = COL.dark;                            // Dark Azure pad, white mark, never rotated
@@ -1244,8 +1249,9 @@ function drawFx() {
   for (const f of S.floats) {
     ctx.globalAlpha = Math.min(1, f.life * 2);
     ctx.fillStyle = f.color;
-    ctx.font = (f.text.startsWith("+") || f.text.startsWith("Cleared")) ? `600 15px ${F_NUM}` : `500 14px ${F_BODY}`;
+    ctx.font = (f.text.startsWith("+") || f.text.startsWith("−") || f.text.startsWith("Cleared")) ? `600 15px ${F_NUM}` : `500 14px ${F_BODY}`;
     ctx.fillText(f.text, f.x, f.y);
+    if (f.sub) { ctx.fillStyle = COL.white; ctx.font = `500 12px ${F_BODY}`; ctx.fillText(f.sub, f.x, f.y + 17); }
   }
   ctx.globalAlpha = 1;
 }
@@ -1279,6 +1285,12 @@ const hud = $("hud"), hudScore = $("hudScore"), hudTime = $("hudTime"), hudLives
 const mmss = t => { t = Math.floor(t); return String(Math.floor(t / 60)).padStart(2, "0") + ":" + String(t % 60).padStart(2, "0"); };
 function updateHud(force) {
   hudScore.textContent = rupees(S.score);
+  const levEl = $("hudLev");
+  if (S.lev > 1) {
+    const txt = S.lev + "x";
+    if (levEl.hidden || levEl.textContent !== txt) { levEl.textContent = txt; levEl.hidden = false; levEl.className = "lev x" + S.lev; }
+    levEl.style.setProperty("--p", (S.levT / LEV_TIME).toFixed(3));
+  } else if (!levEl.hidden) levEl.hidden = true;
   hudTime.textContent = mmss(S.t);
   const lit = S.buff > 0;
   hudBuff.classList.toggle("lit", lit);
@@ -1340,9 +1352,9 @@ function endRun(delay) {
   const chips = $("oChips"); chips.innerHTML = "";
   const order = [...STOCKS, ...CRYPTO];
   for (const sym of order) if (S.collected[sym]) chips.appendChild(coinChip(sym, S.collected[sym]));
-  for (const b of BONUS) if (S.collected[b.label]) {
+  for (const l of LEVS) if (S.collected[l + "x"]) {
     const el = document.createElement("span"); el.className = "chip chip--txt";
-    el.append(b.label + " "); const s = document.createElement("span"); s.textContent = "×" + S.collected[b.label]; el.appendChild(s);
+    el.append(l + "x leverage "); const s = document.createElement("span"); s.textContent = "×" + S.collected[l + "x"]; el.appendChild(s);
     chips.appendChild(el);
   }
   if (!chips.children.length) chips.innerHTML = '<span class="muted">None this run. Coins with tickers are markets.</span>';
