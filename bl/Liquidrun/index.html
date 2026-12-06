@@ -35,7 +35,11 @@
   /* leverage badge: the multiplier in the game font, with a bar that drains as the position runs out */
   .lev{position:relative;display:inline-flex;align-items:center;height:20px;padding:0 7px;border-radius:6px;overflow:hidden;background:var(--light);color:var(--onyx);font:400 13px "Banxel",var(--num);letter-spacing:.04em;animation:tpop .45s cubic-bezier(.3,.7,.4,1)}
   .lev::after{content:"";position:absolute;left:0;bottom:0;height:2px;width:calc(var(--p,1) * 100%);background:var(--dark)}
-  .lev.x20{background:var(--white)}
+  .lev{color:#000}
+  .lev.x20{background:#FFFFFF}
+  html.light .hud .lev{background:#00638E;color:#FFFFFF}
+  html.light .hud .lev::after{background:#BFD8E3}
+  html.light .hud .lev.x20{background:#004A6B}
   .lev[hidden]{display:none}
   /* trading-style trend: green up arrow when the portfolio grows from a pickup, red down arrow when a rock costs you */
   .trend{display:inline-flex;width:14px;height:14px;visibility:hidden}
@@ -60,7 +64,7 @@
   .lives{display:flex;gap:4px;justify-content:flex-end;margin-top:6px}
   .lives{gap:5px}
   .lives i{display:block;width:21px;height:18px}
-  .lives svg{display:block;width:21px;height:18px;fill:var(--white);transition:fill .2s}
+  .lives svg{display:block;width:21px;height:18px;fill:var(--dark);transition:fill .2s}
   .lives svg .hl{fill:var(--light)}
   .lives i.off svg,.lives i.off svg .hl{fill:var(--charcoal)}
   /* Tug of war: BL Buff on the left, Liquid Monster on the right, both growing out from the divider */
@@ -128,6 +132,23 @@
     .toasts{top:calc(92px + env(safe-area-inset-top))}
     .toast{font-size:14px;padding:6px 12px}
   }
+
+  /* Light mode (day session): the HUD, toasts and pause button flip to light surfaces */
+  html.light .hud{--white:#141414;--onyx:#FFFFFF;--onyx2:#F2F5F7;--charcoal:#D2DBE0;--neutral:#5F6B75;color:#141414}
+  html.light .hud .tug__half{background:#D2DBE0}
+  html.light .toasts{--white:#141414;--onyx2:#FFFFFF;--charcoal:#D2DBE0}
+  html.light .pausebtn{--onyx2:#FFFFFF;--charcoal:#D2DBE0;color:#141414}
+  html.light .pausebtn svg{fill:#141414}
+  .hud .snd,.toast,.tug__half{transition:color .8s,background-color .8s,border-color .8s}
+
+  /* Music picker */
+  .music{display:flex;align-items:center;justify-content:center;gap:6px;margin-top:14px;font-size:14px;color:var(--neutral)}
+  .music__lb{margin-right:4px}
+  .music__name{min-width:122px;text-align:center;font-family:"Banxel",var(--num);font-size:15px;letter-spacing:.03em;color:var(--white)}
+  .music__arrow{appearance:none;width:32px;height:32px;border-radius:999px;border:1px solid var(--charcoal);background:transparent;color:var(--white);display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
+  .music__arrow:hover{background:var(--onyx2)}
+  .music__arrow:focus-visible{outline:2px solid var(--light);outline-offset:2px}
+  .music__arrow svg{width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 
   /* Toasts */
   .toasts{position:fixed;left:50%;top:calc(128px + env(safe-area-inset-top));transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:8px;pointer-events:none;width:max-content;max-width:92vw}
@@ -319,6 +340,7 @@
       <li><svg class="red" viewBox="0 0 24 24"><path d="M12 3.2c.9 0 1.4.9 1.1 1.7A8 8 0 0 1 20 12.8v6.6c0 .8-.9 1.2-1.5.7l-1.1-.9a1 1 0 0 0-1.3 0l-1.2 1a1 1 0 0 1-1.3 0L12 19l-1.6 1.2a1 1 0 0 1-1.3 0l-1.2-1a1 1 0 0 0-1.3 0l-1.1.9c-.6.5-1.5.1-1.5-.7v-6.6a8 8 0 0 1 6.9-7.9c-.3-.8.2-1.7 1.1-1.7z"/><circle cx="9.5" cy="12" r=".6"/><circle cx="14.5" cy="12" r=".6"/></svg><div><b>Miss coins</b> and the Liquid Monster grows.</div></li>
     </ul>
     <div class="center"><button class="btn btn--start" id="startBtn"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 1.2v9.6l8-4.8z"/></svg>Play</button></div>
+    <div class="music" data-music><span class="music__lb">Music</span><button class="music__arrow" type="button" data-music-prev aria-label="Previous track"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M7.5 2.5L4 6l3.5 3.5"/></svg></button><span class="music__name" data-music-name aria-live="polite">Market Open</span><button class="music__arrow" type="button" data-music-next aria-label="Next track"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M4.5 2.5L8 6 4.5 9.5"/></svg></button></div>
     
     <p class="best" id="startBest"></p>
     <p class="foot">A game. No real money, prices or orders. Market names and logos belong to their owners and appear for illustration only.</p>
@@ -334,6 +356,7 @@
       <button class="btn" id="resumeBtn">Resume</button>
       <button class="btn btn--ghost" id="quitBtn">End run</button>
     </div>
+    <div class="music" data-music><span class="music__lb">Music</span><button class="music__arrow" type="button" data-music-prev aria-label="Previous track"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M7.5 2.5L4 6l3.5 3.5"/></svg></button><span class="music__name" data-music-name aria-live="polite">Market Open</span><button class="music__arrow" type="button" data-music-next aria-label="Next track"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M4.5 2.5L8 6 4.5 9.5"/></svg></button></div>
     <div class="sndrow"><button class="snd" data-snd aria-pressed="true" aria-label="Sound on. Tap to mute."><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><g class="on"><path d="M15.5 9a4 4 0 0 1 0 6"/><path d="M18 6.5a7.5 7.5 0 0 1 0 11"/></g><g class="off"><path d="M16 9.5l5 5M21 9.5l-5 5"/></g></svg></button><span data-snd-label>Sound on</span></div>
   </div>
 </section>
@@ -469,27 +492,110 @@ const LOGO = {
   google: P("M12.48 10.92v3.28h7.84c-.24 1.84-.853 3.187-1.787 4.133-1.147 1.147-2.933 2.4-6.053 2.4-4.827 0-8.6-3.893-8.6-8.720s3.773-8.720 8.6-8.720c2.6 0 4.507 1.027 5.907 2.347l2.307-2.307C18.747 1.44 16.133 0 12.48 0 5.867 0 .307 5.387.307 12s5.56 12 12.173 12c3.573 0 6.267-1.173 8.373-3.360 2.16-2.160 2.84-5.213 2.84-7.667 0-.76-.053-1.467-.173-2.053H12.48z"),
   bitcoin: P("M23.638 14.904c-1.602 6.43-8.113 10.34-14.542 8.736C2.67 22.05-1.244 15.525.362 9.105 1.962 2.67 8.475-1.243 14.9.358c6.43 1.605 10.342 8.115 8.738 14.548v-.002zm-6.35-4.613c.24-1.59-.974-2.45-2.64-3.03l.54-2.153-1.315-.33-.525 2.107c-.345-.087-.705-.167-1.064-.25l.526-2.127-1.32-.33-.54 2.165c-.285-.067-.565-.132-.84-.2l-1.815-.45-.35 1.407s.975.225.955.236c.535.136.63.486.615.766l-1.477 5.92c-.075.166-.24.406-.614.314.015.02-.96-.24-.96-.24l-.66 1.51 1.71.426.93.242-.54 2.19 1.32.327.54-2.17c.36.1.705.19 1.05.273l-.51 2.154 1.32.33.545-2.19c2.24.427 3.93.257 4.64-1.774.57-1.637-.03-2.58-1.217-3.196.854-.193 1.5-.76 1.68-1.93h.01zm-3.01 4.22c-.404 1.64-3.157.75-4.05.53l.72-2.9c.896.23 3.757.67 3.33 2.37zm.41-4.24c-.37 1.49-2.662.735-3.405.55l.654-2.64c.744.18 3.137.524 2.750 2.084v.006z"),
   ethereum: P("M11.944 17.97L4.58 13.62 11.943 24l7.37-10.38-7.372 4.35h.003zM12.056 0L4.69 12.223l7.365 4.354 7.365-4.35L12.056 0z"),
-  solana: P("m23.8764 18.0313-3.962 4.1393a.9201.9201 0 0 1-.306.2106.9407.9407 0 0 1-.367.0742H.4599a.4689.4689 0 0 1-.2522-.0733.4513.4513 0 0 1-.1696-.1962.4375.4375 0 0 1-.0314-.2545.4438.4438 0 0 1 .117-.2298l3.9649-4.1393a.92.92 0 0 1 .3052-.2102.9407.9407 0 0 1 .3658-.0746H23.54a.4692.4692 0 0 1 .2523.0734.4531.4531 0 0 1 .1697.196.438.438 0 0 1 .0313.2547.4442.4442 0 0 1-.1169.2297zm-3.962-8.3355a.9202.9202 0 0 0-.306-.2106.941.941 0 0 0-.367-.0742H.4599a.4687.4687 0 0 0-.2522.0734.4513.4513 0 0 0-.1696.1961.4376.4376 0 0 0-.0314.2546.444.444 0 0 0 .117.2297l3.9649 4.1394a.9204.9204 0 0 0 .3052.2102c.1154.049.24.0744.3658.0746H23.54a.469.469 0 0 0 .2523-.0734.453.453 0 0 0 .1697-.1961.4382.4382 0 0 0 .0313-.2546.4444.4444 0 0 0-.1169-.2297zM.46 6.7225h18.7815a.9411.9411 0 0 0 .367-.0742.9202.9202 0 0 0 .306-.2106l3.962-4.1394a.4442.4442 0 0 0 .117-.2297.4378.4378 0 0 0-.0314-.2546.453.453 0 0 0-.1697-.196.469.469 0 0 0-.2523-.0734H4.7596a.941.941 0 0 0-.3658.0745.9203.9203 0 0 0-.3052.2102L.1246 5.9687a.4438.4438 0 0 0-.1169.2295.4375.4375 0 0 0 .0312.2544.4512.4512 0 0 0 .1692.196.4689.4689 0 0 0 .2518.0739z")
+  solana: P("m23.8764 18.0313-3.962 4.1393a.9201.9201 0 0 1-.306.2106.9407.9407 0 0 1-.367.0742H.4599a.4689.4689 0 0 1-.2522-.0733.4513.4513 0 0 1-.1696-.1962.4375.4375 0 0 1-.0314-.2545.4438.4438 0 0 1 .117-.2298l3.9649-4.1393a.92.92 0 0 1 .3052-.2102.9407.9407 0 0 1 .3658-.0746H23.54a.4692.4692 0 0 1 .2523.0734.4531.4531 0 0 1 .1697.196.438.438 0 0 1 .0313.2547.4442.4442 0 0 1-.1169.2297zm-3.962-8.3355a.9202.9202 0 0 0-.306-.2106.941.941 0 0 0-.367-.0742H.4599a.4687.4687 0 0 0-.2522.0734.4513.4513 0 0 0-.1696.1961.4376.4376 0 0 0-.0314.2546.444.444 0 0 0 .117.2297l3.9649 4.1394a.9204.9204 0 0 0 .3052.2102c.1154.049.24.0744.3658.0746H23.54a.469.469 0 0 0 .2523-.0734.453.453 0 0 0 .1697-.1961.4382.4382 0 0 0 .0313-.2546.4444.4444 0 0 0-.1169-.2297zM.46 6.7225h18.7815a.9411.9411 0 0 0 .367-.0742.9202.9202 0 0 0 .306-.2106l3.962-4.1394a.4442.4442 0 0 0 .117-.2297.4378.4378 0 0 0-.0314-.2546.453.453 0 0 0-.1697-.196.469.469 0 0 0-.2523-.0734H4.7596a.941.941 0 0 0-.3658.0745.9203.9203 0 0 0-.3052.2102L.1246 5.9687a.4438.4438 0 0 0-.1169.2295.4375.4375 0 0 0 .0312.2544.4512.4512 0 0 0 .1692.196.4689.4689 0 0 0 .2518.0739z"),
+  meta: P("M6.915 4.03c-1.968 0-3.683 1.28-4.871 3.113C.704 9.208 0 11.883 0 14.449c0 .706.07 1.369.21 1.973a6.624 6.624 0 0 0 .265.86 5.297 5.297 0 0 0 .371.761c.696 1.159 1.818 1.927 3.593 1.927 1.497 0 2.633-.671 3.965-2.444.76-1.012 1.144-1.626 2.663-4.32l.756-1.339.186-.325c.061.1.121.196.183.3l2.152 3.595c.724 1.21 1.665 2.556 2.47 3.314 1.046.987 1.992 1.22 3.06 1.22 1.075 0 1.876-.355 2.455-.843a3.743 3.743 0 0 0 .81-.973c.542-.939.861-2.127.861-3.745 0-2.72-.681-5.357-2.084-7.45-1.282-1.912-2.957-2.93-4.716-2.93-1.047 0-2.088.467-3.053 1.308-.652.57-1.257 1.29-1.82 2.05-.69-.875-1.335-1.547-1.958-2.056-1.182-.966-2.315-1.303-3.454-1.303zm10.16 2.053c1.147 0 2.188.758 2.992 1.999 1.132 1.748 1.647 4.195 1.647 6.4 0 1.548-.368 2.9-1.839 2.9-.58 0-1.027-.23-1.664-1.004-.496-.601-1.343-1.878-2.832-4.358l-.617-1.028a44.908 44.908 0 0 0-1.255-1.98c.07-.109.141-.224.211-.327 1.12-1.667 2.118-2.602 3.358-2.602zm-10.201.553c1.265 0 2.058.791 2.675 1.446.307.327.737.871 1.234 1.579l-1.02 1.566c-.757 1.163-1.882 3.017-2.837 4.338-1.191 1.649-1.81 1.817-2.486 1.817-.524 0-1.038-.237-1.383-.794-.263-.426-.464-1.13-.464-2.046 0-2.221.63-4.535 1.66-6.088.454-.687.964-1.226 1.533-1.533a2.264 2.264 0 0 1 1.088-.285z"),
+  broadcom: P("M12 0c6.628 0 12 5.372 12 12a12 12 0 0 1-.56 3.63 13.641 13.641 0 0 0-.867-.388c-1.372-.546-2.629-.363-3.888.4 0 0-.459.28-.597.366-.586.37-1.14.717-1.672.717-.508 0-1.007-.135-1.218-1.117-.33-1.533-1.135-5.298-1.486-7.162-.206-1.097-.319-1.688-.436-2.088-.208-.706-.586-1.09-1.124-1.15 0 0-.084-.013-.152-.013-.068 0-.162.014-.162.014-.531.064-.907.447-1.114 1.15-.117.4-.23.99-.436 2.087-.351 1.864-1.156 5.63-1.486 7.162-.21.982-.71 1.117-1.218 1.117-.531 0-1.086-.348-1.672-.717-.138-.086-.597-.366-.597-.366-1.259-.763-2.516-.946-3.888-.4-.301.12-.586.251-.867.387A11.995 11.995 0 0 1 0 12C0 5.372 5.372 0 12 0m8.375 16.976c-.453.152-.855.42-1.256.672-.756.475-1.613 1.014-2.704 1.014-1.614 0-2.749-.964-3.112-2.647C13.023 14.712 12 9.793 12 9.793a496.28 496.28 0 0 1-1.303 6.222c-.362 1.683-1.497 2.647-3.112 2.647-1.09 0-1.946-.539-2.703-1.014-.401-.252-.804-.52-1.256-.672a2.319 2.319 0 0 0-1.414-.01c-.33.097-.644.234-.951.386C3.227 21.292 7.207 24 11.91 24s8.863-2.708 10.83-6.648a5.958 5.958 0 0 0-.95-.386 2.322 2.322 0 0 0-1.415.01"),
+  chase: P("M0 15.415c0 .468.38.85.848.85h5.937V.575L0 7.72v7.695m15.416 8.582c.467 0 .846-.38.846-.849v-5.937H.573l7.146 6.785h7.697M24 8.587a.844.844 0 0 0-.847-.846h-5.938V23.43l6.782-7.148L24 8.586M8.585.003a.847.847 0 0 0-.847.847v5.94h15.688L16.282.003H8.585Z"),
+  visa: P("M9.112 8.262L5.97 15.758H3.92L2.374 9.775c-.094-.368-.175-.503-.461-.658C1.447 8.864.677 8.627 0 8.479l.046-.217h3.3a.904.904 0 01.894.764l.817 4.338 2.018-5.102zm8.033 5.049c.008-1.979-2.736-2.088-2.717-2.972.006-.269.262-.555.822-.628a3.66 3.66 0 011.913.336l.34-1.59a5.207 5.207 0 00-1.814-.333c-1.917 0-3.266 1.02-3.278 2.479-.012 1.079.963 1.68 1.698 2.04.756.367 1.01.603 1.006.931-.005.504-.602.725-1.16.734-.975.015-1.54-.263-1.992-.473l-.351 1.642c.453.208 1.289.39 2.156.398 2.037 0 3.37-1.006 3.377-2.564m5.061 2.447H24l-1.565-7.496h-1.656a.883.883 0 00-.826.55l-2.909 6.946h2.036l.405-1.12h2.488zm-2.163-2.656l1.02-2.815.588 2.815zm-8.16-4.84l-1.603 7.496H8.34l1.605-7.496z"),
+  mastercard: P("M11.343 18.031c.058.049.12.098.181.146-1.177.783-2.59 1.238-4.107 1.238C3.32 19.416 0 16.096 0 12c0-4.095 3.32-7.416 7.416-7.416 1.518 0 2.931.456 4.105 1.238-.06.051-.12.098-.165.15C9.6 7.489 8.595 9.688 8.595 12c0 2.311 1.001 4.51 2.748 6.031zm5.241-13.447c-1.52 0-2.931.456-4.105 1.238.06.051.12.098.165.15C14.4 7.489 15.405 9.688 15.405 12c0 2.31-1.001 4.507-2.748 6.031-.058.049-.12.098-.181.146 1.177.783 2.588 1.238 4.107 1.238C20.68 19.416 24 16.096 24 12c0-4.094-3.32-7.416-7.416-7.416zM12 6.174c-.096.075-.189.15-.28.231C10.156 7.764 9.169 9.765 9.169 12c0 2.236.987 4.236 2.551 5.595.09.08.185.158.28.232.096-.074.189-.152.28-.232 1.563-1.359 2.551-3.359 2.551-5.595 0-2.235-.987-4.236-2.551-5.595-.09-.08-.184-.156-.28-.231z"),
+  netflix: P("m5.398 0 8.348 23.602c2.346.059 4.856.398 4.856.398L10.113 0H5.398zm8.489 0v9.172l4.715 13.33V0h-4.715zM5.398 1.5V24c1.873-.225 2.81-.312 4.715-.398V14.83L5.398 1.5z"),
+  amd: P("M18.324 9.137l1.559 1.56h2.556v2.557L24 14.814V9.137zM2 9.52l-2 4.96h1.309l.37-.982H3.9l.408.982h1.338L3.432 9.52zm4.209 0v4.955h1.238v-3.092l1.338 1.562h.188l1.338-1.556v3.091h1.238V9.52H10.47l-1.592 1.845L7.287 9.52zm6.283 0v4.96h2.057c1.979 0 2.88-1.046 2.88-2.472 0-1.36-.937-2.488-2.747-2.488zm1.237.91h.792c1.17 0 1.63.711 1.63 1.57 0 .728-.372 1.572-1.616 1.572h-.806zm-10.985.273l.791 1.932H2.008zm17.137.307l-1.604 1.603v2.25h2.246l1.604-1.607h-2.246z"),
+  tether: P("M18.7538 10.5176c0 .6251-2.2379 1.1483-5.2381 1.2812l.0028.0007c-.0848.0064-.5233.0325-1.5012.0325-.7778 0-1.33-.0233-1.5237-.0325-3.0059-.1322-5.2495-.6555-5.2495-1.2819s2.2436-1.149 5.2495-1.2834v2.0442c.1965.0142.7594.0474 1.5372.0474.9334 0 1.4008-.0389 1.4849-.0466V9.2356c2.9994.1337 5.2381.657 5.2381 1.282zm5.19.5466L12.1248 22.389a.1803.1803 0 0 1-.2496 0L.0562 11.0635a.1781.1781 0 0 1-.0382-.2079l4.3762-9.1921a.1767.1767 0 0 1 .1626-.1026h14.8878a.1768.1768 0 0 1 .1612.1032l4.3762 9.1922a.1782.1782 0 0 1-.0382.2079zm-4.478-.4038c0-.8068-2.5515-1.4799-5.9473-1.6369V7.195h4.186V4.4055H6.3076V7.195h4.1852v1.8286c-3.4018.1562-5.9601.83-5.9601 1.6376 0 .8075 2.5583 1.4806 5.9601 1.6376v5.8618h3.025v-5.8639c3.394-.1563 5.948-.8295 5.948-1.6363z"),
+  xrp: P("M5.52 2.955A3.521 3.521 0 001.996 6.48v2.558A2.12 2.12 0 010 11.157l.03.562-.03.561a2.12 2.12 0 011.996 2.121v2.948a3.69 3.69 0 003.68 3.696v-1.123a2.56 2.56 0 01-2.557-2.558v-2.963a3.239 3.239 0 00-1.42-2.682 3.26 3.26 0 001.42-2.682V6.48A2.412 2.412 0 015.52 4.078h.437V2.955zm12.538 0v1.123h.437a2.39 2.39 0 012.386 2.401v2.558a3.26 3.26 0 001.42 2.682 3.239 3.239 0 00-1.42 2.682v2.963a2.56 2.56 0 01-2.557 2.558v1.123a3.69 3.69 0 003.68-3.696V14.4A2.12 2.12 0 0124 12.281l-.03-.562.03-.561a2.12 2.12 0 01-1.996-2.12V6.478a3.518 3.518 0 00-3.509-3.524zM6.253 7.478l3.478 3.259a3.393 3.393 0 004.553 0l3.478-3.26h-1.669l-2.65 2.464a2.133 2.133 0 01-2.886 0L7.922 7.478zm5.606 4.884a3.36 3.36 0 00-2.128.886l-3.493 3.274h1.668l2.667-2.495a2.133 2.133 0 012.885 0l2.65 2.495h1.67l-3.494-3.274a3.36 3.36 0 00-2.425-.886z"),
+  bnb: P("M16.624 13.9202l2.7175 2.7154-7.353 7.353-7.353-7.352 2.7175-2.7164 4.6355 4.6595 4.6356-4.6595zm4.6366-4.6366L24 12l-2.7154 2.7164L18.5682 12l2.6924-2.7164zm-9.272.001l2.7163 2.6914-2.7164 2.7174v-.001L9.2721 12l2.7164-2.7154zm-9.2722-.001L5.4088 12l-2.6914 2.6924L0 12l2.7164-2.7164zM11.9885.0115l7.353 7.329-2.7174 2.7154-4.6356-4.6356-4.6355 4.6595-2.7174-2.7154 7.353-7.353z"),
+  doge: P("M12.288 7.908h-1.715v3.38h2.697v1.415h-2.697v3.38h1.799c.462 0 3.794.052 3.789-3.933-.005-3.984-3.232-4.242-3.873-4.242zM12 0C5.373 0 0 5.373 0 12s5.373 12 12 12 12-5.373 12-12S18.627 0 12 0zm.472 18.481H8.126v-5.778H6.594v-1.415h1.532V5.511h3.73c.882 0 6.727-.183 6.727 6.594-.001 6.888-6.111 6.376-6.111 6.376z"),
+  cardano: P("M6.5765 11.92c-.0488.8906.6316 1.653 1.5219 1.7056h.0934c.8928-.0006 1.6161-.725 1.6155-1.6178-.0006-.8928-.725-1.6161-1.6178-1.6155-.8578.0006-1.5658.6711-1.613 1.5277Zm-6.025-.416c-.288-.0161-.5345.2042-.5507.4922-.0161.288.2042.5345.4922.5507.2878.0161.5343-.204.5506-.4918.0167-.2876-.2029-.5343-.4905-.5509H.5514Zm5.9226-8.9645c.257-.1309.3593-.4453.2284-.7024-.1309-.257-.4453-.3593-.7024-.2284-.2558.1302-.3585.4424-.2301.6991.13.2582.4448.3622.703.2322.0003-.0002.0007-.0003.001-.0005Zm1.6397 2.8589c.398-.2006.558-.6859.3573-1.0839-.2006-.398-.6859-.558-1.0839-.3573-.3978.2006-.5579.6856-.3575 1.0835.2007.398.686.5581 1.0842.3578ZM2.597 7.3645c.3072.2013.7194.1154.9206-.1918.2013-.3072.1154-.7194-.1918-.9206-.3072-.2013-.7194-.1154-.9206.1918 0 .0001-.0001.0002-.0002.0003-.201.3072-.1151.7191.192.9203Zm.9824 3.8515c-.4453-.0254-.827.3149-.8524.7603s.3149.827.7603.8524c.4453.0254.827-.3149.8524-.7603v-.0006c.0251-.4451-.3152-.8264-.7603-.8518Zm-.8915 5.4221c-.328.1652-.46.565-.2948.893.1652.328.565.46.893.2948.328-.1652.46-.565.2948-.893l-.0002-.0004c-.1645-.3276-.5633-.4598-.8909-.2954-.0006.0003-.0013.0006-.0019.001Zm3.136-7.0931c.4386.2876 1.0274.1653 1.315-.2734.2876-.4386.1653-1.0274-.2734-1.315-.4386-.2876-1.0273-.1653-1.3149.2732-.2878.4381-.166 1.0266.2721 1.3144.0004.0003.0008.0005.0012.0008Zm9.9501-4.2106c.3729.2447.8737.1408 1.1184-.2321.2447-.3729.1408-.8737-.2321-1.1184-.3729-.2447-.8737-.1408-1.1184.2321 0 .0001-.0001.0002-.0002.0003-.2447.3726-.141.8729.2316 1.1176.0003.0002.0005.0003.0008.0005Zm1.6563-2.8499c.2413.1579.565.0904.723-.151s.0904-.565-.151-.723c-.241-.1577-.5642-.0906-.7224.1501-.1584.241-.0915.5648.1495.7233l.0009.0006Zm-1.5296 7.8938c-.8911-.0507-1.6546.6305-1.7053 1.5216-.0507.8911.6305 1.6546 1.5216 1.7053h.0928c.8925 0 1.616-.7235 1.616-1.616 0-.8572-.6693-1.5652-1.5251-1.6134v.0026ZM8.645 9.433c.2737.5459.8331.8896 1.4438.887.8925-.0002 1.6159-.7238 1.6157-1.6163 0-.2526-.0593-.5018-.1731-.7273-.4017-.7971-1.3735-1.1176-2.1706-.7158-.7971.4017-1.1176 1.3735-.7158 2.1706v.0019Zm12.6669-2.0704c.3273-.1666.4575-.567.2909-.8943-.1666-.3273-.567-.4575-.8943-.2909-.3259.1659-.4567.5639-.2927.8908.1652.3284.5653.4607.8937.2956.0008-.0004.0015-.0008.0023-.0012Zm-4.096.5146c-.4683.2362-.6565.8074-.4203 1.2757.2362.4683.8074.6565 1.2757.4203.468-.2361.6563-.8066.4207-1.2749-.2364-.4683-.8074-.6568-1.2762-.4211Zm-5.2768-5.6365c.3667.0205.6806-.2601.7011-.6267s-.2601-.6806-.6267-.7011c-.3655-.0205-.6789.2584-.7009.6238-.0225.3662.2562.6813.6224.7038.0014 0 .0028.0002.0042.0002Zm-.0077 4.1837c.5237.0288.9717-.3724 1.0006-.8961.0288-.5237-.3723-.9717-.8961-1.0006-.5231-.0288-.9707.3714-1.0005.8944-.0298.5237.3706.9724.8943 1.0021h.0017Zm-5.1475 9.6992c.4685-.2359.657-.807.421-1.2755-.2359-.4685-.807-.657-1.2755-.421-.4684.2359-.6569.8069-.4211 1.2754.2362.4682.807.6567 1.2755.4211Zm5.76-8.313c-.4881.7459-.2792 1.7463.4667 2.2344s1.7463.2792 2.2344-.4667.2792-1.7463-.4667-2.2344c-.262-.1715-.5683-.263-.8815-.2635-.5452-.0001-1.0538.2744-1.353.7302Zm2.8109 6.7571c-.4015-.7975-1.3735-1.1185-2.171-.7169-.7975.4015-1.1185 1.3735-.7169 2.171.4015.7975 1.3735 1.1185 2.171.7169.0005-.0002.0009-.0005.0014-.0007.7947-.3952 1.1186-1.3598.7235-2.1545-.0026-.0053-.0053-.0105-.0079-.0158Zm2.8211-.112c-.4386-.2876-1.0274-.1653-1.315.2734-.2876.4386-.1653 1.0274.2734 1.315.4386.2876 1.0273.1653 1.3149-.2732.2877-.4386.1654-1.0274-.2731-1.3151h-.0002Zm3.0963-2.4282c.0254-.4453-.3149-.827-.7603-.8524-.4453-.0254-.827.3149-.8524.7603-.0254.4453.3149.827.7603.8524h.0006c.4451.0251.8264-.3152.8518-.7603Zm2.2349-.5741c-.288-.0161-.5345.2042-.5507.4922s.2042.5345.4922.5507c.2878.0161.5343-.204.5506-.4918.016-.288-.2042-.5345-.4922-.551Zm-2.1043 5.1821c-.3073-.2011-.7194-.115-.9205.1923-.2011.3073-.115.7194.1923.9205.3071.201.719.1151.9202-.1918.2013-.3071.1156-.7193-.1916-.9207l-.0004-.0003ZM6.5695 21.5161c-.2411-.1584-.5649-.0913-.7232.1497-.1584.2411-.0913.5649.1497.7232.2411.1584.5649.0913.7232-.1497.158-.2411.091-.5646-.1498-.7232Zm10.9555-.055c-.257.1309-.3593.4453-.2284.7024.1309.257.4453.3593.7023.2284.2558-.1302.3585-.4424.2301-.6991-.1291-.2579-.4428-.3624-.7007-.2333-.0011.0005-.0022.0011-.0033.0016Zm-6.0691-5.2717c.4892-.7465.2806-1.7482-.4659-2.2374-.7465-.4892-1.7482-.2806-2.2374.4659s-.2806 1.7482.4659 2.2374c.2628.1722.5702.2641.8844.2644.5458.0022 1.0553-.2728 1.353-.7302Zm-3.2301 2.4768c-.3729-.2447-.8737-.1408-1.1184.2321-.2447.3729-.1408.8737.2321 1.1184s.8737.1408 1.1184-.2321c0-.0001.0001-.0002.0002-.0003.2445-.3729.1405-.8734-.2323-1.1181Zm3.7664 3.0931c-.3667-.0209-.6808.2594-.7017.6261s.2594.6808.6261.7017c.3658.0208.6795-.2581.7016-.6238.0222-.3666-.2571-.6817-.6236-.7039-.0008 0-.0015 0-.0023-.0001Zm.007-4.1837c-.5237-.0288-.9717.3724-1.0005.8961-.0288.5237.3724.9717.8961 1.0005.5228.0288.9703-.371 1.0004-.8938.0298-.524-.3709-.973-.8949-1.0028h-.0011Zm3.8861 1.0259c-.3976.2022-.556.6884-.3539 1.086.2022.3976.6884.556 1.086.3539.3961-.2014.5551-.685.3558-1.0821-.2-.3987-.6854-.5598-1.0841-.3597-.0013.0007-.0026.0013-.0039.002Z"),
+  chainlink: P("M12 0L9.798 1.266l-6 3.468L1.596 6v12l2.202 1.266 6.055 3.468L12.055 24l2.202-1.266 5.945-3.468L22.404 18V6l-2.202-1.266-6-3.468zM6 15.468V8.532l6-3.468 6 3.468v6.936l-6 3.468z"),
+  stellar: P("M12.003 1.716c-1.37 0-2.7.27-3.948.78A10.18 10.18 0 0 0 2.66 7.901a10.136 10.136 0 0 0-.797 3.954c0 .258.01.516.027.775a1.942 1.942 0 0 1-1.055 1.88L0 14.934v1.902l2.463-1.26.072-.032v.005l.77-.39.758-.385.066-.039 14.807-7.56 1.666-.847 3.392-1.732V2.694L17.792 5.86 3.744 13.025l-.104.055-.017-.115a8.286 8.286 0 0 1-.071-1.105c0-2.255.88-4.377 2.474-5.977a8.462 8.462 0 0 1 2.71-1.82 8.513 8.513 0 0 1 3.2-.654h.067a8.41 8.41 0 0 1 4.09 1.055l1.628-.83.126-.066a10.11 10.11 0 0 0-5.845-1.853zM24 7.143 5.047 16.808l-1.666.847L0 19.382v1.902l3.282-1.671 2.91-1.485 14.058-7.153.105-.055.016.115c.05.369.072.743.072 1.11 0 2.255-.88 4.383-2.475 5.978a8.461 8.461 0 0 1-2.71 1.82 8.305 8.305 0 0 1-3.2.654h-.06c-1.441 0-2.86-.369-4.102-1.061l-.066.033-1.683.857c.594.418 1.232.776 1.903 1.062a10.11 10.11 0 0 0 3.947.797 10.09 10.09 0 0 0 7.17-2.975 10.136 10.136 0 0 0 2.969-7.18c0-.259-.005-.523-.027-.781a1.942 1.942 0 0 1 1.055-1.88L24 9.044z"),
+  sui: P("M17.636 10.009a7.16 7.16 0 0 1 1.565 4.474 7.2 7.2 0 0 1-1.608 4.53l-.087.106-.023-.135a7 7 0 0 0-.07-.349c-.502-2.21-2.142-4.106-4.84-5.642-1.823-1.034-2.866-2.278-3.14-3.693-.177-.915-.046-1.834.209-2.62.254-.787.631-1.446.953-1.843l1.05-1.284a.46.46 0 0 1 .713 0l5.28 6.456zm1.66-1.283L12.26.123a.336.336 0 0 0-.52 0L4.704 8.726l-.023.029a9.33 9.33 0 0 0-2.07 5.872C2.612 19.803 6.816 24 12 24s9.388-4.197 9.388-9.373a9.32 9.32 0 0 0-2.07-5.871zM6.389 9.981l.63-.77.018.142q.023.17.055.34c.408 2.136 1.862 3.917 4.294 5.297 2.114 1.203 3.345 2.586 3.7 4.103a5.3 5.3 0 0 1 .109 1.801l-.004.034-.03.014A7.2 7.2 0 0 1 12 21.67c-3.976 0-7.2-3.218-7.2-7.188 0-1.705.594-3.27 1.587-4.503z")
 };
 
 /* Each coin: face colour, rim, and how to draw its mark at unit size (radius 1) */
+/* Coin faces. Logos come from Simple Icons where one exists; the rest are brand-coloured monograms. */
+function mono(text, color, size, italic) {
+  return c => { c.save(); c.scale(1/40, 1/40); c.fillStyle = color; c.font = `${italic ? "italic " : ""}800 ${size}px ${F_NUM}`;
+    c.textAlign = "center"; c.textBaseline = "middle"; c.fillText(text, 0, 1.5); c.restore(); };
+}
+function drawWalmart(c) {
+  c.fillStyle = "#FFC220";
+  for (let i = 0; i < 6; i++) { c.save(); c.rotate(i * Math.PI / 3); c.beginPath(); c.ellipse(0, -0.42, 0.1, 0.22, 0, 0, 7); c.fill(); c.restore(); }
+}
+function drawOracle(c) { c.strokeStyle = "#FFFFFF"; c.lineWidth = 0.13; c.beginPath(); c.roundRect ? c.roundRect(-0.55, -0.3, 1.1, 0.6, 0.3) : c.rect(-0.55, -0.3, 1.1, 0.6); c.stroke(); }
+function drawAvax(c) {
+  c.fillStyle = "#FFFFFF";
+  c.beginPath(); c.moveTo(-0.08, -0.5); c.lineTo(0.18, -0.05); c.lineTo(-0.06, 0.4); c.lineTo(-0.55, 0.4); c.closePath(); c.fill();
+  c.beginPath(); c.moveTo(0.3, 0.12); c.lineTo(0.55, 0.4); c.lineTo(0.05, 0.4); c.closePath(); c.fill();
+}
+function drawTron(c) { c.strokeStyle = "#FFFFFF"; c.lineWidth = 0.1; c.lineJoin = "round"; c.beginPath(); c.moveTo(-0.5, -0.4); c.lineTo(0.5, -0.15); c.lineTo(-0.05, 0.55); c.closePath(); c.stroke(); c.beginPath(); c.moveTo(-0.5, -0.4); c.lineTo(-0.05, 0.55); c.stroke(); }
+function drawUsdc(c) { c.strokeStyle = "#FFFFFF"; c.lineWidth = 0.08; c.beginPath(); c.arc(0, 0, 0.52, 0, 7); c.stroke(); mono("$", "#FFFFFF", 28)(c); }
+function drawBar(fill, top, edge) {
+  return c => {
+    c.fillStyle = edge; c.beginPath(); c.moveTo(-0.58, 0.3); c.lineTo(0.58, 0.3); c.lineTo(0.4, -0.22); c.lineTo(-0.4, -0.22); c.closePath(); c.fill();
+    c.fillStyle = fill; c.beginPath(); c.moveTo(-0.5, 0.26); c.lineTo(0.5, 0.26); c.lineTo(0.35, -0.16); c.lineTo(-0.35, -0.16); c.closePath(); c.fill();
+    c.fillStyle = top; c.beginPath(); c.moveTo(-0.4, -0.22); c.lineTo(0.4, -0.22); c.lineTo(0.33, -0.08); c.lineTo(-0.33, -0.08); c.closePath(); c.fill();
+  };
+}
+function drawOil(c) {
+  c.fillStyle = "#FFFFFF";
+  c.beginPath(); c.moveTo(0, -0.55); c.bezierCurveTo(0.12, -0.3, 0.38, -0.08, 0.38, 0.14); c.arc(0, 0.14, 0.38, 0, Math.PI, false); c.bezierCurveTo(-0.38, -0.08, -0.12, -0.3, 0, -0.55); c.fill();
+  c.fillStyle = "#141414"; c.beginPath(); c.arc(-0.12, 0.2, 0.08, 0, 7); c.fill();
+}
+const S_ = (logo, color, scale, face) => ({ kind:"stock", value:2500, face:face || "#FFFFFF", draw:c => logoAt(c, logo, color, scale) });
+const SM = (draw, face) => ({ kind:"stock", value:2500, face, draw });
+const C_ = (logo, face, scale, color) => ({ kind:"crypto", value:5000, face, draw:c => logoAt(c, logo, color || "#FFFFFF", scale) });
+const CM = (draw, face) => ({ kind:"crypto", value:5000, face, draw });
+const M_ = (draw, face) => ({ kind:"commodity", value:3500, face, draw });
 const MARKETS = {
-  AAPL:  { kind:"stock",  value:2500, face:"#FFFFFF", draw:(c)=>logoAt(c, LOGO.apple, "#000000", 1.15) },
-  NVDA:  { kind:"stock",  value:2500, face:"#FFFFFF", draw:(c)=>logoAt(c, LOGO.nvidia, "#76B900", 1.25) },
-  TSLA:  { kind:"stock",  value:2500, face:"#FFFFFF", draw:(c)=>logoAt(c, LOGO.tesla, "#171A20", 1.1) },
-  MSFT:  { kind:"stock",  value:2500, face:"#FFFFFF", draw:drawMsft },
-  AMZN:  { kind:"stock",  value:2500, face:"#FFFFFF", draw:drawAmzn },
-  GOOGL: { kind:"stock",  value:2500, face:"#FFFFFF", draw:drawGoogle },
+  // top 20 US stocks
+  AAPL:  S_(LOGO.apple, "#000000", 1.15),
+  NVDA:  S_(LOGO.nvidia, "#76B900", 1.25),
+  MSFT:  SM(drawMsft, "#FFFFFF"),
+  AMZN:  SM(drawAmzn, "#FFFFFF"),
+  GOOGL: SM(drawGoogle, "#FFFFFF"),
+  META:  S_(LOGO.meta, "#0467DF", 1.35),
+  AVGO:  S_(LOGO.broadcom, "#E31837", 1.2),
+  TSLA:  S_(LOGO.tesla, "#171A20", 1.1),
+  "BRK.B": SM(mono("BRK", "#FFFFFF", 21), "#1B2A4A"),
+  LLY:   SM(mono("Lilly", "#D52B1E", 21, true), "#FFFFFF"),
+  JPM:   S_(LOGO.chase, "#117ACA", 1.15),
+  WMT:   SM(drawWalmart, "#0071CE"),
+  V:     S_(LOGO.visa, "#1A1F71", 1.5),
+  ORCL:  SM(drawOracle, "#C74634"),
+  MA:    S_(LOGO.mastercard, "#EB001B", 1.35),
+  NFLX:  S_(LOGO.netflix, "#E50914", 1.0, "#000000"),
+  XOM:   SM(mono("XOM", "#ED1B2F", 21), "#FFFFFF"),
+  COST:  SM(mono("COST", "#FFFFFF", 17), "#E31837"),
+  JNJ:   SM(mono("J&J", "#D51900", 22), "#FFFFFF"),
+  AMD:   S_(LOGO.amd, "#000000", 1.25),
+  // top 15 crypto
   BTC:   { kind:"crypto", value:5000, face:"#F7931A", draw:(c)=>logoAt(c, LOGO.bitcoin, "#F7931A", 2.0, "#FFFFFF") },
-  ETH:   { kind:"crypto", value:5000, face:"#627EEA", draw:(c)=>logoAt(c, LOGO.ethereum, "#FFFFFF", 1.2) },
-  SOL:   { kind:"crypto", value:5000, face:"#141414", draw:(c)=>logoAt(c, LOGO.solana, "#14F195", 1.05) }
+  ETH:   C_(LOGO.ethereum, "#627EEA", 1.2),
+  USDT:  C_(LOGO.tether, "#50AF95", 1.2),
+  XRP:   C_(LOGO.xrp, "#23292F", 1.15),
+  BNB:   C_(LOGO.bnb, "#F0B90B", 1.25),
+  SOL:   C_(LOGO.solana, "#141414", 1.05, "#14F195"),
+  USDC:  CM(drawUsdc, "#2775CA"),
+  DOGE:  C_(LOGO.doge, "#C2A633", 1.25),
+  TRX:   CM(drawTron, "#EB0029"),
+  ADA:   C_(LOGO.cardano, "#0133AD", 1.3),
+  HYPE:  CM(mono("H", "#97FCE4", 28), "#072723"),
+  LINK:  C_(LOGO.chainlink, "#375BD2", 1.15),
+  XLM:   C_(LOGO.stellar, "#000000", 1.2),
+  AVAX:  CM(drawAvax, "#E84142"),
+  SUI:   C_(LOGO.sui, "#4DA2FF", 1.0),
+  // commodities
+  GOLD:   M_(drawBar("#F2C94C", "#FFE8A3", "#B8860B"), "#7A5A12"),
+  SILVER: M_(drawBar("#D9DEE2", "#FFFFFF", "#9AA4AB"), "#5C666D"),
+  COPPER: M_(drawBar("#D08B55", "#F3C29C", "#9C5A2E"), "#5A321A"),
+  OIL:    M_(drawOil, "#141414")
 };
-const STOCKS = ["AAPL","NVDA","TSLA","MSFT","AMZN","GOOGL"];
-const CRYPTO = ["BTC","ETH","SOL"];
+const STOCKS = ["AAPL","NVDA","MSFT","AMZN","GOOGL","META","AVGO","TSLA","BRK.B","LLY","JPM","WMT","V","ORCL","MA","NFLX","XOM","COST","JNJ","AMD"];
+const CRYPTO = ["BTC","ETH","USDT","XRP","BNB","SOL","USDC","DOGE","TRX","ADA","HYPE","LINK","XLM","AVAX","SUI"];
+const COMMODITIES = ["GOLD","SILVER","COPPER","OIL"];
 /* Leverage coins: rare. While leverage is on, every gain and every rock loss is multiplied.
    It lasts LEV_TIME seconds, or ends at the next rock you hit. */
-const LEVS = [5, 10, 20], LEV_TIME = 10;
-const pickLev = () => { const r = Math.random(); return r < 0.6 ? 5 : r < 0.9 ? 10 : 20; };
+const LEVS = [3, 5, 10, 20], LEV_TIME = 10;
+const pickLev = () => { const r = Math.random(); return r < 0.4 ? 3 : r < 0.7 ? 5 : r < 0.9 ? 10 : 20; };
 
 function logoAt(c, path, color, scale, underlay) {
   // path is 24×24; draw centred, `scale` = width relative to coin radius
@@ -636,6 +742,105 @@ const SFX = (() => {
     g.gain.setValueAtTime(vol, t0); g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
     s.connect(f); f.connect(g); g.connect(master); s.start(t0); s.stop(t0 + dur + 0.02);
   }
+  /* ---------- Background music: five looping tracks, synthesised live ----------
+     Each track is a 4-bar loop of 16 steps per bar, scheduled a little ahead of time. */
+  let mGain = null, mNext = 0, mStep = 0, mTrack = 0, mOn = false, mPreviewUntil = 0;
+  const n2f = n => 440 * Math.pow(2, (n - 69) / 12);          // MIDI note to Hz
+  function mtone(note, dur, t0, { type="triangle", vol=0.1, attack=0.01, slide=0, rel } = {}) {
+    const o = ac.createOscillator(), g = ac.createGain(), f = typeof note === "number" && note < 128 ? n2f(note) : note;
+    o.type = type; o.frequency.setValueAtTime(f, t0);
+    if (slide) o.frequency.exponentialRampToValueAtTime(Math.max(30, f * slide), t0 + dur);
+    g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(vol, t0 + attack);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + (rel || dur));
+    o.connect(g); g.connect(mGain); o.start(t0); o.stop(t0 + (rel || dur) + 0.05);
+  }
+  function mnoise(dur, t0, { vol=0.05, freq=8000, q=1, type="highpass" } = {}) {
+    if (!noiseBuf) { noiseBuf = ac.createBuffer(1, ac.sampleRate * 0.5, ac.sampleRate); const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
+    const s = ac.createBufferSource(), fl = ac.createBiquadFilter(), g = ac.createGain();
+    s.buffer = noiseBuf; fl.type = type; fl.frequency.value = freq; fl.Q.value = q;
+    g.gain.setValueAtTime(vol, t0); g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    s.connect(fl); fl.connect(g); g.connect(mGain); s.start(t0); s.stop(t0 + dur + 0.02);
+  }
+  const kick = (t, v=0.5) => mtone(150, 0.28, t, { type:"sine", vol:v, attack:0.002, slide:0.3 });
+  const snare = (t, v=0.12) => { mnoise(0.16, t, { vol:v, freq:1800, q:0.7, type:"bandpass" }); mtone(196, 0.08, t, { type:"triangle", vol:v * 0.6, attack:0.002 }); };
+  const hat = (t, v=0.035) => mnoise(0.045, t, { vol:v, freq:8000 });
+  const chord = (root, kind) => kind === "m" ? [root, root + 3, root + 7] : kind === "m7" ? [root, root + 3, root + 7, root + 10]
+    : kind === "M7" ? [root, root + 4, root + 7, root + 11] : kind === "7" ? [root, root + 4, root + 7, root + 10] : [root, root + 4, root + 7];
+  const TRACKS = [
+    { name:"Market Open", bpm:112, prog:[[57,"m"],[53,""],[48,""],[55,""]],
+      step(s, b, t, sd) {
+        const [r, k] = this.prog[b], ch = chord(r, k);
+        if (s % 4 === 0) kick(t, 0.42);
+        if (s % 4 === 2) hat(t, 0.05);
+        if (s === 4 || s === 12) snare(t, 0.07);
+        if (s === 0 || s === 3 || s === 8 || s === 11) mtone(r - 24, sd * 2.6, t, { type:"square", vol:0.05 });
+        if (s % 2 === 0) mtone(ch[(s / 2) % ch.length] + 12, sd * 1.6, t, { type:"triangle", vol:0.05 });
+      } },
+    { name:"Night Session", bpm:84, prog:[[50,"m7"],[55,"7"],[48,"M7"],[57,"m7"]],
+      step(s, b, t, sd) {
+        const [r, k] = this.prog[b], ch = chord(r, k);
+        if (s === 0 || s === 10) kick(t, 0.38);
+        if (s === 4 || s === 12) snare(t, 0.06);
+        if (s % 2 === 1) hat(t, 0.02);
+        if (s === 0) ch.forEach(n => mtone(n, sd * 15, t, { type:"sine", vol:0.035, attack:0.3 }));
+        if (s === 0) mtone(r - 12, sd * 8, t, { type:"sine", vol:0.12, attack:0.02 });
+        const mel = [ch[2] + 12, null, null, ch[1] + 12, null, null, ch[3] + 12, null, ch[2] + 12, null, null, null, ch[0] + 12, null, null, null];
+        if (mel[s]) mtone(mel[s], sd * 3, t, { type:"sine", vol:0.05, attack:0.03 });
+      } },
+    { name:"Bull Run", bpm:132, prog:[[52,"m"],[48,""],[55,""],[50,""]],
+      step(s, b, t, sd) {
+        const [r, k] = this.prog[b], ch = chord(r, k);
+        if (s % 4 === 0) kick(t, 0.45);
+        hat(t, s % 2 ? 0.025 : 0.04);
+        if (s === 4 || s === 12) snare(t, 0.08);
+        mtone(r - 24 + (s % 4 === 2 ? 12 : 0), sd * 0.9, t, { type:"sawtooth", vol:0.025, attack:0.003 });
+        mtone(ch[s % 3] + 12 + (s >= 8 ? 12 : 0), sd * 0.9, t, { type:"square", vol:0.018, attack:0.003 });
+      } },
+    { name:"Monsoon Raga", bpm:96, prog:[[48,""],[48,""],[48,""],[48,""]],
+      step(s, b, t, sd) {
+        // tanpura drone on Sa and Pa, a tabla-like pattern, and a Bhupali (pentatonic) melody
+        if (s === 0) { mtone(36, sd * 16, t, { type:"sawtooth", vol:0.018, attack:0.4 }); mtone(43, sd * 16, t + sd * 2, { type:"sawtooth", vol:0.014, attack:0.4 }); }
+        if (s === 0 || s === 6 || s === 8) mtone(110, 0.32, t, { type:"sine", vol:0.32, attack:0.003, slide:0.75 });
+        if ([3, 4, 11, 12, 14].includes(s)) mtone(880, 0.07, t, { type:"triangle", vol:0.06, attack:0.002, slide:1.05 });
+        if (s === 10) mnoise(0.08, t, { vol:0.05, freq:2600, q:3, type:"bandpass" });
+        const scale = [60, 62, 64, 67, 69, 72], phrase = [[0,2],[4,3],[8,4],[11,5],[12,3]], alt = [[0,4],[4,3],[6,2],[8,1],[12,0]];
+        for (const [st, deg] of (b % 2 ? alt : phrase)) if (st === s) mtone(scale[deg] + 12, sd * 3.5, t, { type:"sine", vol:0.06, attack:0.04, slide:deg === 5 ? 0.985 : 0 });
+      } },
+    { name:"Orbit", bpm:100, prog:[[48,"M7"],[57,"m7"],[53,"M7"],[55,""]],
+      step(s, b, t, sd) {
+        const [r, k] = this.prog[b], ch = chord(r, k);
+        if (s === 0 || s === 8) kick(t, 0.3);
+        if (s === 0) ch.forEach(n => mtone(n, sd * 16, t, { type:"triangle", vol:0.03, attack:0.6 }));
+        if (s % 2 === 0) {
+          const n = ch[(s / 2) % ch.length] + 12;
+          mtone(n, sd * 2, t, { type:"sine", vol:0.05 });
+          mtone(n, sd * 2, t + sd * 3, { type:"sine", vol:0.02 });          // echo
+        }
+        if (s === 14) hat(t, 0.03);
+      } }
+  ];
+  const MUSIC = {
+    tracks: TRACKS.map(x => x.name),
+    get track() { return mTrack; },
+    set track(i) { mTrack = i; },
+    // keep the scheduler fed; call every frame. `on` says whether music should be playing now.
+    run(on) {
+      const want = (on || (ac && ac.currentTime < mPreviewUntil)) && mTrack > 0 && !muted;
+      if (!ac) return;
+      if (!mGain) { mGain = ac.createGain(); mGain.gain.value = 0; mGain.connect(master); }
+      if (want && !mOn) { mOn = true; mNext = ac.currentTime + 0.05; mStep = 0; mGain.gain.setTargetAtTime(0.8, ac.currentTime, 0.15); }
+      if (!want && mOn) { mOn = false; mGain.gain.setTargetAtTime(0, ac.currentTime, 0.12); }
+      if (!mOn) return;
+      const tr = TRACKS[mTrack - 1], sd = 60 / tr.bpm / 4;
+      while (mNext < ac.currentTime + 0.15) {
+        tr.step(mStep % 16, ((mStep / 16) | 0) % 4, mNext, sd);
+        mNext += sd; mStep++;
+      }
+    },
+    preview(secs) { ensure(); if (ac) { mPreviewUntil = ac.currentTime + secs; if (mOn) { mOn = false; mGain && mGain.gain.setTargetAtTime(0, ac.currentTime, 0.02); } } },
+    stopPreview() { mPreviewUntil = 0; }
+  };
+
   return {
     unlock: ensure,
     get muted() { return muted; },
@@ -672,6 +877,7 @@ const SFX = (() => {
     click() { tone(1200, 0.05, { type:"sine", vol:0.08 }); },
     // a soft pulse that keeps time and speeds up with the pace
     tick(dt, level, routeOn) {
+      return;                                          // replaced by the background music
       if (!ac || muted) return;
       beatT -= dt;
       if (beatT > 0) return;
@@ -681,7 +887,8 @@ const SFX = (() => {
       if (beatN % 2 === 0) noise(0.04, { vol:0.05, freq:7000, q:1, type:"highpass" });
       if (routeOn) tone(beatN % 4 < 2 ? 784 : 987.8, 0.1, { type:"triangle", vol:0.05 });
     },
-    resetBeat() { beatT = 0; beatN = 0; }
+    resetBeat() { beatT = 0; beatN = 0; },
+    music: MUSIC
   };
 })();
 function syncSoundButtons() {
@@ -690,6 +897,21 @@ function syncSoundButtons() {
     b.setAttribute("aria-label", SFX.muted ? "Sound off. Tap to turn on." : "Sound on. Tap to mute.");
   });
   document.querySelectorAll("[data-snd-label]").forEach(s => s.textContent = SFX.muted ? "Sound off" : "Sound on");
+}
+/* Music choice: 0 = off, 1..5 = a track. Saved on this device. */
+let musicChoice = 1;
+try { const v = localStorage.getItem("bl-liquidrun-music"); if (v !== null) musicChoice = Math.max(0, Math.min(5, +v || 0)); } catch (e) {}
+SFX.music.track = musicChoice;
+function syncMusic() {
+  const name = musicChoice ? SFX.music.tracks[musicChoice - 1] : "Off";
+  document.querySelectorAll("[data-music-name]").forEach(el => el.textContent = name);
+}
+function stepMusic(d) {
+  musicChoice = (musicChoice + d + 6) % 6;
+  SFX.music.track = musicChoice;
+  try { localStorage.setItem("bl-liquidrun-music", String(musicChoice)); } catch (e) {}
+  syncMusic();
+  if (musicChoice && S.mode !== "play") SFX.music.preview(5);   // a short taste on the menus
 }
 function toggleSound() { SFX.unlock(); SFX.setMuted(!SFX.muted); syncSoundButtons(); SFX.click(); }
 
@@ -715,7 +937,7 @@ const S = {
   mode:"start", t:0, lives:3, score:0, speed:0, level:0,
   lane:1, px:0, py:0, dist:0, nextRow:0, items:[], particles:[], floats:[],
   route:0, hurt:0, shake:0, meter:0, collected:{}, hits:{}, cleared:0, markets:0, lastLevelAt:0,
-  held:false, kb:false, everHeld:false, keys:{}, missTap:0, buff:0, tug:0, lostTo:"", trail:[], drops:[], form:0, lev:1, levT:0
+  held:false, kb:false, everHeld:false, keys:{}, missTap:0, buff:0, tug:0, lostTo:"", trail:[], drops:[], form:0, lev:1, levT:0, light:false
 };
 const BASE_SPEED = 250, STEP = 0.12, MAX_LEVEL = 10, ROUTE_TIME = 5;
 let best = 0;
@@ -726,8 +948,9 @@ function reset() {
     mode:"play", t:0, lives:3, score:0, speed:BASE_SPEED, level:0,
     lane:1, px:laneX(1), py:playerY, dist:0, nextRow:220, items:[], particles:[], floats:[],
     route:0, hurt:0, shake:0, meter:0, collected:{}, hits:{}, cleared:0, markets:0, lastLevelAt:0,
-    held:false, kb:false, everHeld:false, keys:{}, missTap:0, buff:0, tug:0, lostTo:"", trail:[], drops:[], form:0, lev:1, levT:0
+    held:false, kb:false, everHeld:false, keys:{}, missTap:0, buff:0, tug:0, lostTo:"", trail:[], drops:[], form:0, lev:1, levT:0, light:false
   });
+  setLight(false);
   toastsEl.innerHTML = ""; routeToast = null;
   const tr = $("hudTrend"); tr.classList.remove("up", "dn", "pop"); tr.parentNode.classList.remove("up", "dn");
   updateHud(true);
@@ -800,8 +1023,8 @@ function addPickup(taken, y, noPower) {
   taken.push({ x, half:30 });
   const r = Math.random();
   if (!noPower && S.route <= 0 && S.t > 8 && r < 0.07) { S.items.push({ type:"power", x, y }); return; }
-  if (S.t > 4 && r < 0.055) { S.items.push({ type:"lev", x, y, lev:pickLev() }); return; }
-  const sym = Math.random() < 0.62 ? pick(STOCKS) : pick(CRYPTO);
+  if (S.t > 3 && r < 0.12) { S.items.push({ type:"lev", x, y, lev:pickLev() }); return; }
+  const q = Math.random(), sym = q < 0.5 ? pick(STOCKS) : q < 0.85 ? pick(CRYPTO) : pick(COMMODITIES);
   S.items.push({ type:"coin", x, y, sym, spin:Math.random() * 6 });
 }
 
@@ -957,6 +1180,8 @@ function update(dt) {
     if (S.tug <= -1) { S.tug = -1; updateHud(); monsterWins(); return; }
   }
 
+  const day = Math.floor(S.t / 60) % 2 === 1;          // every minute: night, day, night...
+  if (day !== S.light) { setLight(day); toast(day ? "Day session · light mode" : "Night session · dark mode", "", 1600); }
   if (S.levT > 0) { S.levT -= dt; if (S.levT <= 0) { S.levT = 0; S.lev = 1; } }
   if (S.route > 0) { S.route -= dt; if (S.route <= 0) { S.route = 0; SFX.routeEnd(); dismiss(routeToast); routeToast = null; } }
   if (S.hurt > 0) S.hurt -= dt;
@@ -1014,12 +1239,33 @@ function wrapLines(c, text, maxW) {
   return lines;
 }
 
+/* Day and night: the run alternates every minute, dark first, then light.
+   Canvas colours blend between the two palettes over about a second. */
+const THEMES = {
+  dark:  { bg:"#000000", track:"#141414", dot:"#2B2B2B", line:"#2B2B2B", rock:"#1E1213", text:"#FFFFFF", label:"#BFD8E3", sign:"#BFD8E3" },
+  light: { bg:"#DCE6EB", track:"#F7F9FA", dot:"#D2DBE0", line:"#D2DBE0", rock:"#FCE8E9", text:"#141414", label:"#00638E", sign:"#00638E" }
+};
+const TH = { ...THEMES.dark };
+let themeM = 0;
+const hex2 = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+function mixHex(a, b, m) { const A = hex2(a), B = hex2(b); return "#" + A.map((v, i) => Math.round(v + (B[i] - v) * m).toString(16).padStart(2, "0")).join(""); }
+function themeStep(dt) {
+  const target = (S.mode === "play" || S.mode === "pause") && S.light ? 1 : 0;
+  if (themeM === target) return;
+  themeM = target > themeM ? Math.min(1, themeM + dt * 1.1) : Math.max(0, themeM - dt * 1.1);
+  for (const k in TH) TH[k] = mixHex(THEMES.dark[k], THEMES.light[k], themeM);
+}
+function setLight(on) {
+  S.light = on;
+  document.documentElement.classList.toggle("light", on);
+}
+
 function drawTrack(now) {
   // the play surface: Onyx 02 with a faint scrolling dot grid (no lanes; the mark moves freely)
-  ctx.fillStyle = COL.onyx; ctx.fillRect(0, 0, W, H);
-  ctx.fillStyle = COL.onyx2; ctx.fillRect(trackX, 0, trackW, H);
+  ctx.fillStyle = TH.bg; ctx.fillRect(0, 0, W, H);
+  ctx.fillStyle = TH.track; ctx.fillRect(trackX, 0, trackW, H);
   const step = 36, off = S.dist % step;
-  ctx.fillStyle = COL.charcoal;
+  ctx.fillStyle = TH.dot;
   for (let y = -step + off; y < H; y += step)
     for (let x = trackX + step / 2; x < trackX + trackW; x += step) ctx.fillRect(x - 1, y - 1, 2, 2);
   // dotted edge lines: dense Deep Azure dashes moving at the road's speed (Dark Azure during BL Route)
@@ -1069,7 +1315,7 @@ function drawItems(now) {
       ctx.beginPath();
       P.forEach(([px, py], i) => i ? ctx.lineTo(x + px * rx, y + py * ry) : ctx.moveTo(x + px * rx, y + py * ry));
       ctx.closePath();
-      ctx.fillStyle = "#1E1213"; ctx.fill();
+      ctx.fillStyle = TH.rock; ctx.fill();
       ctx.fillStyle = "rgba(229,72,77,0.12)"; ctx.fill();
       ctx.strokeStyle = COL.loss; ctx.lineWidth = 2; ctx.lineJoin = "round"; ctx.stroke();
       ctx.strokeStyle = "rgba(229,72,77,0.45)"; ctx.lineWidth = 1.5; ctx.lineCap = "round";
@@ -1079,23 +1325,23 @@ function drawItems(now) {
       drawIcon(ctx, it.p.icon, x, y - 13, COL.loss);
       ctx.font = `500 12px ${F_BODY}`; ctx.textAlign = "center"; ctx.textBaseline = "middle";
       const lines = wrapLines(ctx, it.p.label, bw - 20);
-      ctx.fillStyle = COL.white;
+      ctx.fillStyle = TH.text;
       lines.forEach((ln, i) => ctx.fillText(ln, x, y + 11 + (i - (lines.length - 1) / 2) * 13 + (lines.length > 1 ? 3 : 0)));
     } else if (it.type === "coin") {
       drawCoin(x, y, cr, it.sym, it.spin);
-      ctx.fillStyle = COL.light; ctx.font = `600 12px ${F_NUM}`; ctx.textAlign = "center"; ctx.textBaseline = "top";
+      ctx.fillStyle = TH.label; ctx.font = `600 12px ${F_NUM}`; ctx.textAlign = "center"; ctx.textBaseline = "top";
       ctx.fillText(it.sym, x, y + cr + 8);
     } else if (it.type === "lev") {
       // a special coin: Dark Azure face, white rim, a pulsing ring and the multiplier in the game font
       const r = cr + 3, pulse = (now / 650) % 1;
-      ctx.strokeStyle = COL.white; ctx.lineWidth = 2;
+      ctx.strokeStyle = TH.text; ctx.lineWidth = 2;
       ctx.globalAlpha = 0.8 * (1 - pulse); ctx.beginPath(); ctx.arc(x, y, r + 4 + pulse * 14, 0, 7); ctx.stroke(); ctx.globalAlpha = 1;
       ctx.fillStyle = COL.white; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill();
       ctx.fillStyle = it.lev === 20 ? COL.deep : COL.dark; ctx.beginPath(); ctx.arc(x, y, r - 3, 0, 7); ctx.fill();
       ctx.strokeStyle = "rgba(255,255,255,.35)"; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(x, y, r - 6, 0, 7); ctx.stroke();
-      ctx.fillStyle = COL.white; ctx.font = `400 ${it.lev === 5 ? 17 : 15}px "Banxel", ${F_NUM}`; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.fillStyle = COL.white; ctx.font = `400 ${it.lev < 10 ? 17 : 15}px "Banxel", ${F_NUM}`; ctx.textAlign = "center"; ctx.textBaseline = "middle";
       ctx.fillText(it.lev + "x", x, y + 1);
-      ctx.fillStyle = COL.light; ctx.font = `600 12px ${F_NUM}`; ctx.textBaseline = "top";
+      ctx.fillStyle = TH.label; ctx.font = `600 12px ${F_NUM}`; ctx.textBaseline = "top";
       ctx.fillText("Leverage", x, y + r + 8);
     } else if (it.type === "power") {
       const pulse = (now / 700) % 1;
@@ -1104,7 +1350,7 @@ function drawItems(now) {
       ctx.fillStyle = COL.onyx; ctx.beginPath(); ctx.arc(x, y, 26, 0, 7); ctx.fill();
       ctx.beginPath(); ctx.arc(x, y, 26, 0, 7); ctx.stroke();
       drawSun(ctx, x, y, 38, COL.light);
-      ctx.fillStyle = COL.light; ctx.font = `500 12px ${F_BODY}`; ctx.textAlign = "center"; ctx.textBaseline = "top";
+      ctx.fillStyle = TH.label; ctx.font = `500 12px ${F_BODY}`; ctx.textAlign = "center"; ctx.textBaseline = "top";
       ctx.fillText("BL Route", x, y + 34);
     }
   }
@@ -1144,7 +1390,7 @@ function drawTrail(now) {
   // particles
   for (const d of S.drops) {
     const k = 1 - d.life / d.max;
-    if (d.k === 1) { ctx.fillStyle = `rgba(${RGB.light},${(0.8 * k).toFixed(3)})`; ctx.font = `700 ${d.r | 0}px ${F_NUM}`; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText("₹", d.x, d.y); }
+    if (d.k === 1) { ctx.globalAlpha = 0.8 * k; ctx.fillStyle = TH.sign; ctx.font = `700 ${d.r | 0}px ${F_NUM}`; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText("₹", d.x, d.y); ctx.globalAlpha = 1; }
     else { ctx.fillStyle = `rgba(${d.r > 2.2 ? FIRE.orange : FIRE.yellow},${k.toFixed(3)})`; ctx.fillRect(d.x - d.r / 2, d.y - d.r / 2, d.r, d.r); }
   }
   if (n < 4) return;
@@ -1219,12 +1465,12 @@ function drawPlayer(now) {
     const pulse = (now / 1100) % 1;
     ctx.strokeStyle = COL.light; ctx.lineWidth = 2;
     ctx.globalAlpha = 1 - pulse; ctx.beginPath(); ctx.arc(x, y, 34 + pulse * 26, 0, 7); ctx.stroke(); ctx.globalAlpha = 1;
-    ctx.fillStyle = COL.white; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    ctx.fillStyle = TH.text; ctx.textAlign = "center"; ctx.textBaseline = "middle";
     ctx.font = `600 20px ${F_NUM}`;
     if (S.missTap > 0) { ctx.globalAlpha = 0.6 + 0.4 * Math.sin(now / 60); }
     ctx.fillText(S.everHeld ? "Paused" : "Hold to run", x, y - 92);
     ctx.globalAlpha = 1;
-    ctx.fillStyle = COL.light; ctx.font = `400 15px ${F_BODY}`;
+    ctx.fillStyle = TH.label; ctx.font = `400 15px ${F_BODY}`;
     ctx.fillText(S.everHeld ? "Put your finger back on it" : "Then move it anywhere", x, y - 66);
   }
   if (S.hurt > 0 && Math.floor(S.hurt * 12) % 2 === 0) return; // brief blink after a hit
@@ -1248,10 +1494,10 @@ function drawFx() {
   ctx.textAlign = "center"; ctx.textBaseline = "middle";
   for (const f of S.floats) {
     ctx.globalAlpha = Math.min(1, f.life * 2);
-    ctx.fillStyle = f.color;
+    ctx.fillStyle = f.color === COL.light ? TH.label : f.color === COL.white ? TH.text : f.color;
     ctx.font = (f.text.startsWith("+") || f.text.startsWith("−") || f.text.startsWith("Cleared")) ? `600 15px ${F_NUM}` : `500 14px ${F_BODY}`;
     ctx.fillText(f.text, f.x, f.y);
-    if (f.sub) { ctx.fillStyle = COL.white; ctx.font = `500 12px ${F_BODY}`; ctx.fillText(f.sub, f.x, f.y + 17); }
+    if (f.sub) { ctx.fillStyle = TH.text; ctx.font = `500 12px ${F_BODY}`; ctx.fillText(f.sub, f.x, f.y + 17); }
   }
   ctx.globalAlpha = 1;
 }
@@ -1269,8 +1515,8 @@ function draw(now) {
   drawPlayer(now);
   // HUD band: items enter from beneath it so the score stays readable
   const hb = hud.offsetHeight + 10;
-  ctx.fillStyle = COL.onyx2; ctx.fillRect(trackX, -10, trackW, hb + 10);
-  ctx.fillStyle = COL.charcoal; ctx.fillRect(trackX, hb, trackW, 1);
+  ctx.fillStyle = TH.track; ctx.fillRect(trackX, -10, trackW, hb + 10);
+  ctx.fillStyle = TH.line; ctx.fillRect(trackX, hb, trackW, 1);
 }
 
 /* Start-screen backdrop: the track idles behind the menu */
@@ -1317,7 +1563,7 @@ function show(name) {
 function setBestLine() { $("startBest").textContent = best > 0 ? "Best portfolio: " + rupees(best) : ""; }
 setBestLine();
 
-function start() { SFX.unlock(); SFX.resetBeat(); reset(); countPlay(); S.px = laneX(1); S.py = playerY; show(null); last = performance.now(); }
+function start() { SFX.music.stopPreview(); SFX.unlock(); SFX.resetBeat(); reset(); countPlay(); S.px = laneX(1); S.py = playerY; show(null); last = performance.now(); }
 function pause() { if (S.mode !== "play") return; drag = null; S.held = false; S.mode = "pause"; show("pause"); }
 function resume() { if (S.mode !== "pause") return; S.mode = "play"; show(null); last = performance.now(); }
 
@@ -1338,6 +1584,7 @@ function coinChip(sym, n) {
 function endRun(delay) {
   if (S.mode === "over") return;
   S.mode = "over";
+  setTimeout(() => setLight(false), delay || 450);
   SFX.over();
   dismiss(routeToast); routeToast = null;
   const score = Math.round(S.score);
@@ -1350,7 +1597,7 @@ function endRun(delay) {
   $("oTime").textContent = mmss(S.t);
   $("oCount").textContent = S.markets;
   const chips = $("oChips"); chips.innerHTML = "";
-  const order = [...STOCKS, ...CRYPTO];
+  const order = [...STOCKS, ...CRYPTO, ...COMMODITIES];
   for (const sym of order) if (S.collected[sym]) chips.appendChild(coinChip(sym, S.collected[sym]));
   for (const l of LEVS) if (S.collected[l + "x"]) {
     const el = document.createElement("span"); el.className = "chip chip--txt";
@@ -1372,6 +1619,9 @@ function endRun(delay) {
 }
 
 $("startBtn").addEventListener("click", start);
+document.querySelectorAll("[data-music-prev]").forEach(b => b.addEventListener("click", () => stepMusic(-1)));
+document.querySelectorAll("[data-music-next]").forEach(b => b.addEventListener("click", () => stepMusic(1)));
+syncMusic();
 $("closeBtn").addEventListener("click", () => { if (S.mode === "play") pause(); closeGame(); });
 document.querySelectorAll("[data-snd]").forEach(b => b.addEventListener("click", e => { e.stopPropagation(); toggleSound(); }));
 document.querySelectorAll("[data-snd]").forEach(b => b.addEventListener("pointerdown", e => e.stopPropagation()));
@@ -1499,6 +1749,8 @@ let last = performance.now();
 function frame(now) {
   const dt = Math.min(0.05, (now - last) / 1000); last = now;
   if (S.mode === "play" && (S.held || S.kb)) update(dt);
+  SFX.music.run(S.mode === "play");
+  themeStep(dt);
   draw(now);
   requestAnimationFrame(frame);
 }
