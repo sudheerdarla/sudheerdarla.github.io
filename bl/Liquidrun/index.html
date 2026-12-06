@@ -41,9 +41,11 @@
   .snd:focus-visible{outline:2px solid var(--light);outline-offset:2px}
   .sndrow{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:14px;font-size:14px;color:var(--neutral)}
   .lives{display:flex;gap:4px;justify-content:flex-end;margin-top:6px}
-  .lives i{display:block;width:16px;height:16px}
-  .lives svg{display:block;width:16px;height:16px;fill:var(--white);stroke:var(--white);stroke-width:1.5;stroke-linejoin:round;transition:fill .2s,stroke .2s}
-  .lives i.off svg{fill:transparent;stroke:var(--charcoal)}
+  .lives{gap:5px}
+  .lives i{display:block;width:21px;height:18px}
+  .lives svg{display:block;width:21px;height:18px;fill:var(--white);transition:fill .2s}
+  .lives svg .hl{fill:var(--light)}
+  .lives i.off svg,.lives i.off svg .hl{fill:var(--charcoal)}
   /* Tug of war: BL Buff on the left, Liquid Monster on the right, both growing out from the divider */
   .tug{grid-column:1/-1;display:grid;grid-template-columns:28px 1fr 28px;align-items:center;gap:10px;margin-top:2px}
   .tug__mid{min-width:0}
@@ -151,6 +153,16 @@
   @keyframes hop{0%,62%,100%{transform:translateY(0) scale(1)}70%{transform:translateY(-6px) scale(1.05,.97)}78%{transform:translateY(0) scale(1.04,.94)}86%{transform:translateY(-2px) scale(.99,1.02)}93%{transform:translateY(0) scale(1)}}
   @keyframes nudge{0%,64%,100%{transform:translateX(0)}74%{transform:translateX(4px)}84%{transform:translateX(-1px)}}
   @keyframes ping{0%,72%{opacity:0;transform:scale(1)}76%{opacity:.7;transform:scale(1)}100%{opacity:0;transform:scale(1.18,1.45)}}
+  /* short screens (small phones, or the game under the close strip): keep Play above the fold */
+  @media (max-height:700px){
+    #startScreen .topbar{margin-bottom:16px}
+    #startScreen h1{font-size:44px}
+    #startScreen .tagline{font-size:16px;margin-top:6px}
+    #startScreen .how{margin:18px 0}
+    #startScreen .how li{padding:9px 0;font-size:14px}
+    #startScreen .foot{margin-top:10px}
+    #startScreen{padding-top:16px}
+  }
   @media (prefers-reduced-motion:reduce){.btn--start,.btn--start svg,.btn--start::after{animation:none}}
   .linkbtn{appearance:none;background:none;border:0;cursor:pointer;display:inline-flex;align-items:center;gap:6px;margin:6px auto 0;padding:8px 4px;font:500 15px var(--body);color:var(--light)}
   .linkbtn:hover{text-decoration:underline;text-underline-offset:3px}
@@ -201,7 +213,7 @@
   .closebtn svg{width:16px;height:16px;stroke:currentColor;stroke-width:2;stroke-linecap:round;fill:none}
   .closebtn:hover{background:var(--onyx2)}
   .closebtn:focus-visible{outline:2px solid var(--light);outline-offset:2px}
-  .embed .closebtn{display:inline-flex}
+  .embed .closebtn{display:none}
   .embed .hud{padding-right:60px}
   .embed .screen{padding-top:58px}
   .pausebtn{position:fixed;right:max(12px,calc(50% - 240px + 12px));bottom:calc(12px + env(safe-area-inset-bottom));width:40px;height:40px;border-radius:10px;border:1px solid var(--charcoal);background:var(--onyx2);display:none;align-items:center;justify-content:center;cursor:pointer}
@@ -222,7 +234,7 @@
   <div class="hud__right">
     <div>
       <div class="hud__time num" id="hudTime">00:00</div>
-      <div class="lives" id="hudLives" aria-label="3 lives"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-9.2-9.3C1.6 7.8 3.7 4.5 7.1 4.5c2 0 3.6 1.1 4.9 2.9 1.3-1.8 2.9-2.9 4.9-2.9 3.4 0 5.5 3.3 4.3 6.7-1.7 4.7-9.2 9.3-9.2 9.3z"/></svg></i><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-9.2-9.3C1.6 7.8 3.7 4.5 7.1 4.5c2 0 3.6 1.1 4.9 2.9 1.3-1.8 2.9-2.9 4.9-2.9 3.4 0 5.5 3.3 4.3 6.7-1.7 4.7-9.2 9.3-9.2 9.3z"/></svg></i><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-9.2-9.3C1.6 7.8 3.7 4.5 7.1 4.5c2 0 3.6 1.1 4.9 2.9 1.3-1.8 2.9-2.9 4.9-2.9 3.4 0 5.5 3.3 4.3 6.7-1.7 4.7-9.2 9.3-9.2 9.3z"/></svg></i></div>
+      <div class="lives" id="hudLives" aria-label="3 lives"><i><svg viewBox="0 0 7 6" shape-rendering="crispEdges" aria-hidden="true"><path d="M1 0h2v1H1zM4 0h2v1H4zM0 1h7v2H0zM1 3h5v1H1zM2 4h3v1H2zM3 5h1v1H3z"/><path class="hl" d="M1 1h1v1H1z"/></svg></i><i><svg viewBox="0 0 7 6" shape-rendering="crispEdges" aria-hidden="true"><path d="M1 0h2v1H1zM4 0h2v1H4zM0 1h7v2H0zM1 3h5v1H1zM2 4h3v1H2zM3 5h1v1H3z"/><path class="hl" d="M1 1h1v1H1z"/></svg></i><i><svg viewBox="0 0 7 6" shape-rendering="crispEdges" aria-hidden="true"><path d="M1 0h2v1H1zM4 0h2v1H4zM0 1h7v2H0zM1 3h5v1H1zM2 4h3v1H2zM3 5h1v1H3z"/><path class="hl" d="M1 1h1v1H1z"/></svg></i></div>
     </div>
     <button class="snd" data-snd aria-pressed="true" aria-label="Sound on. Tap to mute."><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><g class="on"><path d="M15.5 9a4 4 0 0 1 0 6"/><path d="M18 6.5a7.5 7.5 0 0 1 0 11"/></g><g class="off"><path d="M16 9.5l5 5M21 9.5l-5 5"/></g></svg></button>
   </div>
@@ -263,9 +275,9 @@
       <p class="tagline">Dodge the old way. Reach the world's markets.</p>
     </div>
     <ul class="how">
-      <li><svg viewBox="0 0 24 24"><path d="M9 11V5.5a1.5 1.5 0 0 1 3 0V11M12 10.5V9a1.5 1.5 0 0 1 3 0v2M15 10.5a1.5 1.5 0 0 1 3 0V15a6 6 0 0 1-6 6h-.5a5.5 5.5 0 0 1-4.4-2.2L4.3 15a1.6 1.6 0 0 1 2.4-2.1L9 15"/></svg><div><b>Hold the mark</b> and drag to move.</div></li>
+      <li><svg viewBox="0 0 24 24"><path d="M9 11V5.5a1.5 1.5 0 0 1 3 0V11M12 10.5V9a1.5 1.5 0 0 1 3 0v2M15 10.5a1.5 1.5 0 0 1 3 0V15a6 6 0 0 1-6 6h-.5a5.5 5.5 0 0 1-4.4-2.2L4.3 15a1.6 1.6 0 0 1 2.4-2.1L9 15"/></svg><div><b>Hold your ride</b> and drag to move.</div></li>
       <li><svg class="red" viewBox="0 0 24 24"><path d="M7 5.5l6-1.5 5 3 3 5.5-2.5 6-7 1.5-6-2.5L3 11.5z"/><path d="M9 9l3 3-1 4M12 12l4-1"/></svg><div><b>Dodge red rocks.</b> You have 3 lives.</div></li>
-      <li><svg viewBox="0 0 24 24"><path d="M12 2.5c.6 3.2 2.6 4.9 4.3 6.8 1.6 1.8 2.7 3.7 2.7 6.1A7 7 0 0 1 12 22a7 7 0 0 1-7-6.6c-.1-2.3.9-4.3 2.4-5.6.2 1.6.9 2.8 2.1 3.4-.4-3.9.9-7.6 2.5-10.7z"/></svg><div><b>Collect markets</b> to light the BL Buff.</div></li>
+      <li><svg viewBox="0 0 24 24"><path d="M12 2.5c.6 3.2 2.6 4.9 4.3 6.8 1.6 1.8 2.7 3.7 2.7 6.1A7 7 0 0 1 12 22a7 7 0 0 1-7-6.6c-.1-2.3.9-4.3 2.4-5.6.2 1.6.9 2.8 2.1 3.4-.4-3.9.9-7.6 2.5-10.7z"/></svg><div><b>Fill the BL Buff</b> to upgrade your ride.</div></li>
       <li><svg class="red" viewBox="0 0 24 24"><path d="M12 3.2c.9 0 1.4.9 1.1 1.7A8 8 0 0 1 20 12.8v6.6c0 .8-.9 1.2-1.5.7l-1.1-.9a1 1 0 0 0-1.3 0l-1.2 1a1 1 0 0 1-1.3 0L12 19l-1.6 1.2a1 1 0 0 1-1.3 0l-1.2-1a1 1 0 0 0-1.3 0l-1.1.9c-.6.5-1.5.1-1.5-.7v-6.6a8 8 0 0 1 6.9-7.9c-.3-.8.2-1.7 1.1-1.7z"/><circle cx="9.5" cy="12" r=".6"/><circle cx="14.5" cy="12" r=".6"/></svg><div><b>Miss coins</b> and the Liquid Monster grows.</div></li>
     </ul>
     <div class="center"><button class="btn btn--start" id="startBtn"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 1.2v9.6l8-4.8z"/></svg>Play</button></div>
@@ -665,7 +677,7 @@ const S = {
   mode:"start", t:0, lives:3, score:0, speed:0, level:0,
   lane:1, px:0, py:0, dist:0, nextRow:0, items:[], particles:[], floats:[],
   route:0, hurt:0, shake:0, meter:0, collected:{}, hits:{}, cleared:0, markets:0, lastLevelAt:0,
-  held:false, kb:false, everHeld:false, keys:{}, missTap:0, buff:0, tug:0, lostTo:"", trail:[], drops:[]
+  held:false, kb:false, everHeld:false, keys:{}, missTap:0, buff:0, tug:0, lostTo:"", trail:[], drops:[], form:0
 };
 const BASE_SPEED = 250, STEP = 0.12, MAX_LEVEL = 10, ROUTE_TIME = 5;
 let best = 0;
@@ -676,7 +688,7 @@ function reset() {
     mode:"play", t:0, lives:3, score:0, speed:BASE_SPEED, level:0,
     lane:1, px:laneX(1), py:playerY, dist:0, nextRow:220, items:[], particles:[], floats:[],
     route:0, hurt:0, shake:0, meter:0, collected:{}, hits:{}, cleared:0, markets:0, lastLevelAt:0,
-    held:false, kb:false, everHeld:false, keys:{}, missTap:0, buff:0, tug:0, lostTo:"", trail:[], drops:[]
+    held:false, kb:false, everHeld:false, keys:{}, missTap:0, buff:0, tug:0, lostTo:"", trail:[], drops:[], form:0
   });
   toastsEl.innerHTML = ""; routeToast = null;
   updateHud(true);
@@ -812,7 +824,19 @@ function addMeter(n) {
     S.tug = 1; S.buff = ROUTE_TIME;
     toast("BL Buff on · smash the rocks", "", 1400);
     startRoute();
+    upgradeForm();
   }
+}
+/* Your ride: a liquid drop, then a rupee, then the BharatLiquid auto, then the rocket.
+   Every full BL Buff moves up one; the rocket stays for the rest of the run. */
+const FORMS = ["Liquid Drop", "Rupee", "BL Auto", "BL Rocket"];
+function upgradeForm() {
+  if (S.form >= FORMS.length - 1) return;
+  S.form++;
+  toast(S.form === FORMS.length - 1 ? "BL Rocket unlocked · yours for this run" : "Upgraded to " + FORMS[S.form], "ok", 1900);
+  burst(S.px, S.py, COL.light, 30, 300); burst(S.px, S.py, COL.white, 14, 200);
+  S.trail.length = 0;
+  SFX.level();
 }
 function monsterWins() {
   S.lostTo = "monster";
@@ -901,11 +925,18 @@ function update(dt) {
   for (const p of S.trail) p.y += dy;
   S.trail.push({ x:S.px, y:S.py });
   if (S.trail.length > 34) S.trail.shift();
-  if (S.trail.length > 8 && Math.random() < 0.35) {
+  const f = S.form;
+  if (f === 0 && S.trail.length > 8 && Math.random() < 0.35) {          // drops shed from the stream
     const q = S.trail[(Math.random() * S.trail.length * 0.6) | 0];
-    S.drops.push({ x:q.x + rnd(-12, 12), y:q.y + rnd(0, 10), r:rnd(2, 4.6), life:0, max:rnd(0.45, 0.9) });
+    S.drops.push({ k:0, x:q.x + rnd(-12, 12), y:q.y + 30 + rnd(0, 10), r:rnd(2, 4.6), life:0, max:rnd(0.45, 0.9) });
+  } else if (f === 1 && Math.random() < 0.16) {                          // little rupees fall off the coin
+    S.drops.push({ k:1, x:S.px + rnd(-22, 22), y:S.py + rnd(8, 26), r:rnd(10, 15), life:0, max:rnd(0.6, 1) });
+  } else if (f === 2 && Math.random() < 0.5) {                           // exhaust puffs from the back of the auto
+    S.drops.push({ k:2, x:S.px + rnd(-8, 8), y:S.py + 42, r:rnd(3, 5), life:0, max:rnd(0.5, 0.8) });
+  } else if (f === 3) {                                                   // sparks from the engine
+    for (let i = 0; i < 2; i++) S.drops.push({ k:3, x:S.px + rnd(-7, 7), y:S.py + 52 + rnd(0, 8), r:rnd(1.5, 3), life:0, max:rnd(0.25, 0.5), vx:rnd(-40, 40) });
   }
-  for (const d of S.drops) { d.y += dy * 0.92; d.life += dt; }
+  for (const d of S.drops) { d.y += dy * 0.92; d.life += dt; if (d.vx) d.x += d.vx * dt; if (d.k === 2) d.r += 18 * dt; }
   S.drops = S.drops.filter(d => d.life < d.max);
   for (const f of S.floats) { f.y -= 50 * dt; f.life -= dt; }
   S.floats = S.floats.filter(f => f.life > 0);
@@ -1029,38 +1060,148 @@ function drawItems(now) {
   }
 }
 
-/* A liquid trail behind the mark: a tapering, gently rippling stream of Deep Azure with a light core,
-   shedding drops. It runs flame orange while the BL Buff burns. */
+/* Each ride leaves its own trail, all in BharatLiquid colours:
+   drop: a tapering liquid stream that sheds droplets
+   rupee: fading coin echoes and falling ₹ signs
+   auto: two tyre tracks and exhaust puffs
+   rocket: an exhaust plume with sparks
+   While the BL Buff burns, trails run brighter. */
+function trailEdges(width, oy, from) {
+  const T = S.trail, n = T.length, L = [], Rt = [];
+  for (let i = from; i < n; i++) {
+    const a = T[i], b = T[Math.min(n - 1, i + 1)], c = T[Math.max(0, i - 1)];
+    let ux = b.x - c.x, uy = b.y - c.y; const d = Math.hypot(ux, uy) || 1; ux /= d; uy /= d;
+    const k = (i - from) / (n - 1 - from || 1);
+    const w = typeof width === "function" ? width(k, i) : width;
+    L.push([a.x - uy * w, a.y + oy + ux * w]); Rt.push([a.x + uy * w, a.y + oy - ux * w]);
+  }
+  return [L, Rt];
+}
+function fillStream(width, oy, rgb, alpha, from) {
+  const T = S.trail, n = T.length; from = from || 0;
+  if (n - from < 3) return;
+  const [L, Rt] = trailEdges(width, oy, from);
+  const head = T[n - 1], tail = T[from];
+  const g = ctx.createLinearGradient(head.x, head.y + oy, tail.x, tail.y + oy);
+  g.addColorStop(0, `rgba(${rgb},${alpha})`); g.addColorStop(1, `rgba(${rgb},0)`);
+  ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(L[0][0], L[0][1]);
+  for (let i = 1; i < L.length; i++) ctx.lineTo(L[i][0], L[i][1]);
+  for (let i = Rt.length - 1; i >= 0; i--) ctx.lineTo(Rt[i][0], Rt[i][1]);
+  ctx.closePath(); ctx.fill();
+}
+const RGB = { dark:"0,99,142", deep:"0,74,107", light:"191,216,227", mist:"140,185,204", white:"255,255,255" };
 function drawTrail(now) {
-  const T = S.trail, n = T.length;
-  const hot = S.buff > 0;
-  const rgb = hot ? "245,165,36" : "0,99,142", core = hot ? "255,236,200" : "191,216,227";
+  const T = S.trail, n = T.length, hot = S.buff > 0, f = S.form;
+  // particles
   for (const d of S.drops) {
     const k = 1 - d.life / d.max;
-    ctx.fillStyle = `rgba(${rgb},${(0.7 * k).toFixed(3)})`;
-    ctx.beginPath(); ctx.arc(d.x, d.y, d.r * (0.5 + 0.5 * k), 0, 7); ctx.fill();
+    if (d.k === 0) { ctx.fillStyle = `rgba(${hot ? RGB.light : RGB.dark},${(0.7 * k).toFixed(3)})`; ctx.beginPath(); ctx.arc(d.x, d.y, d.r * (0.5 + 0.5 * k), 0, 7); ctx.fill(); }
+    else if (d.k === 1) { ctx.fillStyle = `rgba(${RGB.light},${(0.8 * k).toFixed(3)})`; ctx.font = `700 ${d.r | 0}px ${F_NUM}`; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText("₹", d.x, d.y); }
+    else if (d.k === 2) { ctx.fillStyle = `rgba(${RGB.mist},${(0.35 * k).toFixed(3)})`; ctx.beginPath(); ctx.arc(d.x, d.y, d.r, 0, 7); ctx.fill(); }
+    else { ctx.fillStyle = `rgba(${d.r > 2.2 ? RGB.light : RGB.white},${k.toFixed(3)})`; ctx.fillRect(d.x - d.r / 2, d.y - d.r / 2, d.r, d.r); }
   }
   if (n < 4) return;
-  const head = T[n - 1], tail = T[0];
-  if (Math.hypot(head.x - tail.x, head.y - tail.y) < 12) return;
-  function stream(width, color, alpha) {
-    const L = [], Rt = [];
-    for (let i = 0; i < n; i++) {
-      const a = T[i], b = T[Math.min(n - 1, i + 1)], c = T[Math.max(0, i - 1)];
-      let ux = b.x - c.x, uy = b.y - c.y; const d = Math.hypot(ux, uy) || 1; ux /= d; uy /= d;
-      const k = i / (n - 1);                       // 0 at the tail, 1 at the mark
-      const w = width * Math.pow(k, 0.85) * (1 + 0.12 * Math.sin(now / 95 + i * 0.75));
-      L.push([a.x - uy * w, a.y + ux * w]); Rt.push([a.x + uy * w, a.y - ux * w]);
+  if (Math.hypot(T[n - 1].x - T[0].x, T[n - 1].y - T[0].y) < 12) return;
+  const ripple = (base, amt) => (k, i) => base * Math.pow(k, 0.85) * (1 + amt * Math.sin(now / 95 + i * 0.75));
+  if (f === 0) {
+    fillStream(ripple(20, 0.12), 20, hot ? RGB.light : RGB.dark, 0.85);
+    fillStream(ripple(7, 0.12), 20, hot ? RGB.white : RGB.light, 0.55);
+  } else if (f === 1) {
+    for (let i = 0; i < n - 3; i += 4) {
+      const k = i / (n - 1), p = T[i];
+      ctx.fillStyle = `rgba(${hot ? RGB.light : RGB.dark},${(0.4 * k).toFixed(3)})`;
+      ctx.beginPath(); ctx.arc(p.x, p.y, 30 * (0.45 + 0.55 * k), 0, 7); ctx.fill();
     }
-    const g = ctx.createLinearGradient(head.x, head.y, tail.x, tail.y);
-    g.addColorStop(0, `rgba(${color},${alpha})`); g.addColorStop(1, `rgba(${color},0)`);
-    ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(L[0][0], L[0][1]);
-    for (let i = 1; i < n; i++) ctx.lineTo(L[i][0], L[i][1]);
-    for (let i = n - 1; i >= 0; i--) ctx.lineTo(Rt[i][0], Rt[i][1]);
-    ctx.closePath(); ctx.fill();
+  } else if (f === 2) {
+    for (const side of [-1, 1]) {
+      const [L, Rt] = trailEdges(29, 26, 0);
+      const pts = side < 0 ? L : Rt;
+      ctx.lineCap = "round";
+      for (let i = 1; i < pts.length; i++) {
+        const k = i / (pts.length - 1);
+        ctx.strokeStyle = `rgba(${hot ? RGB.mist : RGB.deep},${(0.9 * k).toFixed(3)})`; ctx.lineWidth = 7;
+        ctx.beginPath(); ctx.moveTo(pts[i - 1][0], pts[i - 1][1]); ctx.lineTo(pts[i][0], pts[i][1]); ctx.stroke();
+      }
+    }
+  } else {
+    const flick = 0.75 + 0.25 * Math.sin(now / 35) * Math.sin(now / 53);
+    const from = Math.max(0, Math.floor(n * (1 - 0.7 * flick)));
+    fillStream(ripple(17, 0.18), 48, RGB.dark, 0.9, from);
+    fillStream(ripple(10, 0.2), 48, RGB.light, 0.9, Math.min(n - 3, from + 3));
+    fillStream(ripple(4, 0.2), 48, RGB.white, 1, Math.min(n - 3, from + 8));
   }
-  stream(27, rgb, 0.85);
-  stream(9, core, 0.55);
+}
+
+/* The four rides. The BharatLiquid mark is always white on Dark Azure and never rotated. */
+function rrect(x, y, w, h, r) { ctx.beginPath(); ctx.roundRect ? ctx.roundRect(x, y, w, h, r) : ctx.rect(x, y, w, h); }
+function drawDrop(x, y, now) {
+  const s = Math.sin(now / 160) * 0.04;
+  ctx.save(); ctx.translate(x, y); ctx.scale(1 + s, 1 - s);
+  ctx.beginPath(); ctx.moveTo(0, -48);
+  ctx.bezierCurveTo(9, -32, 30, -16, 30, 4);
+  ctx.arc(0, 4, 30, 0, Math.PI, false);
+  ctx.bezierCurveTo(-30, -16, -9, -32, 0, -48);
+  ctx.closePath(); ctx.fillStyle = COL.dark; ctx.fill();
+  ctx.strokeStyle = COL.light; ctx.globalAlpha = 0.75; ctx.lineWidth = 3; ctx.lineCap = "round";
+  ctx.beginPath(); ctx.arc(0, 4, 23, Math.PI * 1.08, Math.PI * 1.38); ctx.stroke(); ctx.globalAlpha = 1;
+  ctx.restore();
+  drawSun(ctx, x, y + 6, 34, COL.white);
+}
+function drawRupee(x, y, now) {
+  const sx = 0.72 + 0.28 * Math.abs(Math.cos(now / 380));   // a slow coin spin
+  ctx.save(); ctx.translate(x, y); ctx.scale(sx, 1);
+  ctx.fillStyle = COL.deep; ctx.beginPath(); ctx.arc(0, 0, 32, 0, 7); ctx.fill();
+  ctx.fillStyle = COL.dark; ctx.beginPath(); ctx.arc(0, 0, 27, 0, 7); ctx.fill();
+  ctx.strokeStyle = COL.light; ctx.lineWidth = 2; ctx.setLineDash([2, 4]);
+  ctx.beginPath(); ctx.arc(0, 0, 29.5, 0, 7); ctx.stroke(); ctx.setLineDash([]);
+  ctx.fillStyle = COL.white; ctx.font = `800 38px ${F_NUM}`; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  ctx.fillText("₹", 0, 2);
+  ctx.restore();
+}
+function drawAuto(x, y, now) {
+  const by = Math.sin(now / 80) * 0.8;
+  ctx.save(); ctx.translate(x, y + by);
+  ctx.fillStyle = COL.onyx;                          // three wheels: one at the front, two at the back
+  rrect(-35, 10, 9, 22, 3); ctx.fill(); rrect(26, 10, 9, 22, 3); ctx.fill(); rrect(-5, -48, 10, 16, 3); ctx.fill();
+  ctx.fillStyle = COL.deep;                          // body
+  ctx.beginPath(); ctx.moveTo(-12, -40); ctx.lineTo(12, -40);
+  ctx.quadraticCurveTo(28, -22, 28, -2); ctx.lineTo(28, 32); ctx.quadraticCurveTo(28, 40, 20, 40);
+  ctx.lineTo(-20, 40); ctx.quadraticCurveTo(-28, 40, -28, 32); ctx.lineTo(-28, -2);
+  ctx.quadraticCurveTo(-28, -22, -12, -40); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = COL.light;                         // windscreen
+  ctx.beginPath(); ctx.moveTo(-10, -33); ctx.lineTo(10, -33); ctx.lineTo(20, -17); ctx.lineTo(-20, -17); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = COL.dark; rrect(-25, -14, 50, 50, 9); ctx.fill();   // canopy
+  ctx.strokeStyle = COL.light; ctx.lineWidth = 1.5; rrect(-25, -14, 50, 50, 9); ctx.stroke();
+  ctx.fillStyle = COL.light; ctx.fillRect(-25, 30, 50, 2);             // trim stripe
+  ctx.restore();
+  drawSun(ctx, x, y + by + 10, 32, COL.white);       // the mark on the roof
+}
+function drawRocket(x, y, now) {
+  const by = Math.sin(now / 70) * 1.2;
+  ctx.save(); ctx.translate(x, y + by);
+  ctx.fillStyle = COL.dark;                          // side fins
+  for (const s of [-1, 1]) { ctx.beginPath(); ctx.moveTo(14 * s, 10); ctx.lineTo(31 * s, 32); ctx.lineTo(31 * s, 46); ctx.lineTo(14 * s, 36); ctx.closePath(); ctx.fill(); }
+  ctx.beginPath(); ctx.moveTo(0, -56);               // body
+  ctx.bezierCurveTo(19, -42, 19, -14, 16, 40); ctx.lineTo(-16, 40);
+  ctx.bezierCurveTo(-19, -14, -19, -42, 0, -56); ctx.closePath();
+  ctx.fillStyle = COL.white; ctx.fill();
+  ctx.save(); ctx.clip();
+  ctx.fillStyle = COL.dark; ctx.fillRect(-22, -60, 44, 22);           // nose cone
+  ctx.fillStyle = COL.light; ctx.fillRect(-22, -38, 44, 3);           // band
+  ctx.fillStyle = COL.light; ctx.fillRect(-22, 33, 44, 7);            // base ring
+  ctx.restore();
+  ctx.fillStyle = COL.deep; rrect(-10, 40, 20, 8, 2); ctx.fill();     // nozzle
+  ctx.fillStyle = COL.dark; ctx.fillRect(-2, 28, 4, 20);              // centre fin
+  ctx.fillStyle = COL.light; ctx.beginPath(); ctx.arc(0, -16, 15.5, 0, 7); ctx.fill();   // porthole
+  ctx.fillStyle = COL.dark; ctx.beginPath(); ctx.arc(0, -16, 13, 0, 7); ctx.fill();
+  ctx.fillStyle = COL.dark; ctx.font = `800 20px ${F_NUM}`; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  ctx.fillText("₹", 0, 13);
+  ctx.restore();
+  drawSun(ctx, x, y + by - 16, 22, COL.white);       // the mark in the porthole
+}
+function drawRide(x, y, now) {
+  const f = S.form;
+  if (f === 0) drawDrop(x, y, now); else if (f === 1) drawRupee(x, y, now); else if (f === 2) drawAuto(x, y, now); else drawRocket(x, y, now);
 }
 
 function drawPlayer(now) {
@@ -1073,10 +1214,10 @@ function drawPlayer(now) {
     ctx.fillStyle = COL.white; ctx.textAlign = "center"; ctx.textBaseline = "middle";
     ctx.font = `600 20px ${F_NUM}`;
     if (S.missTap > 0) { ctx.globalAlpha = 0.6 + 0.4 * Math.sin(now / 60); }
-    ctx.fillText(S.everHeld ? "Paused" : "Hold the mark", x, y - 92);
+    ctx.fillText(S.everHeld ? "Paused" : "Hold to run", x, y - 92);
     ctx.globalAlpha = 1;
     ctx.fillStyle = COL.light; ctx.font = `400 15px ${F_BODY}`;
-    ctx.fillText(S.everHeld ? "Put your finger back on the mark" : "Then move it anywhere", x, y - 66);
+    ctx.fillText(S.everHeld ? "Put your finger back on it" : "Then move it anywhere", x, y - 66);
   }
   if (S.hurt > 0 && Math.floor(S.hurt * 12) % 2 === 0) return; // brief blink after a hit
   // the BL Route shield: Light Azure ring with a time arc
@@ -1087,11 +1228,7 @@ function drawPlayer(now) {
     ctx.beginPath(); ctx.arc(x, y, 46 + Math.sin(now / 120) * 2, 0, 7); ctx.stroke();
     ctx.globalAlpha = 1;
   }
-  // Dark Azure pad marks the player as the one thing that matters most
-  ctx.fillStyle = COL.dark;
-  ctx.beginPath(); ctx.arc(x, y, 32, 0, Math.PI * 2); ctx.fill();
-  // the mark itself is never rotated or recoloured: white on dark
-  drawSun(ctx, x, y, 46, COL.white);
+  drawRide(x, y, now);
 }
 
 function drawFx() {

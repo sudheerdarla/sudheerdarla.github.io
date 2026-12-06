@@ -38,7 +38,7 @@ html.lr-seam-on .lr-seam { transform: scaleY(1); }
 html.lr-open .lr-seam { opacity: 0; }
 
 .lr-stage {
-  position: fixed; top: var(--lr-top); bottom: 0; left: 50%; z-index: 40;
+  position: fixed; top: var(--lr-gt, 0px); bottom: 0; left: 50%; z-index: 40;
   width: var(--lr-gw); margin-left: calc(var(--lr-gw) / -2);
   background: #000;
   clip-path: inset(0 50% 0 50%);
@@ -60,4 +60,21 @@ html.lr-open .lr-dim { opacity: .45; pointer-events: auto; }
 @media (prefers-reduced-motion: reduce) {
   :root { --lr-ms: 1ms; }
   .lr-seam { transition: none; }
+}
+
+/* Close sits outside the game: beside it on wider screens, in a strip above it on phones */
+.lr-x {
+  position: fixed; z-index: 42; top: 16px; left: calc(50% + var(--lr-gw) / 2 + 16px);
+  width: 44px; height: 44px; border-radius: 50%; padding: 0; cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center;
+  background: #000; color: #fff; border: 1px solid rgba(255, 255, 255, 0.42);
+  opacity: 0; transform: scale(.9); pointer-events: none;
+  transition: opacity 240ms ease, transform 240ms var(--lr-ease), background 150ms;
+}
+.lr-x svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+.lr-x:hover { background: #141414; }
+.lr-x:focus-visible { outline: 2px solid #BFD8E3; outline-offset: 3px; }
+html.lr-ready .lr-x { opacity: 1; transform: none; pointer-events: auto; }
+@media (max-width: 639px) {
+  .lr-x { top: 8px; left: auto; right: 12px; }
 }

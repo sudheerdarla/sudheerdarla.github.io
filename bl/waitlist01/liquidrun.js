@@ -9,7 +9,7 @@
      - when a guest taps "Join waitlist to save your score", the Join Waitlist form opens and the
        score waits in window.LiquidRun.pendingScore (a 'liquidrun:save' event fires on window too). */
   window.LiquidRun = window.LiquidRun || { user: null, pendingScore: null };
-  var GAME_URL = '../Liquidrun/?embed=1&v=13';
+  var GAME_URL = '../Liquidrun/?embed=1&v=15';
   var root = document.documentElement;
   var page = document.querySelector('.page');
   var trigger = document.querySelector('[data-play]');
@@ -29,6 +29,8 @@
     root.style.setProperty('--lr-gw', gw + 'px');
     root.style.setProperty('--lr-shift', (w < 640 ? w / 2 : gw / 2) + 'px');
     root.style.setProperty('--lr-top', '0px');   // the whole screen splits, navbar included
+    // phones: the game sits under a 60px strip that holds the close button; wider screens: the button sits beside the game
+    root.style.setProperty('--lr-gt', (w < 640 ? 60 : 0) + 'px');
   }
 
   // the parts of the page under the game: all of it
@@ -77,8 +79,13 @@
     iframe.src = GAME_URL;
     iframe.allow = 'autoplay; fullscreen; clipboard-write';
     stage.appendChild(iframe);
+    var x = make('lr-x', 'button');
+    x.type = 'button';
+    x.setAttribute('aria-label', 'Close game');
+    x.innerHTML = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13"/></svg>';
+    x.addEventListener('click', close);
 
-    nodes = [back, left, right, dim, seam, stage];
+    nodes = [back, left, right, dim, seam, stage, x];
     nodes.forEach(function (n) { document.body.appendChild(n); });
     syncMotion(left); syncMotion(right);
     blocked().forEach(function (el) { el.inert = true; });
