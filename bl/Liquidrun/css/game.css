@@ -1,0 +1,285 @@
+/* Liquid Run: styles for every screen, the HUD and the phone layout */
+:root{
+  --onyx:#000000; --onyx2:#141414; --charcoal:#2B2B2B;
+  --dark:#00638E; --deep:#004A6B; --light:#BFD8E3; --mist:#8CB9CC;
+  --white:#FFFFFF; --loss:#E5484D; --gain:#30A46C; --neutral:#8A9199;
+  --num:"Manrope", ui-sans-serif, system-ui, sans-serif;
+  --body:"Host Grotesk", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:var(--onyx);color:var(--white);overflow:hidden;overscroll-behavior:none}
+body{font-family:var(--body);font-size:16px;line-height:1.5;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent;touch-action:none;user-select:none;-webkit-user-select:none}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
+.num{font-family:var(--num);font-weight:500;font-variant-numeric:tabular-nums}
+.label{font-family:var(--body);font-weight:500;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--neutral)}
+
+/* HUD */
+.hud{position:fixed;left:50%;top:0;transform:translateX(-50%);width:min(100%,480px);padding:calc(12px + env(safe-area-inset-top)) 14px 0;display:grid;grid-template-columns:1fr auto;align-items:center;gap:12px 12px;pointer-events:none;opacity:0;transition:opacity .2s}
+.hud.on{opacity:1}
+.hud__value{font-size:24px;line-height:1.1;display:flex;align-items:center;gap:6px}
+#hudScore{transition:color .25s}
+/* leverage badge: the multiplier in the game font, with a bar that drains as the position runs out */
+.lev{position:relative;display:inline-flex;align-items:center;height:20px;padding:0 7px;border-radius:6px;overflow:hidden;background:var(--light);color:var(--onyx);font:400 13px "Banxel",var(--num);letter-spacing:.04em;animation:tpop .45s cubic-bezier(.3,.7,.4,1)}
+.lev::after{content:"";position:absolute;left:0;bottom:0;height:2px;width:calc(var(--p,1) * 100%);background:var(--dark)}
+.lev{color:#000}
+.lev.x20{background:#FFFFFF}
+html.light .hud .lev{background:#00638E;color:#FFFFFF}
+html.light .hud .lev::after{background:#BFD8E3}
+html.light .hud .lev.x20{background:#004A6B}
+.lev[hidden]{display:none}
+/* trading-style trend: green up arrow when the portfolio grows from a pickup, red down arrow when a rock costs you */
+.trend{display:inline-flex;width:14px;height:14px;visibility:hidden}
+.trend svg{width:14px;height:14px;display:none}
+.trend.up,.trend.dn{visibility:visible}
+.trend.up .trend__up{display:block;fill:var(--gain)}
+.trend.dn .trend__dn{display:block;fill:var(--loss)}
+.trend.pop{animation:tpop .45s cubic-bezier(.3,.7,.4,1)}
+.hud__value.up #hudScore{color:var(--gain)}
+.hud__value.dn #hudScore{color:var(--loss)}
+@keyframes tpop{0%{transform:scale(.4)}60%{transform:scale(1.3)}100%{transform:scale(1)}}
+.hud__right{display:flex;gap:12px;align-items:center;justify-content:flex-end}
+.hud__right > div{display:flex;flex-direction:column;align-items:flex-end}
+.snd{pointer-events:auto;appearance:none;border:1px solid var(--charcoal);background:var(--onyx);color:var(--white);width:36px;height:36px;border-radius:10px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;flex:none}
+.snd svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.snd .off{display:none}
+.snd[aria-pressed="false"] .on{display:none}
+.snd[aria-pressed="false"] .off{display:inline}
+.snd[aria-pressed="false"]{color:var(--neutral)}
+.snd:focus-visible{outline:2px solid var(--light);outline-offset:2px}
+.sndrow{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:14px;font-size:14px;color:var(--neutral)}
+.lives{display:flex;gap:4px;justify-content:flex-end;margin-top:6px}
+.lives{gap:5px}
+.lives i{display:block;width:21px;height:18px}
+.lives svg{display:block;width:21px;height:18px;fill:var(--dark);transition:fill .2s}
+.lives svg .hl{fill:var(--light)}
+.lives i.off svg,.lives i.off svg .hl{fill:var(--charcoal)}
+/* Tug of war: BL Buff on the left, Liquid Monster on the right, both growing out from the divider */
+/* row 1: flame + BL Buff on the left, Liquid Monster + monster on the right; row 2: the bar, full width */
+.tug{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:6px 12px}
+.tug__side{display:flex;align-items:center;gap:6px;min-width:0}
+.tug__side--mon{justify-content:flex-end}
+.tug__side .flame{margin-left:-4px}
+.tug__side .mon{margin-right:-3px}
+.tug__lb{font-family:"Banxel",var(--num);font-weight:400;font-size:14px;letter-spacing:.06em;color:var(--neutral);white-space:nowrap}
+.tug__bar{grid-column:1/-1}
+.tug__bar{position:relative;display:flex;align-items:center;height:8px}
+.tug__half{flex:1;height:8px;background:var(--charcoal);overflow:hidden;display:flex}
+.tug__half--buff{border-radius:4px 0 0 4px;justify-content:flex-end}
+.tug__half--mon{border-radius:0 4px 4px 0;justify-content:flex-start}
+.tug__fill{height:100%;width:0;transition:width .18s linear}
+.tug__half--buff .tug__fill{background:var(--light)}
+.tug__half--mon .tug__fill{background:var(--loss)}
+.tug__div{flex:none;width:2px;height:16px;margin:0 2px;border-radius:1px;background:var(--white)}
+.flame{width:26px;height:26px;overflow:visible;flex:none}
+.flame__outer{fill:none;stroke:var(--neutral);stroke-width:1.6;stroke-linejoin:round;transform-origin:12px 22px}
+.flame__inner{fill:none;transform-origin:12px 22px}
+.tug.lit .tug__lb--buff{color:#F5A524}
+.tug.lit .flame__outer{fill:#F5A524;stroke:#F5A524;animation:flick .42s ease-in-out infinite alternate}
+.tug.lit .flame__inner{fill:#FFFFFF;animation:flick2 .3s ease-in-out infinite alternate}
+.tug.lit .tug__half--buff .tug__fill{background:#F5A524;transition:none}
+@keyframes flick{0%{transform:scale(1,1) skewX(0)}35%{transform:scale(.94,1.08) skewX(-3deg)}70%{transform:scale(1.05,.95) skewX(3deg)}100%{transform:scale(.97,1.1) skewX(-1deg)}}
+@keyframes flick2{0%{transform:scale(1,1)}100%{transform:scale(.85,1.18) translateY(-.5px)}}
+/* the Liquid Monster: a red blob with drips. It grumbles when it's close to winning and cheers when it wins */
+.mon{width:26px;height:26px;overflow:visible;transform-origin:50% 100%;flex:none}
+.mon__body{fill:var(--loss);opacity:.55;transition:opacity .3s}
+.mon__eyes{fill:var(--onyx)}
+.mon__joy,.mon__mouth{fill:none;stroke:var(--onyx);stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}
+.mon__grin{fill:var(--onyx)}
+.mon__joy,.mon__grin{display:none}
+.tug.near .mon__body,.tug.won .mon__body{opacity:1}
+.tug.near .tug__lb--mon,.tug.won .tug__lb--mon{color:var(--loss)}
+.tug.near .mon{animation:grumble .5s ease-in-out infinite}
+.tug.won .mon{animation:cheer .5s cubic-bezier(.3,.7,.4,1) infinite}
+.tug.won .mon__eyes,.tug.won .mon__mouth{display:none}
+.tug.won .mon__joy,.tug.won .mon__grin{display:inline}
+@keyframes grumble{0%,100%{transform:rotate(0)}25%{transform:rotate(-6deg)}75%{transform:rotate(6deg)}}
+@keyframes cheer{0%,100%{transform:translateY(0) scale(1.15)}40%{transform:translateY(-6px) scale(1.05,1.25)}70%{transform:translateY(0) scale(1.3,1)}}
+@media (prefers-reduced-motion:reduce){.tug .mon{animation:none!important}}
+.hud__time{font-size:14px;color:var(--neutral)}
+
+/* Phones: the same HUD, smaller, so the track gets more room */
+@media (pointer:coarse){
+  .hud{padding:calc(8px + env(safe-area-inset-top)) 12px 0;gap:6px 10px}
+  .hud .label{font-size:10px}
+  .hud__value{font-size:19px;gap:5px}
+  .trend,.trend svg{width:11px;height:11px}
+  .lev{height:17px;padding:0 5px;font-size:11px;border-radius:5px}
+  .hud__time{font-size:12px}
+  .hud__right{gap:8px}
+  .lives{gap:4px;margin-top:3px}
+  .lives i,.lives svg{width:15px;height:13px}
+  .hud .snd{width:30px;height:30px;border-radius:8px}
+  .hud .snd svg{width:15px;height:15px}
+  .tug{gap:4px 10px}
+  .tug__lb{font-size:12px}
+  .tug .flame,.tug .mon{width:20px;height:20px}
+  .tug__bar,.tug__half{height:6px}
+  .tug__div{height:12px}
+  .toasts{top:calc(92px + env(safe-area-inset-top))}
+  .toast{font-size:14px;padding:6px 12px}
+}
+
+/* Light mode (day session): the HUD, toasts and pause button flip to light surfaces */
+html.light .hud{--white:#141414;--onyx:#FFFFFF;--onyx2:#F2F5F7;--charcoal:#D2DBE0;--neutral:#5F6B75;color:#141414}
+html.light .hud .tug__half{background:#D2DBE0}
+html.light .toasts{--white:#141414;--onyx2:#FFFFFF;--charcoal:#D2DBE0}
+html.light .pausebtn{--onyx2:#FFFFFF;--charcoal:#D2DBE0;color:#141414}
+html.light .pausebtn svg{fill:#141414}
+.hud .snd,.toast,.tug__half{transition:color .8s,background-color .8s,border-color .8s}
+
+/* Music picker */
+.music{display:flex;flex-direction:column;align-items:center;gap:8px;margin-top:18px}
+.music__pick{display:flex;align-items:center;justify-content:center;gap:6px}
+.music__name{min-width:122px;text-align:center;font-family:"Banxel",var(--num);font-size:15px;letter-spacing:.03em;color:var(--white)}
+.music__arrow{appearance:none;width:32px;height:32px;border-radius:999px;border:1px solid var(--charcoal);background:transparent;color:var(--white);display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
+.music__arrow:hover{background:var(--onyx2)}
+.music__arrow:focus-visible{outline:2px solid var(--light);outline-offset:2px}
+.music__arrow svg{width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+
+/* Toasts */
+.toasts{position:fixed;left:50%;top:calc(128px + env(safe-area-inset-top));transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:8px;pointer-events:none;width:max-content;max-width:92vw}
+.toast{font-weight:500;font-size:15px;padding:8px 14px;border-radius:999px;background:var(--onyx2);border:1px solid var(--charcoal);color:var(--white);animation:toastIn .18s ease-out}
+.toast--ok{color:var(--onyx);background:var(--light);border-color:var(--light)}
+.toast--loss{color:var(--white);background:var(--loss);border-color:var(--loss)}
+.toast--route{background:var(--dark);border-color:var(--dark)}
+.toast.out{opacity:0;transform:translateY(-6px);transition:opacity .25s,transform .25s}
+@keyframes toastIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+/* Screens */
+.screen{position:fixed;inset:0;display:none;align-items:center;justify-content:center;padding:24px 20px calc(24px + env(safe-area-inset-bottom));background:rgba(0,0,0,.86);overflow-y:auto;touch-action:pan-y}
+.screen.on{display:flex}
+#overScreen,#boardScreen{background:var(--onyx);overflow:hidden}
+/* End screens never scroll as a page: the panel fits the screen and only the cards scroll */
+#overScreen .panel,#boardScreen .panel{display:flex;flex-direction:column;max-height:100%;min-height:0}
+#overScreen .stats{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;align-content:start;scrollbar-width:thin;scrollbar-color:var(--charcoal) transparent}
+#boardScreen .board{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--charcoal) transparent}
+#overScreen .center,#overScreen .row,#boardScreen .center,#boardScreen .mine,#boardScreen .row{flex:none}
+.btn--icon{display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.btn--icon svg{flex:none;width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.row .btn{flex:1 1 0;min-width:0;white-space:nowrap;padding:0 12px}
+.btn--save{white-space:nowrap}
+.plays{flex:none;margin-top:12px;text-align:center;font-size:13px;color:var(--neutral)}
+.plays .num{color:var(--white)}
+.linkbtn--tight{margin-top:2px;padding:6px 4px}
+.panel{width:100%;max-width:420px;margin:auto}
+.lockup{display:block;height:22px;width:auto;color:var(--white)}
+.topbar{position:relative;display:flex;align-items:center;justify-content:center;min-height:36px;margin-bottom:36px}
+.topbar .snd{position:absolute;right:0;top:50%;transform:translateY(-50%)}
+.center{text-align:center}
+h1,h2{font-family:var(--num);font-weight:600;letter-spacing:-.02em;line-height:1.1}
+@font-face{font-family:"Banxel";src:url("../fonts/Banxel_24-04.ttf") format("truetype");font-display:swap}
+h1{font-size:clamp(44px,12vw,56px)}
+#t1{font-family:"Banxel",var(--num);font-weight:400;letter-spacing:.02em;line-height:1}
+/* the game font: title, end-screen headline, every button and the tug-of-war labels */
+#t3{font-family:"Banxel",var(--num);font-weight:400;letter-spacing:.03em;font-size:32px;line-height:1.05}
+button.btn,button.linkbtn{font-family:"Banxel",var(--num);font-weight:400;letter-spacing:.02em}
+button.btn{font-size:17px}
+button.btn--icon{gap:6px}
+button.btn--save{font-size:15px;padding:0 16px}
+@media (max-width:380px){button.btn{font-size:15px}.row button.btn{padding:0 8px}button.btn--save{font-size:13px}}
+button.linkbtn{font-size:16px}
+button.btn--start{font-size:22px}
+h2{font-size:28px}
+.tagline{font-size:18px;color:var(--light);margin-top:10px;line-height:1.4}
+.how{list-style:none;margin:32px 0;border-top:1px solid var(--charcoal)}
+.how li{display:grid;grid-template-columns:28px 1fr;gap:12px;align-items:center;padding:13px 0;border-bottom:1px solid var(--charcoal);font-size:15px;color:#d6d9dc}
+.how b{font-weight:500;color:var(--white)}
+.how svg{width:20px;height:20px;stroke:var(--light);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.how .red{stroke:var(--loss)}
+.btn{appearance:none;border:0;cursor:pointer;font:500 16px/1 var(--body);color:var(--white);background:var(--dark);border-radius:12px;height:52px;padding:0 24px;width:100%;transition:background .15s}
+.btn:hover,.btn:active{background:var(--deep)}
+.btn:focus-visible{outline:2px solid var(--light);outline-offset:3px}
+.btn--ghost{background:transparent;box-shadow:inset 0 0 0 1px var(--charcoal);color:var(--white)}
+.btn--ghost:hover,.btn--ghost:active{background:var(--onyx2)}
+.row{display:flex;gap:10px;margin-top:12px}
+.btn--start{display:inline-flex;align-items:center;justify-content:center;gap:10px;width:auto;height:46px;padding:0 30px;border-radius:999px}
+.btn--start svg{width:12px;height:12px;fill:currentColor}
+.btn--start{font-family:"Banxel",var(--num);font-weight:400;font-size:22px;letter-spacing:.04em;padding:0 30px 0 26px}
+/* a playful hop every few seconds, the play arrow nudging forward, and a ring that pings outward */
+.btn--start{position:relative;animation:hop 2.8s cubic-bezier(.3,.7,.4,1) infinite}
+.btn--start svg{animation:nudge 2.8s ease-in-out infinite}
+.btn--start::after{content:"";position:absolute;inset:0;border-radius:inherit;border:2px solid var(--light);opacity:0;pointer-events:none;animation:ping 2.8s ease-out infinite}
+.btn--start:hover{animation-play-state:paused;transform:scale(1.04)}
+@keyframes hop{0%,62%,100%{transform:translateY(0) scale(1)}70%{transform:translateY(-6px) scale(1.05,.97)}78%{transform:translateY(0) scale(1.04,.94)}86%{transform:translateY(-2px) scale(.99,1.02)}93%{transform:translateY(0) scale(1)}}
+@keyframes nudge{0%,64%,100%{transform:translateX(0)}74%{transform:translateX(4px)}84%{transform:translateX(-1px)}}
+@keyframes ping{0%,72%{opacity:0;transform:scale(1)}76%{opacity:.7;transform:scale(1)}100%{opacity:0;transform:scale(1.18,1.45)}}
+/* very short screens (small phones with the waitlist close strip) */
+@media (max-height:560px){
+  #startScreen h1{font-size:36px!important}
+  #startScreen .tagline{font-size:14px!important}
+  #startScreen .how li{padding:6px 0!important;font-size:13px!important}
+  #startScreen .how{margin:10px 0!important}
+  #startScreen .btn--start{height:40px}
+  #startScreen .topbar{margin-bottom:8px!important;min-height:32px}
+  #startScreen{padding-top:10px!important;padding-bottom:10px!important}
+}
+/* short screens (small phones, or the game under the close strip): keep Play above the fold */
+@media (max-height:700px){
+  #startScreen .topbar{margin-bottom:16px}
+  #startScreen h1{font-size:44px}
+  #startScreen .tagline{font-size:16px;margin-top:6px}
+  #startScreen .how{margin:14px 0}
+  #startScreen .how li{padding:8px 0;font-size:14px}
+  #startScreen .foot{margin-top:6px;font-size:11px}
+  #startScreen .music{margin-top:10px;gap:4px}
+  #startScreen .topbar{margin-bottom:12px}
+  #startScreen{padding-top:16px}
+}
+@media (prefers-reduced-motion:reduce){.btn--start,.btn--start svg,.btn--start::after{animation:none}}
+.linkbtn{appearance:none;background:none;border:0;cursor:pointer;display:inline-flex;align-items:center;gap:6px;margin:6px auto 0;padding:8px 4px;font:500 15px var(--body);color:var(--light)}
+.linkbtn:hover{text-decoration:underline;text-underline-offset:3px}
+.linkbtn svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.tag{display:inline-block;margin-top:8px;padding:3px 10px;border-radius:999px;border:1px solid var(--charcoal);font:500 12px var(--body);color:var(--neutral)}
+.board{list-style:none;margin:14px 0 0;border-top:1px solid var(--charcoal)}
+.board li{display:grid;grid-template-columns:32px 1fr auto;gap:10px;align-items:center;padding:7px 10px;border-bottom:1px solid var(--charcoal);font-size:15px}
+.board .rk{font:500 14px var(--num);color:var(--neutral)}
+.board li:nth-child(-n+3) .rk{color:var(--white)}
+.medal{display:block;width:24px;height:28px}
+.board li.me .medal text{fill:var(--onyx)}
+.board .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.board .vl{font:500 15px var(--num);font-variant-numeric:tabular-nums}
+.board li.me{background:var(--light);color:var(--onyx);border-radius:8px;border-bottom-color:transparent}
+.board li.me .rk{color:var(--onyx)}
+.mine{margin-top:18px;background:var(--onyx2);border-radius:12px;padding:14px 16px}
+.mine__row{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:baseline;margin-top:6px}
+.mine__rk{font:600 20px var(--num);color:var(--light)}
+.mine__nm{font-size:16px;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mine__vl{font:500 20px var(--num)}
+.mine__note{margin-top:8px;font-size:14px;color:var(--neutral)}
+.btn--save{margin-top:10px;height:42px;border-radius:999px;background:var(--white);color:var(--onyx)}
+.btn--save:hover,.btn--save:active{background:#E6EEF2}
+.copied{margin-top:10px;font-size:13px;color:var(--light);text-align:center;min-height:20px}
+.best{margin-top:16px;font-size:14px;color:var(--neutral);text-align:center}
+.foot{margin-top:28px;font-size:12px;color:var(--neutral);line-height:1.5}
+.kbd{font-family:var(--num);font-weight:500;font-size:12px;padding:1px 6px;border-radius:4px;border:1px solid var(--charcoal);color:var(--white)}
+
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:24px}
+.card{background:var(--onyx2);border-radius:12px;padding:14px 16px}
+.card--wide{grid-column:1/-1}
+.pv{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.pv__lev{text-align:right}
+.card .label{margin-bottom:6px}
+.big{font-size:32px;line-height:1.1}
+.mid{font-size:20px;line-height:1.2}
+.newbest{color:var(--light);font-size:13px;margin-top:4px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;max-height:138px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--charcoal) transparent}   /* 4 rows of 30px chips */
+.chip{display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 10px 0 4px;border-radius:999px;background:var(--onyx);border:1px solid var(--charcoal);font:500 13px var(--num);color:var(--white)}
+.chip canvas{position:static;width:22px;height:22px}
+.chip--txt{padding-left:10px}
+.chip span{color:var(--neutral)}
+.muted{color:var(--neutral);font-size:14px}
+.share{margin-top:10px;font-size:17px;font-weight:500;line-height:1.4}
+.hitlist{font-size:14px;color:#d6d9dc}
+.hitlist em{font-style:normal;color:var(--loss)}
+
+/* Embedded in a page: a close button that hands control back to the page */
+.closebtn{display:none;position:fixed;top:calc(12px + env(safe-area-inset-top));right:12px;z-index:50;width:36px;height:36px;border-radius:10px;border:1px solid var(--charcoal);background:var(--onyx);color:var(--white);align-items:center;justify-content:center;cursor:pointer}
+.closebtn svg{width:16px;height:16px;stroke:currentColor;stroke-width:2;stroke-linecap:round;fill:none}
+.closebtn:hover{background:var(--onyx2)}
+.closebtn:focus-visible{outline:2px solid var(--light);outline-offset:2px}
+.embed .closebtn{display:none}
+.pausebtn{position:fixed;right:max(12px,calc(50% - 240px + 12px));bottom:calc(12px + env(safe-area-inset-bottom));width:40px;height:40px;border-radius:10px;border:1px solid var(--charcoal);background:var(--onyx2);display:none;align-items:center;justify-content:center;cursor:pointer}
+.pausebtn.on{display:flex}
+@media (hover:none){.desk-only{display:none}.pausebtn.on{display:none}}
+.pausebtn svg{width:16px;height:16px;fill:var(--white)}
+@media (prefers-reduced-motion:reduce){.toast{animation:none}}
