@@ -44,27 +44,50 @@
   .lives i{display:block;width:16px;height:16px}
   .lives svg{display:block;width:16px;height:16px;fill:var(--white);stroke:var(--white);stroke-width:1.5;stroke-linejoin:round;transition:fill .2s,stroke .2s}
   .lives i.off svg{fill:transparent;stroke:var(--charcoal)}
-  .meter{grid-column:1/-1;display:flex;align-items:center;gap:10px}
-  .meter__bar{flex:1;height:6px;border-radius:3px;background:var(--charcoal);overflow:hidden}
-  .meter__fill{height:100%;width:0;background:var(--light);transition:width .2s}
-  .buff{display:flex;align-items:center;gap:4px;font:500 12px var(--body);letter-spacing:.06em;text-transform:uppercase;color:var(--neutral);white-space:nowrap}
-  .flame{width:18px;height:18px;overflow:visible}
+  /* Tug of war: BL Buff on the left, Liquid Monster on the right, both growing out from the divider */
+  .tug{grid-column:1/-1;display:grid;grid-template-columns:28px 1fr 28px;align-items:center;gap:10px;margin-top:2px}
+  .tug__mid{min-width:0}
+  .tug__labels{display:flex;justify-content:space-between;font:500 11px var(--body);letter-spacing:.06em;text-transform:uppercase;color:var(--neutral);margin-bottom:5px;white-space:nowrap}
+  .tug__bar{position:relative;display:flex;align-items:center;height:8px}
+  .tug__half{flex:1;height:8px;background:var(--charcoal);overflow:hidden;display:flex}
+  .tug__half--buff{border-radius:4px 0 0 4px;justify-content:flex-end}
+  .tug__half--mon{border-radius:0 4px 4px 0;justify-content:flex-start}
+  .tug__fill{height:100%;width:0;transition:width .18s linear}
+  .tug__half--buff .tug__fill{background:var(--light)}
+  .tug__half--mon .tug__fill{background:var(--loss)}
+  .tug__div{flex:none;width:2px;height:16px;margin:0 2px;border-radius:1px;background:var(--white)}
+  .flame{width:28px;height:28px;overflow:visible}
   .flame__outer{fill:none;stroke:var(--neutral);stroke-width:1.6;stroke-linejoin:round;transform-origin:12px 22px}
   .flame__inner{fill:none;transform-origin:12px 22px}
-  .meter.lit .buff{color:var(--white)}
-  .meter.lit .flame__outer{fill:#F5A524;stroke:#F5A524;animation:flick .42s ease-in-out infinite alternate}
-  .meter.lit .flame__inner{fill:#FFFFFF;animation:flick2 .3s ease-in-out infinite alternate}
-  .meter.lit .meter__fill{background:#F5A524;transition:none}
-  .meter.lit .meter__count{color:#F5A524}
+  .tug.lit .tug__lb--buff{color:#F5A524}
+  .tug.lit .flame__outer{fill:#F5A524;stroke:#F5A524;animation:flick .42s ease-in-out infinite alternate}
+  .tug.lit .flame__inner{fill:#FFFFFF;animation:flick2 .3s ease-in-out infinite alternate}
+  .tug.lit .tug__half--buff .tug__fill{background:#F5A524;transition:none}
   @keyframes flick{0%{transform:scale(1,1) skewX(0)}35%{transform:scale(.94,1.08) skewX(-3deg)}70%{transform:scale(1.05,.95) skewX(3deg)}100%{transform:scale(.97,1.1) skewX(-1deg)}}
   @keyframes flick2{0%{transform:scale(1,1)}100%{transform:scale(.85,1.18) translateY(-.5px)}}
-  .meter__count{font-size:13px;color:var(--light);min-width:40px;text-align:right}
+  /* the Liquid Monster: a red blob with drips. It grumbles when it's close to winning and cheers when it wins */
+  .mon{width:28px;height:28px;overflow:visible;transform-origin:50% 100%}
+  .mon__body{fill:var(--loss);opacity:.55;transition:opacity .3s}
+  .mon__eyes{fill:var(--onyx)}
+  .mon__joy,.mon__mouth{fill:none;stroke:var(--onyx);stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}
+  .mon__grin{fill:var(--onyx)}
+  .mon__joy,.mon__grin{display:none}
+  .tug.near .mon__body,.tug.won .mon__body{opacity:1}
+  .tug.near .tug__lb--mon,.tug.won .tug__lb--mon{color:var(--loss)}
+  .tug.near .mon{animation:grumble .5s ease-in-out infinite}
+  .tug.won .mon{animation:cheer .5s cubic-bezier(.3,.7,.4,1) infinite}
+  .tug.won .mon__eyes,.tug.won .mon__mouth{display:none}
+  .tug.won .mon__joy,.tug.won .mon__grin{display:inline}
+  @keyframes grumble{0%,100%{transform:rotate(0)}25%{transform:rotate(-6deg)}75%{transform:rotate(6deg)}}
+  @keyframes cheer{0%,100%{transform:translateY(0) scale(1.15)}40%{transform:translateY(-6px) scale(1.05,1.25)}70%{transform:translateY(0) scale(1.3,1)}}
+  @media (prefers-reduced-motion:reduce){.tug .mon{animation:none!important}}
   .hud__time{font-size:14px;color:var(--neutral)}
 
   /* Toasts */
-  .toasts{position:fixed;left:50%;top:calc(110px + env(safe-area-inset-top));transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:8px;pointer-events:none;width:max-content;max-width:92vw}
+  .toasts{position:fixed;left:50%;top:calc(128px + env(safe-area-inset-top));transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:8px;pointer-events:none;width:max-content;max-width:92vw}
   .toast{font-weight:500;font-size:15px;padding:8px 14px;border-radius:999px;background:var(--onyx2);border:1px solid var(--charcoal);color:var(--white);animation:toastIn .18s ease-out}
   .toast--ok{color:var(--onyx);background:var(--light);border-color:var(--light)}
+  .toast--loss{color:var(--white);background:var(--loss);border-color:var(--loss)}
   .toast--route{background:var(--dark);border-color:var(--dark)}
   .toast.out{opacity:0;transform:translateY(-6px);transition:opacity .25s,transform .25s}
   @keyframes toastIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
@@ -109,6 +132,7 @@
   .row{display:flex;gap:10px;margin-top:12px}
   .btn--start{display:inline-flex;align-items:center;justify-content:center;gap:10px;width:auto;height:46px;padding:0 30px;border-radius:999px}
   .btn--start svg{width:12px;height:12px;fill:currentColor}
+  .btn--start{font-family:"Banxel",var(--num);font-weight:400;font-size:22px;letter-spacing:.04em;padding:0 30px 0 26px}
   /* a playful hop every few seconds, the play arrow nudging forward, and a ring that pings outward */
   .btn--start{position:relative;animation:hop 2.8s cubic-bezier(.3,.7,.4,1) infinite}
   .btn--start svg{animation:nudge 2.8s ease-in-out infinite}
@@ -192,10 +216,13 @@
     </div>
     <button class="snd" data-snd aria-pressed="true" aria-label="Sound on. Tap to mute."><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><g class="on"><path d="M15.5 9a4 4 0 0 1 0 6"/><path d="M18 6.5a7.5 7.5 0 0 1 0 11"/></g><g class="off"><path d="M16 9.5l5 5M21 9.5l-5 5"/></g></svg></button>
   </div>
-  <div class="meter" id="hudBuff">
-    <div class="buff"><svg class="flame" viewBox="0 0 24 24" aria-hidden="true"><path class="flame__outer" d="M12 2.5c.6 3.2 2.6 4.9 4.3 6.8 1.6 1.8 2.7 3.7 2.7 6.1A7 7 0 0 1 12 22a7 7 0 0 1-7-6.6c-.1-2.3.9-4.3 2.4-5.6.2 1.6.9 2.8 2.1 3.4-.4-3.9.9-7.6 2.5-10.7z"/><path class="flame__inner" d="M12 12.5c.3 1.5 1.3 2.3 2 3.2.6.8 1 1.6 1 2.5a3 3 0 0 1-6 0c0-1 .4-1.9 1.1-2.6.1.7.4 1.2.9 1.5-.1-1.7.3-3.3 1-4.6z"/></svg><span>BL Buff</span></div>
-    <div class="meter__bar"><div class="meter__fill" id="hudMeter"></div></div>
-    <div class="meter__count num" id="hudMeterCount">0/10</div>
+  <div class="tug" id="hudBuff" role="meter" aria-label="BL Buff against Liquid Monster" aria-valuemin="-100" aria-valuemax="100" aria-valuenow="0">
+    <svg class="flame" viewBox="0 0 24 24" aria-hidden="true"><path class="flame__outer" d="M12 2.5c.6 3.2 2.6 4.9 4.3 6.8 1.6 1.8 2.7 3.7 2.7 6.1A7 7 0 0 1 12 22a7 7 0 0 1-7-6.6c-.1-2.3.9-4.3 2.4-5.6.2 1.6.9 2.8 2.1 3.4-.4-3.9.9-7.6 2.5-10.7z"/><path class="flame__inner" d="M12 12.5c.3 1.5 1.3 2.3 2 3.2.6.8 1 1.6 1 2.5a3 3 0 0 1-6 0c0-1 .4-1.9 1.1-2.6.1.7.4 1.2.9 1.5-.1-1.7.3-3.3 1-4.6z"/></svg>
+    <div class="tug__mid">
+      <div class="tug__labels"><span class="tug__lb tug__lb--buff">BL Buff</span><span class="tug__lb tug__lb--mon">Liquid Monster</span></div>
+      <div class="tug__bar"><div class="tug__half tug__half--buff"><div class="tug__fill" id="hudBuffFill"></div></div><i class="tug__div"></i><div class="tug__half tug__half--mon"><div class="tug__fill" id="hudMonFill"></div></div></div>
+    </div>
+    <svg class="mon" viewBox="0 0 24 24" aria-hidden="true"><path class="mon__body" d="M12 3.2c.9 0 1.4.9 1.1 1.7A8 8 0 0 1 20 12.8v6.6c0 .8-.9 1.2-1.5.7l-1.1-.9a1 1 0 0 0-1.3 0l-1.2 1a1 1 0 0 1-1.3 0L12 19l-1.6 1.2a1 1 0 0 1-1.3 0l-1.2-1a1 1 0 0 0-1.3 0l-1.1.9c-.6.5-1.5.1-1.5-.7v-6.6a8 8 0 0 1 6.9-7.9c-.3-.8.2-1.7 1.1-1.7z"/><g class="mon__eyes"><circle cx="9" cy="11.5" r="1.9"/><circle cx="15" cy="11.5" r="1.9"/></g><g class="mon__joy"><path d="M7.3 12l1.7-1.6 1.7 1.6M13.3 12l1.7-1.6 1.7 1.6"/></g><path class="mon__mouth" d="M9 15.6l1-.8 1 .8 1-.8 1 .8 1-.8 1 .8"/><path class="mon__grin" d="M8.2 14.4h7.6a3.8 3.8 0 0 1-7.6 0z"/></svg>
   </div>
 </div>
 <div class="toasts" id="toasts" aria-live="polite"></div>
@@ -227,11 +254,11 @@
     </div>
     <ul class="how">
       <li><svg viewBox="0 0 24 24"><path d="M9 11V5.5a1.5 1.5 0 0 1 3 0V11M12 10.5V9a1.5 1.5 0 0 1 3 0v2M15 10.5a1.5 1.5 0 0 1 3 0V15a6 6 0 0 1-6 6h-.5a5.5 5.5 0 0 1-4.4-2.2L4.3 15a1.6 1.6 0 0 1 2.4-2.1L9 15"/></svg><div><b>Hold the mark</b> and drag to move.</div></li>
-      <li><svg class="red" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M8 12h8"/></svg><div><b>Dodge red blocks.</b> You have 3 lives.</div></li>
-      <li><svg viewBox="0 0 24 24"><path d="M12 2.5c.6 3.2 2.6 4.9 4.3 6.8 1.6 1.8 2.7 3.7 2.7 6.1A7 7 0 0 1 12 22a7 7 0 0 1-7-6.6c-.1-2.3.9-4.3 2.4-5.6.2 1.6.9 2.8 2.1 3.4-.4-3.9.9-7.6 2.5-10.7z"/></svg><div><b>Collect markets.</b> 10 lights the BL Buff.</div></li>
-      <li><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="2"/><path d="M12 3v4M12 17v4M3 12h4M17 12h4M5.6 5.6l2.8 2.8M15.6 15.6l2.8 2.8M5.6 18.4l2.8-2.8M15.6 8.4l2.8-2.8"/></svg><div><b>BL Route</b> clears blocks for 5 s.</div></li>
+      <li><svg class="red" viewBox="0 0 24 24"><path d="M7 5.5l6-1.5 5 3 3 5.5-2.5 6-7 1.5-6-2.5L3 11.5z"/><path d="M9 9l3 3-1 4M12 12l4-1"/></svg><div><b>Dodge red rocks.</b> You have 3 lives.</div></li>
+      <li><svg viewBox="0 0 24 24"><path d="M12 2.5c.6 3.2 2.6 4.9 4.3 6.8 1.6 1.8 2.7 3.7 2.7 6.1A7 7 0 0 1 12 22a7 7 0 0 1-7-6.6c-.1-2.3.9-4.3 2.4-5.6.2 1.6.9 2.8 2.1 3.4-.4-3.9.9-7.6 2.5-10.7z"/></svg><div><b>Collect markets</b> to light the BL Buff.</div></li>
+      <li><svg class="red" viewBox="0 0 24 24"><path d="M12 3.2c.9 0 1.4.9 1.1 1.7A8 8 0 0 1 20 12.8v6.6c0 .8-.9 1.2-1.5.7l-1.1-.9a1 1 0 0 0-1.3 0l-1.2 1a1 1 0 0 1-1.3 0L12 19l-1.6 1.2a1 1 0 0 1-1.3 0l-1.2-1a1 1 0 0 0-1.3 0l-1.1.9c-.6.5-1.5.1-1.5-.7v-6.6a8 8 0 0 1 6.9-7.9c-.3-.8.2-1.7 1.1-1.7z"/><circle cx="9.5" cy="12" r=".6"/><circle cx="14.5" cy="12" r=".6"/></svg><div><b>Miss coins</b> and the Liquid Monster grows.</div></li>
     </ul>
-    <div class="center"><button class="btn btn--start" id="startBtn"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 1.2v9.6l8-4.8z"/></svg>Start</button></div>
+    <div class="center"><button class="btn btn--start" id="startBtn"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 1.2v9.6l8-4.8z"/></svg>Play</button></div>
     
     <p class="best" id="startBest"></p>
     <p class="foot">A game. No real money, prices or orders. Market names and logos belong to their owners and appear for illustration only.</p>
@@ -255,7 +282,7 @@
 <section class="screen" id="overScreen" aria-labelledby="t3">
   <div class="panel">
     <div class="center">
-      <div class="label">Run complete</div>
+      <div class="label" id="oKicker">Run complete</div>
       <h2 id="t3" style="margin-top:6px">Portfolio built</h2>
     </div>
     <div class="stats">
@@ -580,6 +607,7 @@ const SFX = (() => {
     grab() { tone(587.3, 0.08, { type:"sine", vol:0.12 }); tone(880, 0.1, { type:"sine", vol:0.1, at:0.05 }); },
     release() { tone(880, 0.08, { type:"sine", vol:0.08 }); tone(587.3, 0.12, { type:"sine", vol:0.07, at:0.05 }); },
     level() { tone(659.3, 0.12, { type:"triangle", vol:0.14 }); tone(987.8, 0.2, { type:"triangle", vol:0.14, at:0.1 }); },
+    monster() { [220, 262, 220, 262, 196, 147].forEach((f, i) => tone(f, 0.16, { type:"square", vol:0.09, at:i * 0.11, slide:0.85 })); },
     over() { [523.3, 440, 349.2, 261.6].forEach((f, i) => tone(f, 0.34, { type:"triangle", vol:0.16, at:i * 0.13 })); },
     click() { tone(1200, 0.05, { type:"sine", vol:0.08 }); },
     // a soft pulse that keeps time and speeds up with the pace
@@ -627,7 +655,7 @@ const S = {
   mode:"start", t:0, lives:3, score:0, speed:0, level:0,
   lane:1, px:0, py:0, dist:0, nextRow:0, items:[], particles:[], floats:[],
   route:0, hurt:0, shake:0, meter:0, collected:{}, hits:{}, cleared:0, markets:0, lastLevelAt:0,
-  held:false, kb:false, everHeld:false, keys:{}, missTap:0, buff:0
+  held:false, kb:false, everHeld:false, keys:{}, missTap:0, buff:0, tug:0, lostTo:""
 };
 const BASE_SPEED = 250, STEP = 0.12, MAX_LEVEL = 10, ROUTE_TIME = 5;
 let best = 0;
@@ -638,7 +666,7 @@ function reset() {
     mode:"play", t:0, lives:3, score:0, speed:BASE_SPEED, level:0,
     lane:1, px:laneX(1), py:playerY, dist:0, nextRow:220, items:[], particles:[], floats:[],
     route:0, hurt:0, shake:0, meter:0, collected:{}, hits:{}, cleared:0, markets:0, lastLevelAt:0,
-    held:false, kb:false, everHeld:false, keys:{}, missTap:0, buff:0
+    held:false, kb:false, everHeld:false, keys:{}, missTap:0, buff:0, tug:0, lostTo:""
   });
   toastsEl.innerHTML = ""; routeToast = null;
   updateHud(true);
@@ -749,28 +777,40 @@ function collect(it) {
     floatText(x, it.y - 34, "+" + rupees(m.value), COL.light);
     toast("Settled in ₹INR!", "ok", 1100);
     SFX.coin(m.kind === "crypto");
-    addMeter();
+    addMeter(COIN_PULL);
   } else if (it.type === "bonus") {
     S.score += it.b.value;
     S.collected[it.b.label] = (S.collected[it.b.label] || 0) + 1;
     burst(x, it.y, COL.light, 18, 240);
     floatText(x, it.y - 30, "+" + rupees(it.b.value), COL.light);
     SFX.bonus();
-    addMeter();
+    addMeter(BONUS_PULL);
   } else if (it.type === "power") {
     startRoute();
     burst(x, it.y, COL.light, 22, 260);
   }
   updateHud();
 }
-function addMeter() {
-  if (S.buff > 0) return;            // the buff is burning; the meter refills after it
-  S.meter++;
-  if (S.meter >= 10) {
-    S.meter = 10; S.buff = ROUTE_TIME;
-    toast("BL Buff on", "", 1400);
+/* The tug of war. S.tug runs from -1 (Liquid Monster wins) through 0 (the divider) to 1 (BL Buff full).
+   Coins pull it left toward the buff; the monster pulls it right a little every second. */
+const COIN_PULL = 0.1, BONUS_PULL = 0.2, HIT_PULL = 0.15;
+const monsterRate = () => 0.04 + 0.004 * S.level;   // 25 s from the divider to a win at the start, faster later
+function addMeter(n) {
+  if (S.buff > 0) return;            // the buff is burning; the bar resets to the divider after it
+  S.tug = Math.min(1, S.tug + (n || COIN_PULL));
+  if (S.tug >= 1) {
+    S.tug = 1; S.buff = ROUTE_TIME;
+    toast("BL Buff on · smash the rocks", "", 1400);
     startRoute();
   }
+}
+function monsterWins() {
+  S.lostTo = "monster";
+  hudBuff.classList.add("won");
+  toast("Liquid Monster won. Your assets are liquidated.", "loss");
+  SFX.monster();
+  if (navigator.vibrate) try { navigator.vibrate([60, 60, 120]); } catch (e) {}
+  endRun(1900);
 }
 function startRoute() {
   SFX.route();
@@ -792,12 +832,14 @@ function hitBlock(it) {
   it.dead = true;
   S.lives--; S.hurt = 1.3; SFX.hit();
   S.hits[it.p.label] = (S.hits[it.p.label] || 0) + 1;
+  if (S.buff <= 0) S.tug = Math.max(-1, S.tug - HIT_PULL);
   if (!reduceMotion) S.shake = 0.28;
   burst(x, it.y, COL.loss, 26, 300);
   floatText(S.px, S.py - 50, it.p.label, COL.loss);
   if (navigator.vibrate) try { navigator.vibrate(60); } catch (e) {}
   updateHud();
   if (S.lives <= 0) endRun();
+  else if (S.tug <= -1) monsterWins();
 }
 
 /* ---------- Update ---------- */
@@ -820,7 +862,11 @@ function update(dt) {
     S.px = clampX(S.px + dxk * v); S.py = clampY(S.py + dyk * v);
   }
   if (S.missTap > 0) S.missTap -= dt;
-  if (S.buff > 0) { S.buff -= dt; if (S.buff <= 0) { S.buff = 0; S.meter = 0; } }
+  if (S.buff > 0) { S.buff -= dt; if (S.buff <= 0) { S.buff = 0; S.tug = 0; } }
+  else if (S.t > 2) {
+    S.tug -= monsterRate() * dt;
+    if (S.tug <= -1) { S.tug = -1; updateHud(); monsterWins(); return; }
+  }
 
   if (S.route > 0) { S.route -= dt; if (S.route <= 0) { S.route = 0; SFX.routeEnd(); dismiss(routeToast); routeToast = null; } }
   if (S.hurt > 0) S.hurt -= dt;
@@ -1034,15 +1080,18 @@ function drawAttract(now) {
 /* ---------- HUD ---------- */
 const $ = id => document.getElementById(id);
 const hud = $("hud"), hudScore = $("hudScore"), hudTime = $("hudTime"), hudLives = $("hudLives"),
-      hudMeter = $("hudMeter"), hudMeterCount = $("hudMeterCount"), hudBuff = $("hudBuff");
+      hudBuffFill = $("hudBuffFill"), hudMonFill = $("hudMonFill"), hudBuff = $("hudBuff");
 const mmss = t => { t = Math.floor(t); return String(Math.floor(t / 60)).padStart(2, "0") + ":" + String(t % 60).padStart(2, "0"); };
 function updateHud(force) {
   hudScore.textContent = rupees(S.score);
   hudTime.textContent = mmss(S.t);
   const lit = S.buff > 0;
   hudBuff.classList.toggle("lit", lit);
-  hudMeter.style.width = (lit ? (S.buff / ROUTE_TIME) * 100 : S.meter * 10) + "%";
-  hudMeterCount.textContent = lit ? "On" : S.meter + "/10";
+  hudBuff.classList.toggle("near", !lit && S.tug <= -0.7);
+  if (force) hudBuff.classList.remove("won");
+  hudBuffFill.style.width = (lit ? (S.buff / ROUTE_TIME) * 100 : Math.max(0, S.tug) * 100) + "%";
+  hudMonFill.style.width = (lit ? 0 : Math.max(0, -S.tug) * 100) + "%";
+  hudBuff.setAttribute("aria-valuenow", Math.round(S.tug * 100));
   const lv = hudLives.children;
   for (let i = 0; i < 3; i++) lv[i].classList.toggle("off", i >= S.lives);
   hudLives.setAttribute("aria-label", S.lives + (S.lives === 1 ? " life" : " lives"));
@@ -1079,7 +1128,8 @@ function coinChip(sym, n) {
   return el;
 }
 
-function endRun() {
+function endRun(delay) {
+  if (S.mode === "over") return;
   S.mode = "over";
   SFX.over();
   dismiss(routeToast); routeToast = null;
@@ -1107,7 +1157,11 @@ function endRun() {
   const word = S.markets === 1 ? "global market" : "global markets";
   $("oShare").textContent = `I reached ${S.markets} ${word} on Liquid Run`;
   $("shareLabel").textContent = "Copy link";
-  setTimeout(() => show("over"), 450);
+  const byMonster = S.lostTo === "monster";
+  $("oKicker").textContent = byMonster ? "Liquid Monster won" : "Run complete";
+  $("t3").textContent = byMonster ? "Assets liquidated" : "Portfolio built";
+  if (byMonster) $("oHits").innerHTML = "<em>Liquid Monster</em>" + ($("oHits").innerHTML ? " · " + $("oHits").innerHTML : "");
+  setTimeout(() => show("over"), delay || 450);
 }
 
 $("startBtn").addEventListener("click", start);
