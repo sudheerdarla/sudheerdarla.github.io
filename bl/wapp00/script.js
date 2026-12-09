@@ -97,6 +97,7 @@ const FEATURES = [
 
 /* ------------------------------------------------------------------ state */
 const KEY = 'blw00';
+const PRESETS_NAMES = ['US open 7 PM', 'Scalper', 'Volatility'];
 function sampleHistory() {
   const out = []; const t0 = now();
   for (let i = 0; i < 36; i++) {
@@ -125,6 +126,7 @@ const DEF = () => ({
 let S;
 try { S = Object.assign(DEF(), JSON.parse(localStorage.getItem(KEY) || 'null') || {}); } catch (e) { S = DEF(); }
 if (!MAP[S.sym]) S.sym = 'NVDA';
+if (S.layoutV !== 2) { S.layoutV = 2; S.cur = null; if (PRESETS_NAMES.indexOf(S.layout) < 0 && !S.layouts[S.layout]) S.layout = 'US open 7 PM'; }
 let saveT;
 const save = () => { clearTimeout(saveT); saveT = setTimeout(() => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }, 150); };
 
@@ -255,7 +257,7 @@ const tip = (k, label) => `<button type="button" class="tip" data-tip="${k}">${l
 const VIEWS = ['overview', 'onboard', 'trade', 'ai', 'rewards', 'trust'];
 function go(v, sub) {
   if (!VIEWS.includes(v)) return;
-  S.view = v; save();
+  S.view = v; save(); document.body.dataset.view = v;
   $$('.tab').forEach(t => t.setAttribute('aria-selected', String(t.dataset.view === v)));
   VIEWS.forEach(x => { $('#view-' + x).hidden = x !== v; });
   if (sub === 'pro' || sub === 'simple') setLevel(sub);
@@ -389,13 +391,19 @@ function setLevel(l) {
   S.level = l; save();
   $$('[data-level]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.level === l)));
   $('#simple').hidden = l !== 'simple'; $('#pro').hidden = l !== 'pro';
+  document.body.classList.toggle('is-pro', l === 'pro');
   $('#tradeTitle').textContent = l === 'pro' ? 'Pro terminal' : 'Trade';
   $('#tradeSub').textContent = l === 'pro' ? 'Charts you can trade on, order book, advanced orders and ranked news. Press / for the command bar.' : 'Pick a market, pick a direction, see your worst case in rupees.';
   if (l === 'pro') buildPro(); else renderSimple(true);
 }
 $$('[data-level]').forEach(b => b.addEventListener('click', () => setLevel(b.dataset.level)));
 
-function selectSym(s) { if (!MAP[s]) return; S.sym = s; if (!FM.slTouched) FM.sl = defSL(s, FM.amt, FM.lev); save(); renderView(true); }
+function selectSym(s) {
+  if (!MAP[s]) return; S.sym = s; if (!FM.slTouched) FM.sl = defSL(s, FM.amt, FM.lev);
+  if (PT.sym !== s) { PT.sym = s; PT.lim = 0; PT.from = 0; PT.sl = defSL(s, PT.amt, PT.lev); }
+  save();
+  if (S.view === 'trade' && S.level === 'pro') { buildPro(); renderHeader(); } else renderView(true);
+}
 function mktListHTML() {
   return MK.map(m => { const c = chg(m); return `<button type="button" class="mkt" data-sym="${m.s}" aria-pressed="${m.s === S.sym}">${logoHTML(m)}<span><span class="mkt__name">${m.n}</span><br><span class="mkt__sym">${m.s} · ${m.k}${m.unit ? ' · ' + m.unit : ''}</span></span><svg class="mkt__spark" viewBox="0 0 64 24" aria-hidden="true">${spark(m)}</svg><span class="mkt__px"><span data-px="${m.s}">${fpx(m.px)}</span><br><span class="${cls(c)}" data-chg="${m.s}">${pct(c, 2)}</span></span></button>`; }).join('');
 }
@@ -514,12 +522,12 @@ document.addEventListener('click', e => {
 
 /* ------------------------------------------------------------------ TRADE: Pro terminal (#10–15) */
 const PRESETS = {
-  'US open 7 PM': [['chart', 'l'], ['ticket', 'm'], ['book', 'm'], ['news', 'l'], ['positions', 'xl'], ['pnl', 'm'], ['algos', 'l']],
-  'Scalper': [['book', 's'], ['chart', 'l'], ['ticket', 'm'], ['positions', 'l'], ['algos', 'm'], ['pnl', 'm'], ['watch', 'm']],
-  'Volatility': [['news', 'm'], ['chart', 'l'], ['pnl', 'm'], ['watch', 'm'], ['ticket', 'm'], ['positions', 'xl']],
+  'US open 7 PM': [['chart', 'h'], ['book', 's'], ['ticket', 's'], ['positions', 'xl'], ['news', 'l'], ['pnl', 'm'], ['algos', 'xl']],
+  'Scalper': [['chart', 'h'], ['book', 's'], ['ticket', 's'], ['positions', 'l'], ['pnl', 'm'], ['algos', 'l'], ['watch', 'm']],
+  'Volatility': [['chart', 'h'], ['book', 's'], ['ticket', 's'], ['news', 'l'], ['pnl', 'm'], ['positions', 'xl']],
 };
 const PANEL_T = { chart: 'Chart', ticket: 'Order ticket', book: 'Order book', news: 'News · ranked', positions: 'Positions & orders', pnl: 'Today’s P&L', algos: 'Running algos', watch: 'Watchlist' };
-const SIZES = ['s', 'm', 'l', 'xl'];
+const SIZES = ['s', 'm', 'h', 'l', 'xl'];
 const PT = { sym: null, dir: 1, amt: 5000, lev: 3, type: 'Market', lim: 0, mins: 30, from: 0, to: 0, n: 5, sl: 0, tp: '' };
 const pnlSeries = [];
 let news = [];
@@ -533,7 +541,7 @@ function buildPro() {
   if (!add) { add = document.createElement('select'); add.id = 'addPanel'; add.className = 'select'; add.style.width = 'auto'; add.setAttribute('aria-label', 'Add panel'); $('#resetLayout').after(add); add.onchange = () => { if (add.value) { curLayout().push([add.value, 'm']); save(); buildPro(); } }; }
   add.innerHTML = `<option value="">+ Add panel</option>` + missing.map(id => `<option value="${id}">${PANEL_T[id]}</option>`).join('');
   add.hidden = !missing.length;
-  if (!PT.sym) PT.sym = S.sym;
+  PT.sym = S.sym;
   if (!PT.sl) PT.sl = defSL(PT.sym, PT.amt, PT.lev);
   $('#proGrid').innerHTML = curLayout().map(([id, size], i) => `
     <section class="card panel" data-panel="${id}" data-size="${size}" data-i="${i}">
@@ -546,13 +554,14 @@ function buildPro() {
   bindTicket(); tickPro(true);
 }
 function panelHd(id) {
-  if (id === 'chart') return `<select class="select" data-pro-sym style="width:auto;height:28px">${MK.map(m => `<option value="${m.s}" ${m.s === S.sym ? 'selected' : ''}>${m.s}</option>`).join('')}</select><span class="num" id="proPx"></span>`;
+  if (id === 'chart') return `<select class="select" data-pro-sym aria-label="Market" style="width:auto;height:28px">${MK.map(m => `<option value="${m.s}" ${m.s === S.sym ? 'selected' : ''}>${m.n} · ${m.s}</option>`).join('')}</select><span class="num" id="proPx"></span>`;
+  if (id === 'book') return `<span class="badge">${MAP[S.sym].s}</span>`;
   if (id === 'news') return `<span class="badge badge--outline">Simulated</span>`;
   return '';
 }
 function panelBody(id) {
   switch (id) {
-    case 'chart': return `<div class="chart-wrap" style="height:300px"><canvas id="proChart" tabindex="0" aria-label="Chart. Drag stop-loss and take-profit lines; click to place a limit order."></canvas></div><div class="muted" style="font-size:12px;margin-top:6px">Drag the red/green lines to move stop-loss and take-profit. Click anywhere on the chart to place a limit order at that price.</div>`;
+    case 'chart': return `<div class="chart-wrap chart-wrap--fill"><canvas id="proChart" tabindex="0" aria-label="Chart. Drag stop-loss and take-profit lines; click to place a limit order."></canvas></div><div class="muted" style="font-size:12px;margin-top:6px">Drag the red/green lines to move stop-loss and take-profit. Click anywhere on the chart to place a limit order at that price.</div>`;
     case 'pnl': return `<div class="row row--between"><span class="label">Realised + open, today</span><span class="num" id="pnlNow"></span></div><div class="chart-wrap" style="height:150px"><canvas id="pnlChart" aria-label="Live P&L"></canvas></div>`;
     case 'book': return `<div class="book" id="book"></div><div class="muted" style="font-size:12px;margin-top:6px">${tip('book', 'What the order book shows')}</div>`;
     case 'news': return `<div class="news" id="newsList"></div>`;
@@ -560,16 +569,16 @@ function panelBody(id) {
     case 'algos': return `<div id="algoList"></div>`;
     case 'watch': return `<div class="mkt-list" id="watchList"></div>`;
     case 'ticket': return `<form class="stack" id="ticket" autocomplete="off">
-      <div class="row"><select class="select" name="sym" style="width:110px">${MK.map(m => `<option value="${m.s}">${m.s}</option>`).join('')}</select>
-        <div class="seg" role="group" aria-label="Side"><button type="button" data-tdir="1" aria-pressed="true">Buy / Long</button><button type="button" data-tdir="-1" aria-pressed="false">Sell / Short</button></div></div>
+      <div class="field"><label class="label" for="tSym">Market</label><select class="select" id="tSym" name="sym">${MK.map(m => `<option value="${m.s}">${m.n} · ${m.s}</option>`).join('')}</select></div>
+      <div class="seg seg--full" role="group" aria-label="Side"><button type="button" data-tdir="1" aria-pressed="true">Buy / Long</button><button type="button" data-tdir="-1" aria-pressed="false">Sell / Short</button></div>
       <div class="grid g-2" style="gap:8px"><div class="field"><label class="label">Amount (₹ in)</label><input class="input num" name="amt"></div>
         <div class="field"><label class="label">${tip('leverage', 'Multiplier')} <span class="num" data-levlbl></span></label><input type="range" name="lev" min="1" max="20" step="1"></div></div>
       <div class="field"><label class="label">Order type</label><select class="select" name="type"><option>Market</option><option>Limit</option><option value="TWAP">TWAP</option><option value="Chase">Limit chase</option><option>Scale</option></select></div>
       <div data-tparams></div>
       <div class="grid g-2" style="gap:8px"><div class="field"><label class="label">${tip('stoploss', 'Stop-loss')} (₹ loss)</label><input class="input num" name="sl"></div>
         <div class="field"><label class="label">${tip('takeprofit', 'Take-profit')} (₹ gain)</label><input class="input num" name="tp" placeholder="Optional"></div></div>
-      <dl style="margin:0" data-tfees></dl><div data-tai></div>
-      <button class="btn btn--block" type="submit" data-tsubmit>Place order</button></form>`;
+      <dl class="kv-compact" style="margin:0" data-tfees></dl><div data-tai></div>
+      <div class="ticket-submit"><button class="btn btn--block" type="submit" data-tsubmit>Place order</button></div></form>`;
   }
   return '';
 }
@@ -602,7 +611,7 @@ function bindTicket() {
     upd();
   });
   f.addEventListener('change', e => {
-    if (e.target.name === 'sym') { PT.sym = e.target.value; PT.lim = 0; PT.from = 0; params(); selectSym(PT.sym); }
+    if (e.target.name === 'sym') { selectSym(e.target.value); return; }
     if (e.target.name === 'type') { PT.type = e.target.value; params(); }
     upd();
   });
@@ -714,12 +723,12 @@ function tickPro(full) {
   if ($('#proPx')) { $('#proPx').innerHTML = `${fpx(m.px)} <span class="${cls(chg(m))}">${pct(chg(m), 2)}</span>`; }
   drawChart($('#proChart'));
   if ($('#book')) {
-    const step = m.px * 0.0003, sp = m.px * 0.0002; const rows = []; const sizes = Array.from({ length: 8 }, () => 0.2 + Math.random() * 2);
+    const step = m.px * 0.0003, sp = m.px * 0.0002; const rows = []; const bh = $('#book').parentElement.clientHeight; const LV = clamp(Math.floor((bh - 90) / 2 / 22), 6, 18); const sizes = Array.from({ length: LV }, () => 0.2 + Math.random() * 2);
     const max = Math.max(...sizes);
-    for (let i = 7; i >= 0; i--) rows.push(`<div class="book__row book__ask"><i class="book__bar" style="width:${sizes[i] / max * 100}%"></i><span class="down">${fpx(m.px + sp + step * i)}</span><span>${(sizes[i] * 1e5 / m.px * 10).toFixed(2)}</span><span>${rs(sizes[i] * 1e5)}</span></div>`);
+    for (let i = LV - 1; i >= 0; i--) rows.push(`<div class="book__row book__ask"><i class="book__bar" style="width:${sizes[i] / max * 100}%"></i><span class="down">${fpx(m.px + sp + step * i)}</span><span>${(sizes[i] * 1e5 / m.px * 10).toFixed(2)}</span><span>${rs(sizes[i] * 1e5)}</span></div>`);
     rows.push(`<div class="book__mid num">${fpx(m.px)} <span class="muted" style="font-weight:400;font-size:12px">spread ${fpx(sp * 2)}</span></div>`);
-    const bs = Array.from({ length: 8 }, () => 0.2 + Math.random() * 2); const bm = Math.max(...bs);
-    for (let i = 0; i < 8; i++) rows.push(`<div class="book__row book__bid"><i class="book__bar" style="width:${bs[i] / bm * 100}%"></i><span class="up">${fpx(m.px - sp - step * i)}</span><span>${(bs[i] * 1e5 / m.px * 10).toFixed(2)}</span><span>${rs(bs[i] * 1e5)}</span></div>`);
+    const bs = Array.from({ length: LV }, () => 0.2 + Math.random() * 2); const bm = Math.max(...bs);
+    for (let i = 0; i < LV; i++) rows.push(`<div class="book__row book__bid"><i class="book__bar" style="width:${bs[i] / bm * 100}%"></i><span class="up">${fpx(m.px - sp - step * i)}</span><span>${(bs[i] * 1e5 / m.px * 10).toFixed(2)}</span><span>${rs(bs[i] * 1e5)}</span></div>`);
     $('#book').innerHTML = `<div class="book__row muted"><span>Price</span><span>Size</span><span>Value</span></div>` + rows.join('');
   }
   if ($('#newsList') && (full || $('#newsList')._n !== news.length)) { $('#newsList')._n = news.length; $('#newsList').innerHTML = rankedNews().slice(0, 12).map(n => `<div class="news__item"><span class="news__dot imp-${n.imp}" title="${{ red: 'Market-moving', amber: 'Notable', green: 'Context' }[n.imp]}"></span><div><div>${esc(n.h)}</div><div class="news__meta">${n.sym === '*' ? 'Macro' : MAP[n.sym].n} · ${ago(n.t)}</div></div></div>`).join(''); }
@@ -1241,7 +1250,7 @@ if (S.theme) document.documentElement.dataset.theme = S.theme;
 $$('[data-money]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.money === S.money)));
 $('#practiceBanner').hidden = S.money !== 'practice';
 $$('[data-level]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.level === S.level)));
-$('#simple').hidden = S.level !== 'simple'; $('#pro').hidden = S.level !== 'pro';
+$('#simple').hidden = S.level !== 'simple'; $('#pro').hidden = S.level !== 'pro'; document.body.classList.toggle('is-pro', S.level === 'pro');
 FM.sl = defSL(S.sym, FM.amt, FM.lev);
 const hv = location.hash.slice(1);
 go(VIEWS.includes(hv) ? hv : S.view || 'overview');

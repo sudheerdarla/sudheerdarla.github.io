@@ -417,3 +417,30 @@ main { max-width: 1240px; margin: 0 auto; padding: 32px 24px 96px; }
 }
 .mode-banner { height: auto; min-height: 32px; padding: 6px 16px; text-align: center; }
 [data-theme="dark"] .logo img[src$="apple.svg"], [data-theme="dark"] .logo img[src$="ethereum.png"] { filter: invert(1); }
+
+/* ---------- Pro: chart, order book and ticket side by side above the fold ---------- */
+body.is-pro[data-view="trade"] main { max-width: 1680px; padding-top: 20px; }
+body.is-pro[data-view="trade"] #tradeSub { display: none; }
+body.is-pro[data-view="trade"] #view-trade .page-hd { margin-bottom: 12px; align-items: center; }
+body.is-pro[data-view="trade"] #view-trade .page-hd h1 { font-size: 24px; line-height: 32px; letter-spacing: -.96px; }
+body.is-pro[data-view="trade"] .pro-bar { margin-bottom: 12px; }
+.panel[data-size="h"] { grid-column: span 6; }
+.panel[data-panel="chart"], .panel[data-panel="book"], .panel[data-panel="ticket"] { height: clamp(540px, calc(100vh - 250px), 780px); }
+.panel[data-panel="chart"] .card__bd { display: flex; flex-direction: column; overflow: hidden; }
+.chart-wrap--fill { flex: 1; height: auto; min-height: 260px; }
+.panel[data-panel="ticket"] .card__bd { padding-bottom: 0; }
+.panel[data-panel="ticket"] .stack { gap: 10px; }
+.ticket-submit { position: sticky; bottom: 0; padding: 8px 0 12px; background: var(--bg); box-shadow: 0 -8px 8px -8px var(--alpha-400); }
+.seg--full { display: flex; }
+.seg--full button { flex: 1; }
+.kv-compact .kv { padding: 3px 0; }
+.panel[data-panel="book"] .book__row { padding: 1px 6px; }
+@media (max-width: 1200px) {
+  .panel[data-size="h"] { grid-column: span 12; }
+  .panel[data-size="s"] { grid-column: span 6; }
+  .panel[data-panel="chart"] { height: 460px; }
+}
+@media (max-width: 980px) {
+  .panel, .panel[data-size] { grid-column: span 12; }
+  .panel[data-panel="book"], .panel[data-panel="ticket"] { height: auto; }
+}
