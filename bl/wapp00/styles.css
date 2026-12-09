@@ -476,3 +476,29 @@ body.is-pro[data-view="trade"] .pro-bar { margin-bottom: 12px; }
 .table--compact .badge { height: 18px; padding: 0 6px; font-size: 11px; }
 .pro-grid:not(.fit) .panel { max-height: 560px; }
 .pro-grid:not(.fit) .panel .card__bd { overflow: auto; }
+
+/* ---------- single-row header: logo, menu, search, account ---------- */
+.hdr__top { height: 60px; gap: 20px; }
+.hdr .tabs { padding: 0; align-self: stretch; align-items: stretch; flex: none; }
+.hdr .tab { height: 60px; }
+.hdr .tab::before { inset: 14px 0; }
+.search {
+  flex: 1 1 360px; max-width: 480px; min-width: 200px; margin-left: auto; height: 38px; padding: 0 8px 0 12px;
+  display: flex; align-items: center; gap: 10px; border: 0; border-radius: 8px; cursor: text;
+  background: var(--bg-2); color: var(--gray-900); box-shadow: var(--shadow-border); text-align: left; font-size: 14px;
+  transition: box-shadow .15s, background .15s;
+}
+.search:hover { background: var(--bg); box-shadow: 0 0 0 1px var(--gray-600); }
+.search:focus-visible { outline: none; box-shadow: 0 0 0 1px var(--gray-600), 0 0 0 4px var(--alpha-400); }
+.search svg { flex: none; color: var(--fg); }
+.search__text { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.search kbd { flex: none; }
+@media (max-width: 1180px) {
+  .hdr__top { flex-wrap: wrap; height: auto; padding-top: 10px; row-gap: 0; }
+  .hdr .tabs { order: 3; flex: 1 0 100%; overflow-x: auto; margin: 0 -8px; }
+  .hdr .tab { height: 44px; }
+  .hdr .tab::before { inset: 8px 0; }
+}
+@media (max-width: 640px) { .search { order: 4; flex: 1 0 100%; max-width: none; margin: 0 0 8px; } }
+.hdr__right { flex: none; }
+.hdr__right .seg button, #hdrBalance { white-space: nowrap; }

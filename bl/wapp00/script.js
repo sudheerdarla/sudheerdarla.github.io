@@ -302,7 +302,6 @@ function setMoney(m) {
   }
   S.money = m; save();
   $$('[data-money]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.money === m)));
-  $('#practiceBanner').hidden = m !== 'practice';
   renderView(true);
 }
 $$('[data-money]').forEach(b => b.addEventListener('click', () => setMoney(b.dataset.money)));
@@ -1396,7 +1395,6 @@ const params = new URLSearchParams(location.search);
 if (params.get('ref')) toast(`Invited with code ${esc(params.get('ref'))}. You’ll both get ₹100 after your first real trade.`, { tone: 'green', ms: 9000 });
 if (S.theme) document.documentElement.dataset.theme = S.theme;
 $$('[data-money]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.money === S.money)));
-$('#practiceBanner').hidden = S.money !== 'practice';
 $$('[data-level]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.level === S.level)));
 $('#simple').hidden = S.level !== 'simple'; $('#pro').hidden = S.level !== 'pro'; document.body.classList.toggle('is-pro', S.level === 'pro');
 FM.sl = defSL(S.sym, FM.amt, FM.lev);

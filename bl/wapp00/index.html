@@ -16,29 +16,29 @@
 <header class="hdr">
   <div class="hdr__top">
     <a class="brand" href="../" aria-label="BharatLiquid site"><img src="assets/logo.png" alt="BharatLiquid" width="126" height="22"></a>
-    <span class="crumb-sep hide-sm" aria-hidden="true">/</span>
-    <span class="crumb hide-sm">App prototype <span class="badge badge--outline">wapp00</span></span>
-    <div class="hdr__spacer"></div>
+    <nav class="tabs" role="tablist" aria-label="Sections">
+      <button class="tab" role="tab" data-view="overview" aria-selected="true">Overview</button>
+      <button class="tab" role="tab" data-view="onboard">Get started</button>
+      <button class="tab" role="tab" data-view="trade">Trade</button>
+      <button class="tab" role="tab" data-view="ai">AI</button>
+      <button class="tab" role="tab" data-view="rewards">Rewards</button>
+      <button class="tab" role="tab" data-view="trust">Trust &amp; alerts</button>
+    </nav>
+    <button class="search" type="button" id="openCmd" aria-label="Search markets or type a trade">
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="7" cy="7" r="4.75" stroke="currentColor" stroke-width="1.5"/><path d="M10.5 10.5 14 14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+      <span class="search__text">Search markets or type a trade…</span>
+      <kbd>/</kbd>
+    </button>
     <div class="hdr__right">
       <div class="seg seg--sm" role="group" aria-label="Money mode">
         <button type="button" data-money="practice" aria-pressed="true">Practice ₹</button>
         <button type="button" data-money="real" aria-pressed="false">Real ₹</button>
       </div>
       <span class="num hide-sm" id="hdrBalance" title="Available balance">₹0</span>
-      <button class="btn btn--secondary btn--sm hide-sm" type="button" id="openCmd" aria-label="Open command bar">Search or type a trade <kbd>/</kbd></button>
       <button class="btn btn--ghost btn--sm icon-btn" type="button" id="themeBtn" aria-label="Toggle dark mode"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="6.25" stroke="currentColor" stroke-width="1.5"/><path d="M8 1.75a6.25 6.25 0 0 1 0 12.5z" fill="currentColor"/></svg></button>
     </div>
   </div>
-  <nav class="tabs" role="tablist" aria-label="Sections">
-    <button class="tab" role="tab" data-view="overview" aria-selected="true">Overview <kbd class="hide-sm">1</kbd></button>
-    <button class="tab" role="tab" data-view="onboard">Get started <kbd class="hide-sm">2</kbd></button>
-    <button class="tab" role="tab" data-view="trade">Trade <kbd class="hide-sm">3</kbd></button>
-    <button class="tab" role="tab" data-view="ai">AI <kbd class="hide-sm">4</kbd></button>
-    <button class="tab" role="tab" data-view="rewards">Rewards <kbd class="hide-sm">5</kbd></button>
-    <button class="tab" role="tab" data-view="trust">Trust &amp; alerts <kbd class="hide-sm">6</kbd></button>
-  </nav>
 </header>
-<div class="mode-banner" id="practiceBanner"><span class="dot" style="background:currentColor"></span> Practice mode: trades use play money. Nothing here touches your real balance.</div>
 
 <main>
 <!-- ================= OVERVIEW ================= -->
