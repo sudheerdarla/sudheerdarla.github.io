@@ -1039,6 +1039,7 @@ function renderShareSel() {
   drawShare(cs.find(c => c.id === S.shareId));
 }
 $('#shareSel').onchange = e => { S.shareId = e.target.value; save(); renderShareSel(); };
+const LOGO = new Image(); LOGO.src = 'assets/logo.png'; LOGO.onload = () => { if (S.view === 'rewards') renderShareSel(); };
 function drawShare(t) {
   const cv = $('#shareCanvas'); const c = cv.getContext('2d'); const W = 1080;
   const up = !t || t.pnl >= 0; const accent = up ? '#45a557' : '#e5484d';
@@ -1046,7 +1047,7 @@ function drawShare(t) {
   const g = c.createRadialGradient(W * .8, W * .1, 0, W * .8, W * .1, W * .9); g.addColorStop(0, accent + '55'); g.addColorStop(1, '#0a0a0a00'); c.fillStyle = g; c.fillRect(0, 0, W, W);
   c.strokeStyle = 'rgba(255,255,255,.08)'; c.lineWidth = 2; for (let i = 1; i < 6; i++) { c.beginPath(); c.moveTo(0, i * W / 6); c.lineTo(W, i * W / 6); c.stroke(); }
   c.fillStyle = '#fff'; c.textBaseline = 'alphabetic';
-  c.font = '600 44px Geist, system-ui, sans-serif'; c.fillText('BharatLiquid', 80, 130);
+  if (LOGO.complete && LOGO.naturalWidth) c.drawImage(LOGO, 80, 90, 300, 300 * LOGO.naturalHeight / LOGO.naturalWidth); else { c.font = '600 44px Geist, system-ui, sans-serif'; c.fillText('BharatLiquid', 80, 130); }
   if (!t) { c.font = '500 64px Geist, system-ui'; c.fillText('Make a trade to get a card', 80, 560); return; }
   const m = MAP[t.sym]; const pc = t.pnl / t.amt * 100;
   c.fillStyle = 'rgba(255,255,255,.6)'; c.font = '400 40px Geist, system-ui'; c.fillText(`${t.dir > 0 ? '▲ Up' : '▼ Down'} on ${m.n}${t.open ? ' · live' : ''}${t.money === 'practice' ? ' · practice' : ''}`, 80, 420);

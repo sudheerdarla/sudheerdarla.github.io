@@ -78,7 +78,8 @@ a { color: inherit; }
 .hdr__top { display: flex; align-items: center; gap: 12px; height: 56px; padding: 0 24px; }
 .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; }
 .brand img { height: 22px; width: auto; }
-[data-theme="dark"] .brand img { filter: invert(1); }
+.brand img { filter: invert(1); }
+[data-theme="dark"] .brand img { filter: none; }
 .crumb-sep { color: var(--gray-500); font-size: 20px; font-weight: 200; }
 .crumb { font-weight: 500; display: flex; align-items: center; gap: 8px; }
 .hdr__spacer { flex: 1; }
