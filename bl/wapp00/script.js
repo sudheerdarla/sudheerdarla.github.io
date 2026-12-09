@@ -68,30 +68,30 @@ const TIPS = {
 /* ------------------------------------------------------------------ features (overview) */
 const GROUPS = ['Basics', 'Newbie app', 'Pro terminal', 'AI', 'Growth'];
 const FEATURES = [
-  [1, 'UPI onboarding in about a minute', 'Basics', 'Users', 'Sign up, KYC, add ₹ via UPI and make a first trade in one flow.', 'Ravi scans his PAN, pays ₹500 through PhonePe, and is trading within a few minutes.', 'Mochatrade has this. Table stakes.', 'onboard'],
-  [2, 'Fees shown before every trade', 'Basics', 'Churn', 'Show the full cost before the user confirms.', 'Trade ₹1,000 → fee ₹2 → you need a 0.2% move to break even.', 'Gambit shows fees on every order.', 'trade'],
-  [3, 'Compliance you can see', 'Basics', 'Users', 'A trust badge, a ready-made tax report and a clear answer to “where is my money?”', 'In March, Ravi taps “Download tax report” and sends the PDF to his CA.', 'BL’s main edge over Mochatrade.', 'trust'],
-  [4, 'Simple mode / Pro mode switch', 'Newbie app', 'Users + Churn', 'One app with two levels of detail.', 'A new user sees “Up or Down?”. Six months later they turn on Pro and get the order book.', 'CoinDCX Advanced mode toggle.', 'trade:pro'],
-  [5, '“Up or Down” trade card', 'Newbie app', 'Users', 'Choose a market, a direction and an amount in ₹, and see your worst-case loss in ₹.', 'NVIDIA goes up ▲ · ₹1,000 · If it drops 10%, you lose ₹100.', 'Kickr match cards.', 'trade'],
-  [6, 'Safety on by default', 'Newbie app', 'Churn', 'Stop-loss on automatically, low starting multiplier, auto-close price explained in rupees.', '“We’ll close this trade if you’re down ₹300. Change it?”', 'CoinDCX TP/SL presets.', 'trade'],
-  [7, 'Practice mode (play money)', 'Newbie app', 'Users + Churn', 'Paper trading with virtual ₹, linked to Liquid Run.', '₹1,00,000 play money, a week of trades, and a “Ready for real” badge.', 'Turns waitlist gamers into traders.', 'rewards'],
-  [8, '“What this means” tips', 'Newbie app', 'Churn', 'Short explainers beside numbers and charts.', '“Funding rate: a small fee paid every hour to keep this trade open.”', 'Gambit page callouts.', 'trade'],
-  [9, 'Alerts on WhatsApp / Telegram', 'Newbie app', 'Churn', 'Price and news alerts that arrive with the app closed.', '“Tesla is down 4% — your stop-loss is 1% away.”', 'Gambit Telegram alerts.', 'trust'],
-  [10, 'Keyboard shortcuts & command bar', 'Pro terminal', 'Users', 'Every screen on one key; type commands.', 'Press /, type “NVDA buy 2000”, hit Enter.', 'Gambit keys, Godel commands.', 'cmd'],
-  [11, 'Saved layouts', 'Pro terminal', 'Churn', 'Drag and resize panels, save setups.', 'A “US open 7 PM” layout with chart, order book and news.', '915 preset layouts.', 'trade:pro'],
-  [12, 'Trade from the chart, live P&L', 'Pro terminal', 'Churn', 'Drag SL/TP lines on the chart; a P&L line for the day.', 'Drag the red SL line down and the order updates instantly.', '915 on-chart trading.', 'trade:pro'],
-  [13, 'Advanced orders', 'Pro terminal', 'Users', 'TWAP, Limit Chase and Scale orders.', '“Buy ₹5 lakh of Gold over 30 minutes.”', 'Insilico order types.', 'trade:pro'],
-  [14, 'Close all / Cancel all', 'Pro terminal', 'Churn', 'One panic button for volatile moments.', 'Bad news hits; one click exits every position.', 'CoinDCX.', 'trade:pro'],
-  [15, 'Ranked news feed', 'Pro terminal', 'Churn', 'Red for market-moving, amber for notable, green for context.', 'A red “Fed rate decision” headline shows first.', 'Gambit colour ranking.', 'trade:pro'],
-  [16, 'AI pre-trade check', 'AI', 'Churn', 'Before confirming, the risk in plain words.', '“You’re using 20x. A 5% drop wipes this trade out. NVIDIA moved 6% yesterday. Lower to 5x?”', 'Nobody does this well: a real gap.', 'trade'],
-  [17, 'Overnight brief', 'AI', 'Churn', 'Indian users wake up to US moves they slept through.', '8 AM: “3 things that moved your watchlist while you slept.”', 'Gambit session briefs.', 'ai'],
-  [18, 'Ask AI about any chart', 'AI', 'Users + Churn', 'A chat box that knows what’s on your screen.', '“Why did Tesla fall today?” → two lines with a source.', 'Gambit analyst.', 'ai'],
-  [19, 'AI trade journal', 'AI', 'Churn', 'A weekly review of your own habits.', '“You lose money on 70% of trades opened after midnight. Set a night limit?”', 'Helping users stop losing.', 'ai'],
+  [1, 'UPI onboarding in about a minute', 'Basics', 'Users', 'Sign up, KYC, add ₹ via UPI and make a first trade in one flow.', 'Ravi scans his PAN, pays ₹500 through PhonePe, and is trading within a few minutes.', '', 'onboard'],
+  [2, 'Fees shown before every trade', 'Basics', 'Churn', 'Show the full cost before the user confirms.', 'Trade ₹1,000 → fee ₹2 → you need a 0.2% move to break even.', '', 'trade'],
+  [3, 'Compliance you can see', 'Basics', 'Users', 'A trust badge, a ready-made tax report and a clear answer to “where is my money?”', 'In March, Ravi taps “Download tax report” and sends the PDF to his CA.', '', 'trust'],
+  [4, 'Simple mode / Pro mode switch', 'Newbie app', 'Users + Churn', 'One app with two levels of detail.', 'A new user sees “Up or Down?”. Six months later they turn on Pro and get the order book.', '', 'trade:pro'],
+  [5, '“Up or Down” trade card', 'Newbie app', 'Users', 'Choose a market, a direction and an amount in ₹, and see your worst-case loss in ₹.', 'NVIDIA goes up ▲ · ₹1,000 · If it drops 10%, you lose ₹100.', '', 'trade'],
+  [6, 'Safety on by default', 'Newbie app', 'Churn', 'Stop-loss on automatically, low starting multiplier, auto-close price explained in rupees.', '“We’ll close this trade if you’re down ₹300. Change it?”', '', 'trade'],
+  [7, 'Practice mode (play money)', 'Newbie app', 'Users + Churn', 'Paper trading with virtual ₹, linked to Liquid Run.', '₹1,00,000 play money, a week of trades, and a “Ready for real” badge.', '', 'rewards'],
+  [8, '“What this means” tips', 'Newbie app', 'Churn', 'Short explainers beside numbers and charts.', '“Funding rate: a small fee paid every hour to keep this trade open.”', '', 'trade'],
+  [9, 'Alerts on WhatsApp / Telegram', 'Newbie app', 'Churn', 'Price and news alerts that arrive with the app closed.', '“Tesla is down 4% — your stop-loss is 1% away.”', '', 'trust'],
+  [10, 'Keyboard shortcuts & command bar', 'Pro terminal', 'Users', 'Every screen on one key; type commands.', 'Press /, type “NVDA buy 2000”, hit Enter.', '', 'cmd'],
+  [11, 'Saved layouts', 'Pro terminal', 'Churn', 'Drag and resize panels, save setups.', 'A “US open 7 PM” layout with chart, order book and news.', '', 'trade:pro'],
+  [12, 'Trade from the chart, live P&L', 'Pro terminal', 'Churn', 'Drag SL/TP lines on the chart; a P&L line for the day.', 'Drag the red SL line down and the order updates instantly.', '', 'trade:pro'],
+  [13, 'Advanced orders', 'Pro terminal', 'Users', 'TWAP, Limit Chase and Scale orders.', '“Buy ₹5 lakh of Gold over 30 minutes.”', '', 'trade:pro'],
+  [14, 'Close all / Cancel all', 'Pro terminal', 'Churn', 'One panic button for volatile moments.', 'Bad news hits; one click exits every position.', '', 'trade:pro'],
+  [15, 'Ranked news feed', 'Pro terminal', 'Churn', 'Red for market-moving, amber for notable, green for context.', 'A red “Fed rate decision” headline shows first.', '', 'trade:pro'],
+  [16, 'AI pre-trade check', 'AI', 'Churn', 'Before confirming, the risk in plain words.', '“You’re using 20x. A 5% drop wipes this trade out. NVIDIA moved 6% yesterday. Lower to 5x?”', '', 'trade'],
+  [17, 'Overnight brief', 'AI', 'Churn', 'Indian users wake up to US moves they slept through.', '8 AM: “3 things that moved your watchlist while you slept.”', '', 'ai'],
+  [18, 'Ask AI about any chart', 'AI', 'Users + Churn', 'A chat box that knows what’s on your screen.', '“Why did Tesla fall today?” → two lines with a source.', '', 'ai'],
+  [19, 'AI trade journal', 'AI', 'Churn', 'A weekly review of your own habits.', '“You lose money on 70% of trades opened after midnight. Set a night limit?”', '', 'ai'],
   [20, 'Typed orders in plain language', 'AI', 'Users', 'Type it, confirm it.', '“Buy ₹2,000 of Gold if it drops 2%.”', '', 'ai'],
-  [21, 'AI market scenarios (carefully)', 'AI', 'Users', '“What could happen”, not tips.', '“If NVIDIA earnings beat: typical move ±8%.”', 'Kickr AI Intel, made compliant.', 'ai'],
-  [22, 'Shareable P&L cards', 'Growth', 'Users', 'A good-looking card for WhatsApp or Instagram with a referral code.', '“+₹1,240 on Gold today 🟢”', 'Free marketing.', 'rewards'],
+  [21, 'AI market scenarios', 'AI', 'Users', '“What could happen”, not tips.', '“If NVIDIA earnings beat: typical move ±8%.”', '', 'ai'],
+  [22, 'Shareable P&L cards', 'Growth', 'Users', 'A good-looking card for WhatsApp or Instagram with a referral code.', '“+₹1,240 on Gold today 🟢”', '', 'rewards'],
   [23, 'Referrals paid in ₹', 'Growth', 'Users', 'Both sides get trading credit.', '“You both get ₹100 after their first trade.”', '', 'rewards'],
-  [24, 'Event cards', 'Growth', 'Churn', 'Build around moments.', '“NVIDIA earnings tonight 2:30 AM IST: pick your side.”', 'Kickr live matches.', 'rewards'],
+  [24, 'Event cards', 'Growth', 'Churn', 'Build around moments.', '“NVIDIA earnings tonight 2:30 AM IST: pick your side.”', '', 'rewards'],
   [25, 'Leagues with play money', 'Growth', 'Users + Churn', 'Weekly leaderboards built on Liquid Run.', '“New Year Trading League: top 10 share ₹5,000.”', '', 'rewards'],
 ].map(([n, title, group, tag, desc, ex, ref, go]) => ({ n, title, group, tag, desc, ex, ref, go, first: [1, 3, 4, 5, 6, 7, 16, 22].includes(n) }));
 
@@ -295,7 +295,7 @@ function renderOverview() {
     <article class="card feat${f.first ? ' feat--first' : ''}">
       <div class="feat__top"><span class="feat__n">#${f.n}</span><span class="badge">${f.group}</span>${f.tag.split(' + ').map(t => `<span class="badge ${t === 'Users' ? 'badge--blue' : 'badge--purple'}">${t}</span>`).join('')}${f.first ? '<span class="badge badge--green">First release</span>' : ''}</div>
       <h4>${esc(f.title)}</h4><p>${esc(f.desc)}</p><blockquote>${esc(f.ex)}</blockquote>
-      <div class="feat__ft"><span class="feat__ref">${esc(f.ref)}</span><button class="btn btn--secondary btn--sm" data-goto="${f.go}">Try it →</button></div>
+      <div class="feat__ft"><span></span><button class="btn btn--secondary btn--sm" data-goto="${f.go}">Try it →</button></div>
     </article>`).join('') || '<div class="empty"><b>No features match</b>Try a different filter.</div>';
 }
 $('#groupFilter').addEventListener('click', e => { const b = e.target.closest('[data-group]'); if (!b) return; OV.group = b.dataset.group; $$('#groupFilter button').forEach(x => x.setAttribute('aria-pressed', String(x === b))); renderOverview(); });
