@@ -24,21 +24,38 @@ const fmtTime = t => new Date(t).toLocaleString('en-IN', { day: 'numeric', month
 const ago = t => { const s = Math.round((now() - t) / 1000); if (s < 60) return s + 's ago'; if (s < 3600) return Math.round(s / 60) + 'm ago'; if (s < 86400) return Math.round(s / 3600) + 'h ago'; return Math.round(s / 86400) + 'd ago'; };
 
 /* ------------------------------------------------------------------ fees */
-const FEE = 0.001;          // 0.1% each side of trade size
+// Customer trading fee per execution, before GST, in basis points of trade size (1 bp = 0.01%).
+// Crypto perps 5.5 bp, US stock perps 2.9 bp, index and commodity perps 1.9 bp. 18% GST on the full fee.
+// Excludes spread, slippage, funding and conversion costs. Spot fee is indicative only.
+const FEE_BP = { 'Crypto': 5.5, 'US stock': 2.9, 'Index': 1.9, 'Commodity': 1.9, spot: 5.5 };
+const GST = 0.18;
+const TDS_SPOT = 0.01;      // 1% TDS on the sale value of crypto (VDA) sold from spot
 const FUND_H = 0.00001;     // 0.001% of trade size per hour (estimate)
+const feeBp = (sym, prod) => (prod === 'spot' ? FEE_BP.spot : FEE_BP[MAP[sym].k]);
+const execFee = (size, sym, prod) => { const fee = size * feeBp(sym, prod) / 1e4; return fee * (1 + GST); };
 
 /* ------------------------------------------------------------------ markets */
 const MK = [
-  { s: 'NVDA', n: 'NVIDIA', px: 15840, vol: .03, logo: 'nvidia.svg', y: 6.1, today: 1.4, k: 'US stock', al: ['nvda', 'nvidia'] },
-  { s: 'TSLA', n: 'Tesla', px: 29900, vol: .04, y: -2.6, today: -3.8, k: 'US stock', al: ['tsla', 'tesla'] },
-  { s: 'AAPL', n: 'Apple', px: 19650, vol: .015, logo: 'apple.svg', y: -0.8, today: 0.5, k: 'US stock', al: ['aapl', 'apple'] },
-  { s: 'GOLD', n: 'Gold', px: 7850, vol: .01, y: 0.6, today: 0.9, k: 'Commodity', unit: 'per gram', al: ['gold', 'xau'] },
-  { s: 'SILVER', n: 'Silver', px: 96.4, vol: .018, y: 1.2, today: -0.4, k: 'Commodity', unit: 'per gram', al: ['silver', 'xag'] },
   { s: 'BTC', n: 'Bitcoin', px: 7950000, vol: .03, logo: 'bitcoin.svg', y: 2.4, today: 1.1, k: 'Crypto', al: ['btc', 'bitcoin'] },
   { s: 'ETH', n: 'Ethereum', px: 295000, vol: .04, logo: 'ethereum.png', y: 3.1, today: 2.2, k: 'Crypto', al: ['eth', 'ethereum', 'ether'] },
   { s: 'SOL', n: 'Solana', px: 15200, vol: .05, logo: 'solana.svg', y: -2.2, today: -1.6, k: 'Crypto', al: ['sol', 'solana'] },
+  { s: 'NVDA', n: 'NVIDIA', px: 15840, vol: .03, logo: 'nvidia.svg', y: 6.1, today: 1.4, k: 'US stock', al: ['nvda', 'nvidia'] },
+  { s: 'TSLA', n: 'Tesla', px: 29900, vol: .04, y: -2.6, today: -3.8, k: 'US stock', al: ['tsla', 'tesla'] },
+  { s: 'AAPL', n: 'Apple', px: 19650, vol: .015, logo: 'apple.svg', y: -0.8, today: 0.5, k: 'US stock', al: ['aapl', 'apple'] },
+  { s: 'US100', n: 'US Tech 100', px: 2015000, vol: .012, y: 1.1, today: 0.7, k: 'Index', al: ['us100', 'us tech', 'nasdaq', 'tech 100'] },
+  { s: 'US500', n: 'US 500', px: 578000, vol: .009, y: 0.6, today: 0.4, k: 'Index', al: ['us500', 'us 500', 's&p', 'spx'] },
+  { s: 'GOLD', n: 'Gold', px: 7850, vol: .01, y: 0.6, today: 0.9, k: 'Commodity', unit: 'per gram', al: ['gold', 'xau'] },
+  { s: 'SILVER', n: 'Silver', px: 96.4, vol: .018, y: 1.2, today: -0.4, k: 'Commodity', unit: 'per gram', al: ['silver', 'xag'] },
 ];
 const MAP = Object.fromEntries(MK.map(m => [m.s, m]));
+const KIND_LABEL = { 'Crypto': 'Crypto', 'US stock': 'US stock', 'Index': 'Index', 'Commodity': 'Commodity' };
+const isUS = m => m.k === 'US stock' || m.k === 'Index';
+const canSpot = sym => MAP[sym].k === 'Crypto';
+// US regular session (9:30–16:00 New York, Mon–Fri). The contracts trade 24/7; outside the session they follow BL's reference price rules.
+function usSessionOpen(t = new Date()) {
+  const p = Object.fromEntries(new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', weekday: 'short', hour: 'numeric', minute: 'numeric', hour12: false }).formatToParts(t).map(x => [x.type, x.value]));
+  const mins = (+p.hour % 24) * 60 + +p.minute; return !['Sat', 'Sun'].includes(p.weekday) && mins >= 570 && mins < 960;
+}
 const TICK_SIG = m => m.vol / 20;
 MK.forEach(m => {
   m.hist = []; let p = m.px;
@@ -54,7 +71,7 @@ const TIPS = {
   stoploss: ['Stop-loss', 'An automatic exit. If the trade is down by this many rupees, we close it so a bad day can’t become a wiped-out account.'],
   takeprofit: ['Take-profit', 'An automatic exit on the way up. When you’re up by this much, we lock it in for you.'],
   leverage: ['Multiplier (leverage)', 'At 2x, a 1% move in the price moves your trade by 2%, up or down. Higher multipliers make losses faster too, so we start you at 1x.'],
-  fee: ['Fees', 'We charge 0.1% of the trade size to open and 0.1% to close. You always see the rupee amount before you confirm.'],
+  fee: ['Fees', 'A small percentage of the trade size each time you open or close: 5.5 bp (0.055%) for crypto perps, 2.9 bp for US stock perps and 1.9 bp for index and commodity perps, plus 18% GST. You always see the rupee amount before you confirm.'],
   breakeven: ['Break-even move', 'How far the price must move in your direction just to cover fees. Below this, you’re still slightly down.'],
   funding: ['Funding rate', 'A small fee paid every hour to keep this trade open. It can be paid or received depending on market demand.'],
   liq: ['Auto-close price (liquidation)', 'If the price reaches this level, your trade is closed automatically because the amount you put in is used up. Your stop-loss normally closes it well before this.'],
@@ -63,13 +80,18 @@ const TIPS = {
   chase: ['Limit chase', 'A limit order that keeps moving to the best price until it fills, so you avoid paying the spread.'],
   scale: ['Scale order', 'Several smaller limit orders spread evenly between two prices, so you buy more as the price falls.'],
   pnl: ['P&L', 'Profit and loss: how much your trades have made or lost, in rupees, after fees.'],
+  perp: ['Perpetual (₹ contract)', 'A contract with Bharat Liquid Private Limited that follows the price. Profit and loss are settled in rupees. You can go up or down and use a multiplier. You don’t own the underlying asset.'],
+  spot: ['Spot crypto', 'You buy the coin itself. It’s held in pooled custody with your share recorded in your name. Buy only, no multiplier. 1% TDS applies on the sale value when you sell.'],
+  gst: ['GST', '18% GST applies to the full trading fee.'],
+  tds: ['TDS on crypto sales', '1% of the sale value is deducted as tax when you sell crypto from spot. It counts towards your income tax and appears in your tax report.'],
+  session: ['US market hours', 'US stock and index contracts trade 24/7 in rupees. When the US market is closed, the price follows BL’s published reference-price rules and can jump when the market reopens.'],
 };
 
 /* ------------------------------------------------------------------ features (overview) */
 const GROUPS = ['Basics', 'Newbie app', 'Pro terminal', 'AI', 'Growth'];
 const FEATURES = [
   [1, 'UPI onboarding in about a minute', 'Basics', 'Users', 'Sign up, KYC, add ₹ via UPI and make a first trade in one flow.', 'Ravi scans his PAN, pays ₹500 through PhonePe, and is trading within a few minutes.', '', 'onboard'],
-  [2, 'Fees shown before every trade', 'Basics', 'Churn', 'Show the full cost before the user confirms.', 'Trade ₹1,000 → fee ₹2 → you need a 0.2% move to break even.', '', 'trade'],
+  [2, 'Fees shown before every trade', 'Basics', 'Churn', 'Show the full cost before the user confirms.', 'Trade ₹1,00,000 of BTC → fee ₹110 + GST ₹19.80 → a 0.13% move to break even.', '', 'trade'],
   [3, 'Compliance you can see', 'Basics', 'Users', 'A trust badge, a ready-made tax report and a clear answer to “where is my money?”', 'In March, Ravi taps “Download tax report” and sends the PDF to his CA.', '', 'trust'],
   [4, 'Simple mode / Pro mode switch', 'Newbie app', 'Users + Churn', 'One app with two levels of detail.', 'A new user sees “Up or Down?”. Six months later they turn on Pro and get the order book.', '', 'trade:pro'],
   [5, '“Up or Down” trade card', 'Newbie app', 'Users', 'Choose a market, a direction and an amount in ₹, and see your worst-case loss in ₹.', 'NVIDIA goes up ▲ · ₹1,000 · If it drops 10%, you lose ₹100.', '', 'trade'],
@@ -93,7 +115,9 @@ const FEATURES = [
   [23, 'Referrals paid in ₹', 'Growth', 'Users', 'Both sides get trading credit.', '“You both get ₹100 after their first trade.”', '', 'rewards'],
   [24, 'Event cards', 'Growth', 'Churn', 'Build around moments.', '“NVIDIA earnings tonight 2:30 AM IST: pick your side.”', '', 'rewards'],
   [25, 'Leagues with play money', 'Growth', 'Users + Churn', 'Weekly leaderboards built on Liquid Run.', '“New Year Trading League: top 10 share ₹5,000.”', '', 'rewards'],
-].map(([n, title, group, tag, desc, ex, ref, go]) => ({ n, title, group, tag, desc, ex, ref, go, first: [1, 3, 4, 5, 6, 7, 16, 22].includes(n) }));
+  [26, 'INR withdrawals you can track', 'Basics', 'Churn', 'Withdraw to your KYC-verified bank and watch it go from requested to paid, with the bank reference.', 'Ravi withdraws ₹5,000 and sees “Paid · UTR 4281…” in minutes.', '', 'trust'],
+  [27, 'Execution details on every fill', 'Pro terminal', 'Users + Churn', 'Fill price, reference price, fee, GST, funding and TDS for every trade.', 'Tap “Details” on a BTC trade to see the fill price, the 5.5 bp fee, GST and funding in ₹.', '', 'trade:pro'],
+].map(([n, title, group, tag, desc, ex, ref, go]) => ({ n, title, group, tag, desc, ex, ref, go, first: [1, 3, 4, 5, 6, 7, 16, 22, 26].includes(n) }));
 
 /* ------------------------------------------------------------------ state */
 const KEY = 'blw00';
@@ -112,20 +136,21 @@ function sampleHistory() {
     const move = (lose ? -1 : 1) * (0.4 + (i * 37 % 23) / 10) / 100;
     const dir = i % 2 ? 1 : -1; const entry = m.px * (1 - (i % 9) / 100);
     const exit = entry * (1 + dir * move);
-    const gross = Math.max(-amt, amt * lev * move); const fees = amt * lev * FEE * 2;
+    const gross = Math.max(-amt, amt * lev * move); const fees = execFee(amt * lev, m.s) * 2;
     out.push({ id: uid(), sym: m.s, dir, amt, lev, entry, exit, opened, closedAt: opened + (20 + i * 13 % 300) * 60e3, gross, fees, pnl: gross - fees, money: 'practice', sample: true, reason: lose && i % 4 === 0 ? 'Stop-loss hit' : 'Closed' });
   }
   return out;
 }
 const DEF = () => ({
-  v: 1, money: 'practice', level: 'simple', view: 'overview', sym: 'NVDA', range: 300,
+  v: 1, money: 'practice', level: 'simple', view: 'overview', sym: 'BTC', range: 300,
   bal: { practice: 100000, real: 0 }, positions: [], closed: sampleHistory(), pending: [], algos: [],
   alerts: [], phone: [], user: null, ref: { code: 'BL' + Math.random().toString(36).slice(2, 7).toUpperCase(), inv: 0, tr: 0 },
   layout: 'US open 7 PM', layouts: {}, cur: null, nightLimit: false, lrBonus: false, ready: false, theme: null,
 });
 let S;
 try { S = Object.assign(DEF(), JSON.parse(localStorage.getItem(KEY) || 'null') || {}); } catch (e) { S = DEF(); }
-if (!MAP[S.sym]) S.sym = 'NVDA';
+if (!MAP[S.sym]) S.sym = 'BTC';
+if (!S.withdrawals) S.withdrawals = [];
 if (S.layoutV !== 2) { S.layoutV = 2; S.cur = null; if (PRESETS_NAMES.indexOf(S.layout) < 0 && !S.layouts[S.layout]) S.layout = 'US open 7 PM'; }
 let saveT;
 const save = () => { clearTimeout(saveT); saveT = setTimeout(() => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }, 150); };
@@ -139,14 +164,15 @@ const lossAt = (p, x) => -pnlOf(p, x);
 const defSL = (sym, amt, lev) => Math.max(1, Math.round(Math.min(amt * .3, amt * lev * MAP[sym].vol * 2)));
 const mine = arr => arr.filter(p => p.money === S.money);
 
-function feesFor(amt, lev) {
-  const size = amt * lev; const open = size * FEE; const close = size * FEE;
-  return { size, open, close, total: open + close, funding: size * FUND_H, be: (open + close) / size * 100 };
+function feesFor(amt, lev, sym, prod) {
+  sym = sym || S.sym; const size = amt * lev; const bp = feeBp(sym, prod);
+  const fee1 = size * bp / 1e4; const gst1 = fee1 * GST; const open = fee1 + gst1; const close = open;
+  return { size, bp, fee: fee1 * 2, gst: gst1 * 2, open, close, total: open + close, funding: prod === 'spot' ? 0 : size * FUND_H, be: (open + close) / size * 100, tds: prod === 'spot' ? size * TDS_SPOT : 0 };
 }
 
 function openPos(o) {
   const m = MAP[o.sym]; const money = o.money || S.money;
-  const amt = Math.round(o.amt); const lev = o.lev || 1; const f = feesFor(amt, lev);
+  const prod = o.prod === 'spot' && canSpot(o.sym) ? 'spot' : 'perp'; const amt = Math.round(o.amt); const lev = prod === 'spot' ? 1 : (o.lev || 1); const f = feesFor(amt, lev, o.sym, prod);
   if (!(amt > 0)) { toast('Enter an amount above ₹0.', { tone: 'red' }); return null; }
   if (S.bal[money] < amt + f.open) {
     toast(money === 'real' ? `Not enough balance. Add money via UPI first.` : `Not enough play money for this trade.`, { tone: 'red', action: money === 'real' ? ['Add money', () => go('onboard')] : null });
@@ -154,7 +180,7 @@ function openPos(o) {
   }
   S.bal[money] -= amt + f.open;
   const entry = o.entry || m.px;
-  const p = { id: uid(), sym: o.sym, dir: o.dir, amt, lev, entry, opened: now(), money, feesPaid: f.open, src: o.src || 'manual' };
+  const p = { id: uid(), sym: o.sym, dir: prod === 'spot' ? 1 : o.dir, prod, amt, lev, entry, opened: now(), money, feesPaid: f.open, gstPaid: f.open - f.open / (1 + GST), src: o.src || 'manual' };
   if (o.slLoss != null && o.slLoss > 0) p.slPx = lossToPx(entry, p.dir, amt, lev, Math.min(o.slLoss, amt * 0.95));
   if (o.slPx) p.slPx = o.slPx;
   if (o.tpGain != null && o.tpGain > 0) p.tpPx = gainToPx(entry, p.dir, amt, lev, o.tpGain);
@@ -164,10 +190,11 @@ function openPos(o) {
 }
 function closePos(p, reason = 'Closed', x) {
   const m = MAP[p.sym]; x = x ?? m.px;
-  const gross = pnlOf(p, x); const closeFee = p.amt * p.lev * (x / p.entry) * FEE;
-  S.bal[p.money] += Math.max(0, p.amt + gross - closeFee);
+  const gross = pnlOf(p, x); const sale = p.amt * p.lev * (x / p.entry); const closeFee = execFee(sale, p.sym, p.prod);
+  const tds = p.prod === 'spot' ? sale * TDS_SPOT : 0;
+  S.bal[p.money] += Math.max(0, p.amt + gross - closeFee - tds);
   S.positions = S.positions.filter(q => q !== p);
-  const c = { ...p, exit: x, closedAt: now(), gross, fees: p.feesPaid + closeFee, pnl: gross - p.feesPaid - closeFee, reason };
+  const c = { ...p, exit: x, closedAt: now(), gross, fees: p.feesPaid + closeFee, gst: (p.feesPaid + closeFee) * GST / (1 + GST), tds, pnl: gross - p.feesPaid - closeFee, reason };
   S.closed.push(c); save();
   if (p.money === 'real' && S.ref.pendingFirst) { S.ref.pendingFirst = false; }
   return c;
@@ -177,7 +204,7 @@ function checkPositions() {
     const x = MAP[p.sym].px; const n = MAP[p.sym].n;
     if (p.slPx && (p.dir > 0 ? x <= p.slPx : x >= p.slPx)) { const c = closePos(p, 'Stop-loss hit', p.slPx); notify(`${n} hit your stop-loss. Closed at ${srs(c.pnl)}. The safety net did its job.`, { tone: 'amber', ch: 'App' }); }
     else if (p.tpPx && (p.dir > 0 ? x >= p.tpPx : x <= p.tpPx)) { const c = closePos(p, 'Take-profit hit', p.tpPx); notify(`${n} reached your take-profit: ${srs(c.pnl)} locked in.`, { tone: 'green', ch: 'App', share: c.id }); }
-    else if (pnlOf(p, x) <= -p.amt * 0.95) { const c = closePos(p, 'Auto-closed', x); notify(`${n} trade auto-closed at ${srs(c.pnl)}: the amount you put in was used up.`, { tone: 'red', ch: 'App' }); }
+    else if (p.prod !== 'spot' && pnlOf(p, x) <= -p.amt * 0.95) { const c = closePos(p, 'Auto-closed', x); notify(`${n} trade auto-closed at ${srs(c.pnl)}: the amount you put in was used up.`, { tone: 'red', ch: 'App' }); }
   }
 }
 function checkPending() {
@@ -290,6 +317,7 @@ const OV = { group: 'All', tag: 'all', first: false };
 function renderOverview() {
   const gf = $('#groupFilter');
   if (!gf.children.length) gf.innerHTML = ['All', ...GROUPS].map(g => `<button type="button" data-group="${g}" aria-pressed="${g === OV.group}">${g}</button>`).join('');
+  $('#statAll').textContent = $('#featCount').textContent = FEATURES.length;
   $('#statUsers').textContent = FEATURES.filter(f => f.tag.includes('Users')).length;
   $('#statChurn').textContent = FEATURES.filter(f => f.tag.includes('Churn')).length;
   const list = FEATURES.filter(f => (OV.group === 'All' || f.group === OV.group) && (OV.tag === 'all' || f.tag.includes(OV.tag)) && (!OV.first || f.first));
@@ -386,7 +414,14 @@ function positionLines(sym, draggable) {
 }
 
 /* ------------------------------------------------------------------ TRADE: Simple */
-const FM = { dir: 1, amt: 1000, lev: 1, sl: 300, tp: '', slTouched: false };
+const FM = { dir: 1, amt: 1000, lev: 1, sl: 300, tp: '', slTouched: false, prod: 'perp' };
+const prodNow = () => (canSpot(S.sym) && FM.prod === 'spot' ? 'spot' : 'perp');
+const levNow = () => (prodNow() === 'spot' ? 1 : FM.lev);
+const dirNow = () => (prodNow() === 'spot' ? 1 : FM.dir);
+const HOLD = {
+  perp: m => `An INR cash-settled contract with Bharat Liquid Private Limited, linked to the ${esc(m.n)} price. You don’t own ${m.k === 'Crypto' ? 'the coin' : m.k === 'Index' ? 'the index or its shares' : m.k === 'Commodity' ? 'the metal' : 'the share'}.`,
+  spot: m => `${esc(m.n)} you own, held in pooled custody with your share recorded in your name.`,
+};
 function setLevel(l) {
   S.level = l; save();
   $$('[data-level]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.level === l)));
@@ -405,7 +440,8 @@ function selectSym(s) {
   if (S.view === 'trade' && S.level === 'pro') { buildPro(); renderHeader(); } else renderView(true);
 }
 function mktListHTML() {
-  return MK.map(m => { const c = chg(m); return `<button type="button" class="mkt" data-sym="${m.s}" aria-pressed="${m.s === S.sym}">${logoHTML(m)}<span><span class="mkt__name">${m.n}</span><br><span class="mkt__sym">${m.s} · ${m.k}${m.unit ? ' · ' + m.unit : ''}</span></span><svg class="mkt__spark" viewBox="0 0 64 24" aria-hidden="true">${spark(m)}</svg><span class="mkt__px"><span data-px="${m.s}">${fpx(m.px)}</span><br><span class="${cls(c)}" data-chg="${m.s}">${pct(c, 2)}</span></span></button>`; }).join('');
+  const us = usSessionOpen();
+  return MK.map(m => { const c = chg(m); return `<button type="button" class="mkt" data-sym="${m.s}" aria-pressed="${m.s === S.sym}">${logoHTML(m)}<span><span class="mkt__name">${m.n}</span>${isUS(m) ? ` <span class="badge ${us ? 'badge--green' : 'badge--outline'}" style="height:18px;font-size:11px">${us ? 'US open' : 'US closed'}</span>` : ''}<br><span class="mkt__sym">${m.s} · ${m.k === 'Crypto' ? 'Crypto · perp & spot' : m.k + ' perp'}${m.unit ? ' · ' + m.unit : ''}</span></span><svg class="mkt__spark" viewBox="0 0 64 24" aria-hidden="true">${spark(m)}</svg><span class="mkt__px"><span data-px="${m.s}">${fpx(m.px)}</span><br><span class="${cls(c)}" data-chg="${m.s}">${pct(c, 2)}</span></span></button>`; }).join('');
 }
 function spark(m) {
   const d = m.hist.slice(-120); const lo = Math.min(...d), hi = Math.max(...d);
@@ -421,11 +457,18 @@ function renderSimple(full) {
   if (full) {
     $('#sLogo').outerHTML = logoHTML(m, true).replace('class="logo', 'id="sLogo" class="logo');
     $('#mktList').innerHTML = mktListHTML();
-    $('#uodQ').innerHTML = `Will ${esc(m.n)} go up or down?`;
+    const sp = prodNow() === 'spot';
+    $('#prodBox').innerHTML = (canSpot(S.sym) ? `<div class="seg seg--full" role="group" aria-label="Product"><button type="button" data-prod="perp" aria-pressed="${!sp}">Perpetual · ₹ contract</button><button type="button" data-prod="spot" aria-pressed="${sp}">Spot · you own it</button></div>` : '') +
+      `<div class="muted" style="font-size:12px;margin-top:8px">${sp ? tip('spot', 'What you hold') : tip('perp', 'What you hold')}: ${sp ? HOLD.spot(m) : HOLD.perp(m)}</div>`;
+    $('#uodQ').innerHTML = sp ? `Buy ${esc(m.n)}` : `Will ${esc(m.n)} go up or down?`;
+    $('#sSession').innerHTML = isUS(m) ? `${usSessionOpen() ? '<span class="badge badge--green">US market open</span>' : '<span class="badge badge--outline">US market closed</span>'} ${tip('session', 'Trades 24/7 in ₹')}` : '';
+    $('.dir-btn--down').hidden = sp; $('.dir-btn--up span').textContent = sp ? '▲ Buy' : '▲ Up';
+    $('#uodForm .uod__dir').style.gridTemplateColumns = sp ? '1fr' : '';
+    $('#levField').hidden = sp;
     $$('#rangeSeg button').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.range === S.range)));
     $('#amtChips').innerHTML = [500, 1000, 2000, 5000].map(v => `<button type="button" class="chip" data-amt="${v}" aria-pressed="${FM.amt === v}">₹${F0.format(v)}</button>`).join('');
     $('#levChips').innerHTML = [1, 2, 3, 5].map(v => `<button type="button" class="chip" data-lev="${v}" aria-pressed="${FM.lev === v}">${v}x</button>`).join('') + `<span class="muted" style="font-size:12px;align-self:center">Higher in Pro mode</span>`;
-    $$('.dir-btn').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.dir === FM.dir)));
+    $$('.dir-btn').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.dir === dirNow())));
     $('#amt').value = F0.format(FM.amt); $('#slAmt').value = FM.sl ? F0.format(FM.sl) : ''; $('#tpAmt').value = FM.tp ? F0.format(FM.tp) : '';
     renderAICheckSimple();
   } else {
@@ -436,7 +479,7 @@ function renderSimple(full) {
   renderPositions($('#posSimple'), false);
 }
 function renderWorst() {
-  const m = MAP[S.sym]; const { dir, amt, lev } = FM; const sl = Math.min(FM.sl || 0, amt * .95);
+  const m = MAP[S.sym]; const amt = FM.amt, dir = dirNow(), lev = levNow(); const sp = prodNow() === 'spot'; const sl = Math.min(FM.sl || 0, amt * .95);
   if (!(amt > 0)) { $('#worstBox').innerHTML = '<span class="muted">Enter an amount to see your worst case.</span>'; return; }
   const loss10 = Math.min(amt, amt * lev * 0.10);
   const slPx = sl ? lossToPx(m.px, dir, amt, lev, sl) : 0; const slMove = sl ? sl / (amt * lev) * 100 : 0;
@@ -447,20 +490,25 @@ function renderWorst() {
     <div class="muted" style="font-size:13px;margin-top:6px">${sl ? `We’ll close this trade if you’re down ${rs(sl)} (${esc(m.n)} at ${fpx(slPx)}, a ${slMove.toFixed(1)}% move). <button type="button" class="tip" data-open-safety>Change it?</button>` : `No stop-loss: you could lose the full ${rs(amt)}.`}</div>
     <hr class="hr" style="margin:10px 0">
     <div style="font-size:13px">If ${esc(m.n)} ${dir > 0 ? 'drops' : 'rises'} 10%, you’d lose <b class="num">${rs(loss10)}</b>${sl && loss10 > sl ? `, but your stop-loss closes it at <b class="num">−${rs(sl).replace('−', '')}</b> first` : ''}.</div>
-    <div class="muted" style="font-size:12px;margin-top:4px">${lev > 1 ? `${tip('liq', 'Auto-close price')}: ${fpx(lp)}, a ${(95 / lev).toFixed(1)}% move.` : `At 1x you can never lose more than the ${rs(amt)} you put in.`}</div>`;
+    <div class="muted" style="font-size:12px;margin-top:4px">${sp ? `You own the coins, so there’s no auto-close: the stop-loss sells them for you.` : lev > 1 ? `${tip('liq', 'Auto-close price')}: ${fpx(lp)}, a ${(95 / lev).toFixed(1)}% move.` : `At 1x you can never lose more than the ${rs(amt)} you put in.`}</div>`;
 }
-function feeRowsHTML(amt, lev) {
-  const f = feesFor(amt, lev);
+const r2 = n => '₹' + F2.format(n);
+function feeRowsHTML(amt, lev, sym, prod) {
+  sym = sym || S.sym; const f = feesFor(amt, lev, sym, prod);
   return `<div class="kv"><dt>Trade size${lev > 1 ? ` (${rs(amt)} × ${lev})` : ''}</dt><dd>${rs(f.size)}</dd></div>
-    <div class="kv"><dt>${tip('fee', 'Fee to open + close')}</dt><dd>${F2.format(f.total).replace(/^/, '₹')}</dd></div>
-    <div class="kv"><dt>${tip('funding', 'Funding')} (estimate)</dt><dd>≈ ₹${F2.format(f.funding)}/hour</dd></div>
-    <div class="kv"><dt>${tip('breakeven', 'Move needed to break even')}</dt><dd>${f.be.toFixed(2)}%</dd></div>`;
+    <div class="kv"><dt>${tip('fee', 'Trading fee')} (${f.bp} bp to open + close)</dt><dd>${r2(f.fee)}</dd></div>
+    <div class="kv"><dt>${tip('gst', 'GST')} (18% of fee)</dt><dd>${r2(f.gst)}</dd></div>
+    <div class="kv"><dt><b>Total fees</b></dt><dd><b>${r2(f.total)}</b></dd></div>
+    ${prod === 'spot' ? `<div class="kv"><dt>${tip('tds', 'TDS when you sell')} (1%)</dt><dd>≈ ${r2(f.tds)}</dd></div>` : `<div class="kv"><dt>${tip('funding', 'Funding')} (estimate)</dt><dd>≈ ${r2(f.funding)}/hour</dd></div>`}
+    <div class="kv"><dt>${tip('breakeven', 'Move needed to break even')}</dt><dd>${f.be.toFixed(3)}%</dd></div>
+    <div class="muted" style="font-size:11px;padding-top:2px">Excludes spread, funding and conversion costs.</div>`;
 }
-function renderFees() { $('#feeBox').innerHTML = FM.amt > 0 ? feeRowsHTML(FM.amt, FM.lev) : ''; }
-function renderAICheckSimple() { const r = aiCheck({ sym: S.sym, dir: FM.dir, amt: FM.amt, lev: FM.lev, slLoss: FM.sl }); $('#aiCheck').innerHTML = FM.amt > 0 ? r.html : ''; }
+function renderFees() { $('#feeBox').innerHTML = FM.amt > 0 ? feeRowsHTML(FM.amt, levNow(), S.sym, prodNow()) : ''; }
+function renderAICheckSimple() { const r = aiCheck({ sym: S.sym, dir: dirNow(), amt: FM.amt, lev: levNow(), slLoss: FM.sl }); $('#aiCheck').innerHTML = FM.amt > 0 ? r.html : ''; }
 
 $('#uodForm').addEventListener('click', e => {
   const d = e.target.closest('[data-dir]'); if (d) { FM.dir = +d.dataset.dir; renderSimple(true); }
+  const pr = e.target.closest('[data-prod]'); if (pr) { FM.prod = pr.dataset.prod; if (!FM.slTouched) FM.sl = defSL(S.sym, FM.amt, levNow()); renderSimple(true); }
   const a = e.target.closest('[data-amt]'); if (a) { FM.amt = +a.dataset.amt; if (!FM.slTouched) FM.sl = defSL(S.sym, FM.amt, FM.lev); renderSimple(true); }
   const l = e.target.closest('[data-lev]'); if (l) { FM.lev = +l.dataset.lev; if (!FM.slTouched) FM.sl = defSL(S.sym, FM.amt, FM.lev); renderSimple(true); }
   const f = e.target.closest('[data-fix-lev]'); if (f) { FM.lev = +f.dataset.fixLev; $('#safetyDetails').open = true; renderSimple(true); toast(`Multiplier lowered to ${FM.lev}x.`, { tone: 'green' }); }
@@ -470,16 +518,18 @@ $('#amt').addEventListener('input', e => { FM.amt = num(e.target.value); if (!FM
 $('#slAmt').addEventListener('input', e => { FM.slTouched = true; FM.sl = num(e.target.value); renderWorst(); renderAICheckSimple(); });
 $('#tpAmt').addEventListener('input', e => { FM.tp = num(e.target.value) || ''; });
 $('#rangeSeg').addEventListener('click', e => { const b = e.target.closest('[data-range]'); if (!b) return; S.range = +b.dataset.range; save(); $$('#rangeSeg button').forEach(x => x.setAttribute('aria-pressed', String(x === b))); drawChart($('#sChart')); });
-$('#uodForm').addEventListener('submit', e => { e.preventDefault(); reviewTrade({ sym: S.sym, dir: FM.dir, amt: FM.amt, lev: FM.lev, slLoss: Math.min(FM.sl || 0, FM.amt * .95) || null, tpGain: FM.tp || null, fromSimple: true }); });
+$('#uodForm').addEventListener('submit', e => { e.preventDefault(); reviewTrade({ sym: S.sym, dir: dirNow(), amt: FM.amt, lev: levNow(), prod: prodNow(), slLoss: Math.min(FM.sl || 0, FM.amt * .95) || null, tpGain: FM.tp || null, fromSimple: true }); });
 attachChart($('#sChart'), () => ({ sym: S.sym, range: S.range, lines: positionLines(S.sym, false) }));
 
 function reviewTrade(o, after) {
   const m = MAP[o.sym]; if (!(o.amt > 0)) { toast('Enter an amount above ₹0.', { tone: 'red' }); return; }
-  const f = feesFor(o.amt, o.lev); const r = aiCheck(o);
+  const sp = o.prod === 'spot' && canSpot(o.sym); if (sp) { o.lev = 1; o.dir = 1; }
+  const f = feesFor(o.amt, o.lev, o.sym, sp ? 'spot' : 'perp'); const r = aiCheck(o);
   const night = S.nightLimit && istHour(now()) < 5;
   modal(`<div class="modal__bd stack">
-    <div class="row">${logoHTML(m, true)}<div><h2 style="margin:0">${o.dir > 0 ? '▲ Up' : '▼ Down'} on ${esc(m.n)}</h2><span class="muted num">${S.money === 'practice' ? 'Practice money' : 'Real money'} · ${fpx(m.px)}</span></div></div>
-    <dl style="margin:0"><div class="kv"><dt>You put in</dt><dd>${rs(o.amt)}</dd></div>${feeRowsHTML(o.amt, o.lev)}
+    <div class="row">${logoHTML(m, true)}<div><h2 style="margin:0">${sp ? `Buy ${esc(m.n)} (spot)` : `${o.dir > 0 ? '▲ Up' : '▼ Down'} on ${esc(m.n)}`}</h2><span class="muted num">${S.money === 'practice' ? 'Practice money' : 'Real money'} · ${fpx(m.px)}${sp ? '' : ' · perpetual'}</span></div></div>
+    <div class="note" style="font-size:12px"><b style="color:var(--fg)">What you hold:</b> ${sp ? HOLD.spot(m) : HOLD.perp(m)}</div>
+    <dl style="margin:0"><div class="kv"><dt>You put in</dt><dd>${rs(o.amt)}</dd></div>${feeRowsHTML(o.amt, o.lev, o.sym, sp ? 'spot' : 'perp')}
     <div class="kv"><dt>Stop-loss</dt><dd>${o.slLoss ? 'close at −' + rs(o.slLoss).replace('−', '') : (o.slPx ? fpx(o.slPx) : '<span class="down">Off</span>')}</dd></div>
     ${o.tpGain ? `<div class="kv"><dt>Take-profit</dt><dd>close at +${rs(o.tpGain)}</dd></div>` : ''}
     <div class="kv"><dt><b>Total taken from balance now</b></dt><dd><b>${'₹' + F2.format(o.amt + f.open)}</b></dd></div></dl>
@@ -490,7 +540,7 @@ function reviewTrade(o, after) {
     b.addEventListener('click', e => { const fx = e.target.closest('[data-fix-lev]'); if (fx) { closeModal(); o.lev = +fx.dataset.fixLev; if (o.fromSimple) FM.lev = o.lev; if (o.fromTicket) PT.lev = o.lev; renderView(true); reviewTrade(o, after); } });
     $('#mConfirm', b).onclick = () => {
       const p = openPos(o); closeModal();
-      if (p) { toast(`Trade placed: ${p.dir > 0 ? 'Up' : 'Down'} ${esc(m.n)} · ${rs(p.amt)}${p.slPx ? ` · stop-loss at ${fpx(p.slPx)}` : ''}`, { tone: 'green' }); after && after(p); checkReady(); renderView(true); }
+      if (p) { toast(`Trade placed: ${p.prod === 'spot' ? 'Bought' : p.dir > 0 ? 'Up' : 'Down'} ${esc(m.n)} · ${rs(p.amt)}${p.slPx ? ` · stop-loss at ${fpx(p.slPx)}` : ''}`, { tone: 'green' }); after && after(p); checkReady(); renderView(true); }
     };
   });
 }
@@ -503,7 +553,7 @@ function renderPositions(el, pro) {
   if (!pro && $('#dayPnl')) { $('#dayPnl').textContent = 'Today ' + srs(today); $('#dayPnl').className = 'num ' + cls(today); }
   if (el._key !== key) {
     el._key = key;
-    el.innerHTML = ps.length ? `<table class="table"><thead><tr><th>Market</th><th>Side</th><th class="num">In</th>${pro ? '<th class="num">Lev</th>' : ''}<th class="num">Entry</th><th class="num">Now</th><th class="num">Stop-loss</th>${pro ? '<th class="num">Auto-close</th>' : ''}<th class="num">${tip('pnl', 'P&amp;L')}</th><th></th></tr></thead><tbody>${ps.map(p => { const m = MAP[p.sym]; return `<tr data-id="${p.id}"><td><span class="row">${logoHTML(m)}${m.n}</span></td><td><span class="badge ${p.dir > 0 ? 'badge--green' : 'badge--red'}">${p.dir > 0 ? '▲ Up' : '▼ Down'}</span></td><td class="num">${rs(p.amt)}</td>${pro ? `<td class="num">${p.lev}x</td>` : ''}<td class="num">${fpx(p.entry)}</td><td class="num" data-f="now"></td><td class="num" data-f="sl"></td>${pro ? `<td class="num">${p.lev > 1 ? fpx(liqPx(p)) : '—'}</td>` : ''}<td class="num" data-f="pnl"></td><td><div class="row" style="justify-content:flex-end"><button class="btn btn--ghost btn--sm" data-share="${p.id}">Share</button><button class="btn btn--secondary btn--sm" data-close-pos="${p.id}">Close</button></div></td></tr>`; }).join('')}</tbody></table>`
+    el.innerHTML = ps.length ? `<table class="table"><thead><tr><th>Market</th><th>Side</th><th class="num">In</th>${pro ? '<th class="num">Lev</th>' : ''}<th class="num">Entry</th><th class="num">Now</th><th class="num">Stop-loss</th>${pro ? '<th class="num">Auto-close</th>' : ''}<th class="num">${tip('pnl', 'P&amp;L')}</th><th></th></tr></thead><tbody>${ps.map(p => { const m = MAP[p.sym]; return `<tr data-id="${p.id}"><td><span class="row">${logoHTML(m)}${m.n}</span></td><td>${p.prod === 'spot' ? '<span class="badge badge--blue">Spot · owned</span>' : `<span class="badge ${p.dir > 0 ? 'badge--green' : 'badge--red'}">${p.dir > 0 ? '▲ Up' : '▼ Down'}</span>`}</td><td class="num">${rs(p.amt)}</td>${pro ? `<td class="num">${p.lev}x</td>` : ''}<td class="num">${fpx(p.entry)}</td><td class="num" data-f="now"></td><td class="num" data-f="sl"></td>${pro ? `<td class="num">${p.lev > 1 ? fpx(liqPx(p)) : '—'}</td>` : ''}<td class="num" data-f="pnl"></td><td><div class="row" style="justify-content:flex-end"><button class="btn btn--ghost btn--sm" data-details="${p.id}">Details</button><button class="btn btn--ghost btn--sm" data-share="${p.id}">Share</button><button class="btn btn--secondary btn--sm" data-close-pos="${p.id}">${p.prod === 'spot' ? 'Sell' : 'Close'}</button></div></td></tr>`; }).join('')}</tbody></table>`
       : `<div class="empty"><b>No open trades</b>${S.money === 'practice' ? 'Practice with play money. Nothing here touches your real balance.' : 'Your first real trade will show up here.'}</div>`;
   }
   ps.forEach(p => {
@@ -513,9 +563,34 @@ function renderPositions(el, pro) {
     const pe = tr.querySelector('[data-f="pnl"]'); pe.textContent = `${srs(pl)} (${pct(pl / p.amt * 100)})`; pe.className = 'num ' + cls(pl);
   });
 }
+function showDetails(id) {
+  const open = S.positions.find(p => p.id === id); const t = open || S.closed.find(c => c.id === id); if (!t) return;
+  const m = MAP[t.sym]; const sp = t.prod === 'spot'; const size = t.amt * t.lev; const hrs = ((t.closedAt || now()) - t.opened) / 3600e3;
+  const ex = t.exit ?? m.px; const pl = open ? pnlOf(t) : t.pnl;
+  const row = (k, v) => `<div class="kv"><dt>${k}</dt><dd>${v}</dd></div>`;
+  modal(`<div class="modal__bd stack"><div class="row">${logoHTML(m, true)}<div><h2 style="margin:0">${esc(m.n)} · ${sp ? 'Spot' : 'Perpetual'}</h2><span class="muted" style="font-size:13px">${open ? 'Open' : esc(t.reason || 'Closed')} · ${t.money === 'practice' ? 'practice money' : 'real money'}${t.sample ? ' · sample' : ''}</span></div></div>
+    <div class="note" style="font-size:12px"><b style="color:var(--fg)">What you hold:</b> ${sp ? HOLD.spot(m) : HOLD.perp(m)}</div>
+    <dl style="margin:0">
+      ${row('Side', sp ? 'Buy (spot)' : t.dir > 0 ? 'Up / long' : 'Down / short')}
+      ${row('Opened', fmtTime(t.opened))}
+      ${row('Fill price', fpx(t.entry))}
+      ${row('Reference price at fill', fpx(t.entry) + ' <span class="muted">(mid)</span>')}
+      ${row('Amount in · multiplier', `${rs(t.amt)} · ${t.lev}x`)}
+      ${row('Trade size', rs(size))}
+      ${row(`Fee to open (${feeBp(t.sym, t.prod)} bp + GST)`, r2(t.feesPaid))}
+      ${open ? '' : row('Fee to close (incl. GST)', r2(t.fees - t.feesPaid))}
+      ${row('of which GST (18%)', r2((open ? t.feesPaid : t.fees) * GST / (1 + GST)))}
+      ${sp ? (open ? row('TDS when you sell (1%)', '≈ ' + r2(size * ex / t.entry * TDS_SPOT)) : row('TDS deducted (1% of sale)', r2(t.tds || 0))) : row('Funding (estimate)', '≈ ' + r2(size * FUND_H * hrs))}
+      ${!sp && t.lev > 1 ? row(tip('liq', 'Auto-close price'), fpx(liqPx(t))) : ''}
+      ${open ? row('Now', fpx(m.px)) : row('Exit price', fpx(ex)) + row('Closed', fmtTime(t.closedAt))}
+      ${row(open ? 'P&amp;L now (before closing fee)' : 'P&amp;L after fees', `<span class="${cls(pl)}">${srs(pl)}</span>`)}
+      ${row('Counterparty', sp ? 'Custody: pooled, entitlement recorded to you' : 'Bharat Liquid Private Limited')}
+    </dl></div><div class="modal__ft"><button class="btn" data-close>Done</button></div>`);
+}
 document.addEventListener('click', e => {
+  const dt = e.target.closest('[data-details]'); if (dt) showDetails(dt.dataset.details);
   const c = e.target.closest('[data-close-pos]');
-  if (c) { const p = S.positions.find(x => x.id === c.dataset.closePos); if (p) { const r = closePos(p, 'Closed'); toast(`Closed ${MAP[p.sym].n}: ${srs(r.pnl)} after fees.`, { tone: r.pnl >= 0 ? 'green' : 'red', action: r.pnl > 0 ? ['Share', () => { S.shareId = r.id; go('rewards'); }] : null }); checkReady(); renderView(true); } }
+  if (c) { const p = S.positions.find(x => x.id === c.dataset.closePos); if (p) { const r = closePos(p, 'Closed'); toast(`${p.prod === 'spot' ? 'Sold' : 'Closed'} ${MAP[p.sym].n}: ${srs(r.pnl)} after fees${r.tds ? `, TDS ${r2(r.tds)} deducted` : ''}.`, { tone: r.pnl >= 0 ? 'green' : 'red', action: r.pnl > 0 ? ['Share', () => { S.shareId = r.id; go('rewards'); }] : null }); checkReady(); renderView(true); } }
   const s = e.target.closest('[data-share]'); if (s) { S.shareId = s.dataset.share; go('rewards'); }
   if (e.target.closest('[data-share-last]')) { const l = [...mine(S.closed)].reverse().find(c => !c.sample) || mine(S.positions)[0] || mine(S.closed).slice(-1)[0]; S.shareId = l && l.id; go('rewards'); }
 });
@@ -597,7 +672,7 @@ function bindTicket() {
   const upd = () => {
     $('[data-levlbl]', f).textContent = PT.lev + 'x';
     $$('[data-tdir]', f).forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.tdir === PT.dir)));
-    $('[data-tfees]', f).innerHTML = PT.amt > 0 ? feeRowsHTML(PT.amt, PT.lev) : '';
+    $('[data-tfees]', f).innerHTML = PT.amt > 0 ? feeRowsHTML(PT.amt, PT.lev, PT.sym, 'perp') : '';
     $('[data-tai]', f).innerHTML = PT.amt > 0 ? aiCheck({ sym: PT.sym, dir: PT.dir, amt: PT.amt, lev: PT.lev, slLoss: PT.sl }).html : '';
     $('[data-tsubmit]', f).textContent = `${PT.type === 'Market' ? 'Place' : 'Start'} ${PT.type === 'Chase' ? 'limit chase' : PT.type.toLowerCase()} · ${PT.dir > 0 ? 'Buy' : 'Sell'} ${MAP[PT.sym].s}`;
     $('[data-tsubmit]', f).className = 'btn btn--block ' + (PT.dir > 0 ? 'btn--green' : 'btn--danger');
@@ -662,7 +737,7 @@ function tickAlgos() {
   for (const a of S.algos) {
     if (a.status !== 'running') continue; const m = MAP[a.sym];
     if (a.type === 'TWAP' && now() >= a.next) {
-      const slice = Math.round(a.amt / a.slices); const fee = slice * a.lev * FEE;
+      const slice = Math.round(a.amt / a.slices); const fee = execFee(slice * a.lev, a.sym);
       if (S.bal[a.money] < slice + fee) { a.status = 'stopped'; toast('TWAP stopped: not enough balance.', { tone: 'red' }); continue; }
       let p = S.positions.find(x => x.id === a.posId);
       if (!p) { p = openPos({ sym: a.sym, dir: a.dir, amt: slice, lev: a.lev, money: a.money, src: 'TWAP' }); a.posId = p && p.id; }
@@ -673,7 +748,7 @@ function tickAlgos() {
     }
     if (a.type === 'Chase') {
       a.tries++; const bid = m.px * (1 - a.dir * 0.0002); a.px = bid;
-      if (Math.random() < .3 || a.tries > 20) { a.status = 'done'; const p = openPos({ sym: a.sym, dir: a.dir, amt: a.amt, lev: a.lev, entry: bid, slLoss: a.slLoss, tpGain: a.tpGain, money: a.money, src: 'Chase' }); if (p) notify(`Limit chase filled at ${fpx(bid)} after ${a.tries} re-prices. Saved ≈ ${rs(a.amt * a.lev * 0.0002)} vs a market order.`, { tone: 'green', ch: 'App' }); }
+      if (Math.random() < .3 || a.tries > 20) { a.status = 'done'; const p = openPos({ sym: a.sym, dir: a.dir, amt: a.amt, lev: a.lev, entry: bid, slLoss: a.slLoss, tpGain: a.tpGain, money: a.money, src: 'Chase' }); if (p) notify(`Limit chase filled at ${fpx(bid)} after ${a.tries} re-prices. Saved ≈ ${rs(a.amt * a.lev * 0.0002)} in spread vs a market order.`, { tone: 'green', ch: 'App' }); }
     }
   }
 }
@@ -876,7 +951,7 @@ function renderOnb() {
       <div class="row"><button class="btn" data-onb="addmore">Add more via UPI</button><button class="btn btn--secondary" data-goto="trade">Go to Trade</button><button class="btn btn--ghost" data-onb="restart">Run the flow again</button></div></div>`;
     return;
   }
-  const m = MAP.NVDA;
+  const m = MAP.BTC;
   const steps = [
     () => `<div class="card__bd stack"><h2 style="margin:0;font-size:20px">Start with your mobile number</h2>
       <div class="field"><label class="label" for="oPhone">Mobile number</label><div class="input-group"><span class="prefix">+91</span><input class="input num" id="oPhone" inputmode="numeric" maxlength="10" placeholder="98765 43210" style="padding-left:44px" value="${esc(O.phone)}"></div></div>
@@ -897,14 +972,14 @@ function renderOnb() {
       <div id="payState"></div>
       <button class="btn btn--lg" data-onb="pay">Pay ₹${F0.format(O.amount)} with ${O.app}</button></div>`,
     () => `<div class="card__bd stack"><h2 style="margin:0;font-size:20px">Your first trade</h2>
-      <p class="uod__q" style="font-size:20px">Will NVIDIA go up or down?</p><div class="muted num">${fpx(m.px)} · <span class="${cls(chg(m))}">${pct(chg(m), 2)} today</span></div>
+      <p class="uod__q" style="font-size:20px">Will Bitcoin go up or down?</p><div class="muted num">${fpx(m.px)} · <span class="${cls(chg(m))}">${pct(chg(m), 2)} today</span></div>
       <div class="uod__dir"><button type="button" class="dir-btn dir-btn--up" data-odir="1" aria-pressed="${O.tdir === 1}">▲ Up</button><button type="button" class="dir-btn dir-btn--down" data-odir="-1" aria-pressed="${O.tdir === -1}">▼ Down</button></div>
       <div class="chips">${[100, 250, 400].map(v => `<button type="button" class="chip" data-otamt="${v}" aria-pressed="${O.tamt === v}">₹${v}</button>`).join('')}</div>
-      <div class="worst"><div class="label">Most you can lose</div><div class="worst__big">${rs(defSL('NVDA', O.tamt, 1))}</div><div class="muted" style="font-size:13px">Stop-loss is on: we’ll close it if you’re down ${rs(defSL('NVDA', O.tamt, 1))}. Fee to open and close: ₹${F2.format(O.tamt * FEE * 2)}.</div></div>
+      <div class="worst"><div class="label">Most you can lose</div><div class="worst__big">${rs(defSL('BTC', O.tamt, 1))}</div><div class="muted" style="font-size:13px">Stop-loss is on: we’ll close it if you’re down ${rs(defSL('BTC', O.tamt, 1))}. Fees to open and close, incl. GST: ${r2(feesFor(O.tamt, 1, 'BTC').total)}.</div></div>
       <button class="btn btn--lg ${O.tdir > 0 ? 'btn--green' : 'btn--danger'}" data-onb="trade">Place ${rs(O.tamt)} trade</button>
       <button class="btn btn--ghost" data-onb="skiptrade">Skip for now</button></div>`,
     () => `<div class="card__bd stack" style="text-align:center"><div style="font-size:40px">🎉</div><h2 style="margin:0;font-size:24px;letter-spacing:-.6px">You went from sign-up to ${O.tradeDone ? 'first trade' : 'funded account'} in ${elapsed()}</h2>
-      <p class="muted" style="margin:0">${O.tradeDone ? 'Your NVIDIA trade is live with a stop-loss.' : 'Your account is funded.'} Want to learn first? Practice mode gives you ₹1,00,000 in play money.</p>
+      <p class="muted" style="margin:0">${O.tradeDone ? 'Your Bitcoin trade is live with a stop-loss.' : 'Your account is funded.'} Want to learn first? Practice mode gives you ₹1,00,000 in play money.</p>
       <div class="row" style="justify-content:center;flex-wrap:wrap"><button class="btn" data-onb="seetrade">See my trade</button><button class="btn btn--secondary" data-onb="practice">Try practice mode</button></div></div>`,
   ];
   c.innerHTML = steps[O.step]();
@@ -948,7 +1023,7 @@ $('#onbCard').addEventListener('click', e => {
       O.step = 3; O.tamt = Math.min(O.tamt, Math.floor(O.amount * .8)); renderOnb(); renderHeader();
     }, 1300);
   }
-  if (act === 'trade') { const p = openPos({ sym: 'NVDA', dir: O.tdir, amt: O.tamt, lev: 1, slLoss: defSL('NVDA', O.tamt, 1), money: 'real', src: 'onboarding' }); if (p) { O.tradeDone = true; O.tEnd = now(); O.step = 4; renderOnb(); } }
+  if (act === 'trade') { const p = openPos({ sym: 'BTC', dir: O.tdir, amt: O.tamt, lev: 1, slLoss: defSL('BTC', O.tamt, 1), money: 'real', src: 'onboarding' }); if (p) { O.tradeDone = true; O.tEnd = now(); O.step = 4; renderOnb(); } }
   if (act === 'skiptrade') { O.tEnd = now(); O.step = 4; renderOnb(); }
   if (act === 'seetrade') { O.step = 0; S.money = 'practice'; setMoney('real'); go('trade', 'simple'); }
   if (act === 'practice') { O.step = 0; setMoney('practice'); go('trade', 'simple'); }
@@ -1130,23 +1205,44 @@ function renderLeague(full) {
 /* ------------------------------------------------------------------ TRUST (#3) & ALERTS (#9) */
 function fyOf(t) { const d = new Date(t + 5.5 * 3600e3); const y = d.getUTCMonth() >= 3 ? d.getUTCFullYear() : d.getUTCFullYear() - 1; return y; }
 function renderTrust(full) {
-  const realPos = S.positions.filter(p => p.money === 'real'); const inPos = realPos.reduce((s, p) => s + p.amt + pnlOf(p), 0);
+  const realPos = S.positions.filter(p => p.money === 'real');
+  const inPerp = realPos.filter(p => p.prod !== 'spot').reduce((s, p) => s + p.amt + pnlOf(p), 0);
+  const inSpot = realPos.filter(p => p.prod === 'spot').reduce((s, p) => s + p.amt + pnlOf(p), 0);
   const dep = (S.deposits || []).reduce((s, d) => s + d.amt, 0);
+  const paid = S.withdrawals.filter(w => w.status === 'Paid').reduce((s, w) => s + w.amt, 0);
+  $('#tbTitle').textContent = S.user ? 'Verified account' : 'Not verified yet';
+  $('#tbSub').textContent = S.user ? 'KYC done · bank linked' : 'Finish setup to trade real money';
   $('#flow').innerHTML = [
-    ['1 · Your bank', S.user ? `${esc(S.user.bank)} · KYC-verified` : 'Linked during sign-up', S.user ? rs(dep) + ' added' : '—', 'In via UPI, in rupees'],
-    ['2 · UPI', 'Instant, from your own account', '', 'No foreign remittance on your side'],
-    ['3 · BL client account', 'Held separately from company money (partner bank: placeholder)', rs(S.bal.real) + ' free', 'Available to trade or withdraw'],
-    ['4 · In trades', 'Margin on the trading venue (built on Hyperliquid)', rs(inPos), `${realPos.length} open trade${realPos.length === 1 ? '' : 's'}`],
-    ['5 · Back to your bank', 'Withdrawals only go to the KYC-verified account', '', 'Same account as step 1'],
+    ['1 · Your bank', S.user ? `${esc(S.user.bank)} · KYC-verified` : 'Linked during sign-up', S.user ? rs(dep) + ' added' : '—', 'Money comes in by UPI, in rupees'],
+    ['2 · Your INR balance', 'Held with BL’s banking partner in India and recorded in your own ledger', rs(S.bal.real) + ' free', 'Available to trade or withdraw'],
+    ['3 · Perpetuals', 'An INR claim against Bharat Liquid Private Limited', rs(inPerp), `${realPos.filter(p => p.prod !== 'spot').length} open · settled in ₹`],
+    ['4 · Crypto you own', 'Spot coins in pooled custody, recorded in your name', rs(inSpot), 'Sell any time to get ₹ back'],
+    ['5 · Back to your bank', 'Paid only to the KYC-verified account from step 1', paid ? rs(paid) + ' paid out' : '', 'No foreign remittance on your side'],
   ].map(([h, d, v, s]) => `<div class="flow__node"><b>${h}</b><span class="muted">${d}</span>${v ? `<span class="num">${v}</span>` : ''}<div class="muted" style="font-size:12px;margin-top:6px">${s}</div></div>`).join('');
+  renderWithdraw();
   if (!full) return;
+  $('#holdTable').innerHTML = `<table class="table"><thead><tr><th>Product</th><th>What you hold</th><th>Settled in</th></tr></thead><tbody>
+    <tr><td><b>Crypto perpetuals</b><div class="muted">BTC, ETH, SOL</div></td><td style="white-space:normal">An INR contract with Bharat Liquid Private Limited that follows the price. No coins.</td><td>₹</td></tr>
+    <tr><td><b>US stock &amp; index perpetuals</b><div class="muted">NVDA, TSLA, US 500…</div></td><td style="white-space:normal">An INR cash-settled contract linked to a US share or index. Price exposure only: no shares, votes or dividends.</td><td>₹</td></tr>
+    <tr><td><b>Commodity perpetuals</b><div class="muted">Gold, Silver</div></td><td style="white-space:normal">An INR contract linked to the metal price. No metal.</td><td>₹</td></tr>
+    <tr><td><b>Crypto spot</b><div class="muted">BTC, ETH, SOL</div></td><td style="white-space:normal">The coins themselves, in pooled custody with your share recorded in your name.</td><td>₹ when you sell</td></tr>
+  </tbody></table>`;
+  $('#risks').innerHTML = [
+    'For perpetuals, Bharat Liquid Private Limited is your counterparty. Your balance is a claim against BL, so getting paid depends on BL.',
+    'These contracts aren’t traded on a recognised Indian stock exchange, so exchange investor protections don’t apply.',
+    'Your balance is recorded separately in BL’s books, but that on its own isn’t a trust or escrow and doesn’t protect it if BL becomes insolvent.',
+    'Crypto you own sits in pooled custody, which carries custody and insolvency risks.',
+    'A multiplier magnifies losses. A trade can be closed automatically when your margin runs out.',
+    'US stock and index contracts trade 24/7. When the US market is closed, prices follow BL’s reference-price rules and can jump at the open.',
+  ].map(t => `<div class="check"><span class="check__i" style="background:var(--amber-bg);color:var(--amber)">!</span><div>${t}</div></div>`).join('');
   $('#compliance').innerHTML = [
     [!!S.user, 'KYC complete (PAN + Aadhaar e-KYC)', S.user ? `PAN ${esc(S.user.pan)}` : 'Finish onboarding to verify'],
-    [!!S.user, 'Bank account verified', S.user ? `${esc(S.user.bank)} via UPI` : '—'],
-    [true, 'Client money held separately', 'Placeholder until partner bank is named'],
-    [true, 'Fees shown before every trade', '0.1% to open, 0.1% to close'],
-    [true, 'Yearly tax report', 'Ready to download below'],
-    [true, 'Risk warnings in Simple mode', 'Stop-loss on by default, multiplier starts at 1x'],
+    [!!S.user, 'Bank account verified', S.user ? `${esc(S.user.bank)} via UPI · withdrawals only go here` : '—'],
+    [false, 'FIU-IND registration', 'In progress (pre-launch)'],
+    [true, 'Every fee shown before you trade, with 18% GST', 'Crypto perps 5.5 bp, US stock perps 2.9 bp, index and commodity perps 1.9 bp per trade'],
+    [true, 'Separate records for your INR balance and the crypto you own', 'BL’s own hedge is kept apart from both'],
+    [true, 'Tax report splits perpetuals and crypto spot', 'GST paid and 1% TDS on crypto sales shown'],
+    [false, 'Customer terms', 'Reference price, INR conversion, funding and auto-close rules: being finalised'],
   ].map(([ok, t, s]) => `<div class="check"><span class="check__i ${ok ? '' : 'check__i--pending'}">${ok ? '✓' : '·'}</span><div><div>${t}</div><div class="muted" style="font-size:12px">${s}</div></div></div>`).join('');
   const fy = fyOf(now()); const sel = $('#fySel'); const cur = +sel.value || fy;
   sel.innerHTML = [fy, fy - 1].map(y => `<option value="${y}" ${y === cur ? 'selected' : ''}>FY ${y}–${String(y + 1).slice(2)}</option>`).join('');
@@ -1154,26 +1250,59 @@ function renderTrust(full) {
   $$('#alSym').forEach(s => { if (!s.children.length) s.innerHTML = MK.map(m => `<option value="${m.s}">${m.n}</option>`).join(''); });
   renderAlerts(); renderPhone();
 }
+
+/* ------------------------------------------------------------------ Withdrawals (dependable INR payouts) */
+const WD = { amt: '' };
+function renderWithdraw() {
+  const box = $('#wdBox'); if (!box) return;
+  $('#wdBank').textContent = S.user ? S.user.bank : 'No bank linked';
+  const key = S.withdrawals.map(w => w.id + w.status).join() + (S.user ? 1 : 0) + Math.round(S.bal.real);
+  if (box._k === key) return; box._k = key;
+  if (!S.user) { box.innerHTML = `<div class="empty"><b>Link your bank first</b>Withdrawals go only to the bank account that passes KYC.<div style="margin-top:12px"><button class="btn btn--sm" data-goto="onboard">Get started</button></div></div>`; return; }
+  const hist = [...S.withdrawals].reverse().slice(0, 5);
+  box.innerHTML = `<div class="row row--between"><span class="label">Available to withdraw</span><b class="num">${rs(S.bal.real)}</b></div>
+    <form class="row" id="wdForm"><div class="input-group" style="flex:1"><span class="prefix">₹</span><input class="input num" id="wdAmt" inputmode="numeric" placeholder="Amount" value="${esc(WD.amt)}"></div><button class="btn" type="submit">Withdraw</button></form>
+    <div class="chips"><button type="button" class="chip" data-wd="500">₹500</button><button type="button" class="chip" data-wd="1000">₹1,000</button><button type="button" class="chip" data-wd="all">All</button></div>
+    <div class="muted" style="font-size:12px">Paid to ${esc(S.user.bank)} over IMPS. Money in open trades has to be closed first. Timings here are simulated.</div>
+    ${hist.length ? `<div class="label">Recent withdrawals</div>` + hist.map(w => `<div class="algo"><div class="row row--between"><span class="num">${rs(w.amt)} · ${fmtTime(w.t)}</span><span class="badge ${w.status === 'Paid' ? 'badge--green' : 'badge--blue'}">${w.status}</span></div>
+      <div class="row" style="gap:6px;font-size:12px">${['Requested', 'Processing', 'Paid'].map((st, i) => `<span class="${['Requested', 'Processing', 'Paid'].indexOf(w.status) >= i ? '' : 'muted'}">${['Requested', 'Processing', 'Paid'].indexOf(w.status) >= i ? '●' : '○'} ${st}</span>`).join('<span class="muted">—</span>')}${w.ref ? `<span class="muted" style="margin-left:auto">UTR ${w.ref}</span>` : ''}</div></div>`).join('') : ''}`;
+  $('#wdAmt').oninput = e => { WD.amt = e.target.value; };
+  $('#wdForm').onsubmit = e => { e.preventDefault(); requestWithdraw(num($('#wdAmt').value)); };
+}
+function requestWithdraw(amt) {
+  amt = Math.floor(amt);
+  if (!(amt >= 100)) return toast('Minimum withdrawal is ₹100.', { tone: 'red' });
+  if (amt > S.bal.real) return toast(`You can withdraw up to ${rs(S.bal.real)}. Close trades to free up more.`, { tone: 'red' });
+  S.bal.real -= amt; const w = { id: uid(), amt, t: now(), status: 'Requested' }; S.withdrawals.push(w); WD.amt = ''; save();
+  toast(`Withdrawal of ${rs(amt)} requested to ${esc(S.user.bank)}.`, { tone: 'blue' }); renderView(true);
+  setTimeout(() => { w.status = 'Processing'; save(); if (S.view === 'trust') renderWithdraw(); }, 1500);
+  setTimeout(() => { w.status = 'Paid'; w.ref = String(Math.floor(1e11 + Math.random() * 9e11)); save(); notify(`${rs(amt)} paid to ${esc(S.user.bank)}.`, { tone: 'green', ch: 'App' }); if (S.view === 'trust') renderView(true); renderHeader(); }, 5000);
+}
+document.addEventListener('click', e => { const c = e.target.closest('[data-wd]'); if (!c) return; const v = c.dataset.wd === 'all' ? Math.floor(S.bal.real) : +c.dataset.wd; WD.amt = F0.format(v); const i = $('#wdAmt'); if (i) i.value = WD.amt; });
+
 const taxTrades = () => { const y = +$('#fySel').value || fyOf(now()); return S.closed.filter(c => c.money === 'real' && fyOf(c.closedAt) === y); };
+const taxGroup = c => (c.prod === 'spot' ? 'Crypto spot (VDA)' : { 'Crypto': 'Crypto perpetuals', 'US stock': 'US stock perpetuals', 'Index': 'Index perpetuals', 'Commodity': 'Commodity perpetuals' }[MAP[c.sym].k]);
+const gstOf = c => c.gst ?? c.fees * GST / (1 + GST);
 function renderTax() {
   const ts = taxTrades(); const box = $('#taxBox');
   if (!ts.length) { box.innerHTML = `<div class="empty"><b>No real-money trades in this year</b>Your report fills in as you trade. <div style="margin-top:12px"><button class="btn btn--secondary btn--sm" id="taxSample">Show with sample trades</button></div></div>`; $('#taxSample').onclick = addTaxSample; return; }
-  const by = {}; ts.forEach(c => { const k = MAP[c.sym].k; (by[k] = by[k] || { n: 0, turn: 0, gain: 0, loss: 0, fees: 0 }); const b = by[k]; b.n++; b.turn += c.amt * c.lev * (1 + c.exit / c.entry); if (c.gross >= 0) b.gain += c.gross; else b.loss += c.gross; b.fees += c.fees; });
-  const tot = Object.values(by).reduce((a, b) => ({ n: a.n + b.n, turn: a.turn + b.turn, gain: a.gain + b.gain, loss: a.loss + b.loss, fees: a.fees + b.fees }), { n: 0, turn: 0, gain: 0, loss: 0, fees: 0 });
-  box.innerHTML = `${ts.some(c => c.sample) ? '<div class="note" style="margin-bottom:12px">Includes sample trades.</div>' : ''}<div class="table-wrap"><table class="table"><thead><tr><th>Market type</th><th class="num">Trades</th><th class="num">Turnover</th><th class="num">Profit</th><th class="num">Loss</th><th class="num">Fees</th></tr></thead><tbody>
-    ${Object.entries(by).map(([k, b]) => `<tr><td>${k}</td><td class="num">${b.n}</td><td class="num">${rs(b.turn)}</td><td class="num up">${rs(b.gain)}</td><td class="num down">${rs(b.loss)}</td><td class="num">${rs(b.fees)}</td></tr>`).join('')}
-    <tr><td><b>Total</b></td><td class="num"><b>${tot.n}</b></td><td class="num"><b>${rs(tot.turn)}</b></td><td class="num up"><b>${rs(tot.gain)}</b></td><td class="num down"><b>${rs(tot.loss)}</b></td><td class="num"><b>${rs(tot.fees)}</b></td></tr></tbody></table></div>
+  const by = {}; ts.forEach(c => { const k = taxGroup(c); (by[k] = by[k] || { n: 0, turn: 0, gain: 0, loss: 0, fees: 0, gst: 0, tds: 0 }); const b = by[k]; b.n++; b.turn += c.amt * c.lev * (1 + c.exit / c.entry); if (c.gross >= 0) b.gain += c.gross; else b.loss += c.gross; b.fees += c.fees; b.gst += gstOf(c); b.tds += c.tds || 0; });
+  const tot = Object.values(by).reduce((a, b) => { Object.keys(a).forEach(k => { a[k] += b[k]; }); return a; }, { n: 0, turn: 0, gain: 0, loss: 0, fees: 0, gst: 0, tds: 0 });
+  const tr = (k, b, bold) => { const w = x => bold ? `<b>${x}</b>` : x; return `<tr><td>${w(k)}</td><td class="num">${w(b.n)}</td><td class="num">${w(rs(b.turn))}</td><td class="num up">${w(rs(b.gain))}</td><td class="num down">${w(rs(b.loss))}</td><td class="num">${w(rs(b.fees))}</td><td class="num">${w(rs(b.gst))}</td><td class="num">${w(b.tds ? rs(b.tds) : '—')}</td></tr>`; };
+  box.innerHTML = `${ts.some(c => c.sample) ? '<div class="note" style="margin-bottom:12px">Includes sample trades.</div>' : ''}<div class="table-wrap"><table class="table"><thead><tr><th>Product</th><th class="num">Trades</th><th class="num">Turnover</th><th class="num">Profit</th><th class="num">Loss</th><th class="num">Fees</th><th class="num">of which GST</th><th class="num">TDS</th></tr></thead><tbody>
+    ${Object.entries(by).map(([k, b]) => tr(k, b)).join('')}${tr('Total', tot, true)}</tbody></table></div>
     <div class="row row--between" style="margin-top:12px"><span class="muted" style="font-size:13px">Net after fees</span><b class="num ${cls(tot.gain + tot.loss - tot.fees)}">${srs(tot.gain + tot.loss - tot.fees)}</b></div>
-    <p class="muted" style="font-size:12px;margin:8px 0 0">Totals are grouped by market type because they may be taxed differently. Your CA decides the treatment.</p>`;
+    <p class="muted" style="font-size:12px;margin:8px 0 0">Perpetuals and crypto you own are reported separately because they may be taxed differently. TDS deducted on crypto sales counts towards your income tax. Your CA decides the treatment.</p>`;
 }
 function addTaxSample() {
   const y = +$('#fySel').value || fyOf(now()); const start = Date.UTC(y, 3, 2); const end = Math.min(now(), Date.UTC(y + 1, 2, 30));
-  for (let i = 0; i < 14; i++) { const m = MK[i % MK.length]; const amt = [2000, 5000, 1000, 3000][i % 4]; const lev = [1, 2, 1, 3][i % 4]; const mv = ((i * 29 % 13) - 5) / 100; const entry = m.px * (0.9 + (i % 5) / 20); const exit = entry * (1 + mv); const t = start + (end - start) * (i + .5) / 14; const gross = Math.max(-amt, amt * lev * mv); const fees = amt * lev * FEE * 2;
-    S.closed.push({ id: uid(), sym: m.s, dir: 1, amt, lev, entry, exit, opened: t - 3600e3, closedAt: t, gross, fees, pnl: gross - fees, money: 'real', sample: true, reason: 'Closed' }); }
+  for (let i = 0; i < 14; i++) { const m = MK[i % MK.length]; const amt = [2000, 5000, 1000, 3000][i % 4]; const lev = [1, 2, 1, 3][i % 4]; const mv = ((i * 29 % 13) - 5) / 100; const entry = m.px * (0.9 + (i % 5) / 20); const exit = entry * (1 + mv); const t = start + (end - start) * (i + .5) / 14; const gross = Math.max(-amt, amt * lev * mv); const fees = execFee(amt * lev, m.s) + execFee(amt * lev * (1 + mv), m.s);
+    const spot = m.k === 'Crypto' && i % 2 === 0; const L = spot ? 1 : lev; const g2 = spot ? Math.max(-amt, amt * mv) : gross; const f2 = spot ? execFee(amt, m.s, 'spot') + execFee(amt * (1 + mv), m.s, 'spot') : fees;
+    S.closed.push({ id: uid(), sym: m.s, dir: 1, prod: spot ? 'spot' : 'perp', amt, lev: L, entry, exit, opened: t - 3600e3, closedAt: t, gross: g2, fees: f2, gst: f2 * GST / (1 + GST), tds: spot ? amt * (1 + mv) * TDS_SPOT : 0, pnl: g2 - f2, money: 'real', sample: true, reason: 'Closed' }); }
   save(); renderTax();
 }
 $('#fySel').onchange = renderTax;
-function taxRows() { return taxTrades().sort((a, b) => a.closedAt - b.closedAt).map(c => ({ date: new Date(c.closedAt).toLocaleDateString('en-IN'), market: MAP[c.sym].n, type: MAP[c.sym].k, side: c.dir > 0 ? 'Long' : 'Short', amount: Math.round(c.amt), lev: c.lev, entry: c.entry.toFixed(2), exit: c.exit.toFixed(2), gross: c.gross.toFixed(2), fees: c.fees.toFixed(2), net: c.pnl.toFixed(2), sample: c.sample ? 'sample' : '' })); }
+function taxRows() { return taxTrades().sort((a, b) => a.closedAt - b.closedAt).map(c => ({ date: new Date(c.closedAt).toLocaleDateString('en-IN'), market: MAP[c.sym].n, product: taxGroup(c), side: c.prod === 'spot' ? 'Buy/Sell' : c.dir > 0 ? 'Long' : 'Short', amount: Math.round(c.amt), lev: c.lev, entry: c.entry.toFixed(2), exit: c.exit.toFixed(2), gross: c.gross.toFixed(2), fees_incl_gst: c.fees.toFixed(2), gst: gstOf(c).toFixed(2), tds: (c.tds || 0).toFixed(2), net: c.pnl.toFixed(2), sample: c.sample ? 'sample' : '' })); }
 $('#taxCsv').onclick = () => { const r = taxRows(); if (!r.length) return toast('No trades in this year yet.'); const csv = [Object.keys(r[0]).join(','), ...r.map(x => Object.values(x).map(v => `"${String(v).replace(/"/g, '""')}"`).join(','))].join('\n'); const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' })); a.download = `bharatliquid-tax-FY${$('#fySel').value}.csv`; a.click(); };
 $('#taxPdf').onclick = () => {
   const r = taxRows(); if (!r.length) return toast('No trades in this year yet.');
@@ -1236,7 +1365,7 @@ function tick() {
   pnlSeries.push(v); if (pnlSeries.length > 900) pnlSeries.shift();
   if (S.view === 'rewards') tickCountdowns();
   if (document.hidden) return;
-  if (S.view === 'onboard') { $('#onbTimer').innerHTML = `<span class="timer">${elapsed()}</span>`; if (O.step === 3 && ticks % 2 === 0) { /* live price */ const el = $('#onbCard .muted.num'); if (el) el.innerHTML = `${fpx(MAP.NVDA.px)} · <span class="${cls(chg(MAP.NVDA))}">${pct(chg(MAP.NVDA), 2)} today</span>`; } renderHeader(); return; }
+  if (S.view === 'onboard') { $('#onbTimer').innerHTML = `<span class="timer">${elapsed()}</span>`; if (O.step === 3 && ticks % 2 === 0) { /* live price */ const el = $('#onbCard .muted.num'); if (el) el.innerHTML = `${fpx(MAP.BTC.px)} · <span class="${cls(chg(MAP.BTC))}">${pct(chg(MAP.BTC), 2)} today</span>`; } renderHeader(); return; }
   if (S.view === 'rewards' && ticks % 5) { renderHeader(); return; }
   if (S.view === 'trust' && ticks % 2) { renderHeader(); return; }
   renderView(false);
