@@ -1,0 +1,333 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BharatLiquid · App prototype</title>
+  <meta name="description" content="Working prototype of the BharatLiquid app: Simple and Pro modes, practice money, safety on by default, AI checks and rupee-first trading.">
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <script>try{var t=localStorage.getItem('blw-theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');document.documentElement.dataset.theme=t}catch(e){}</script>
+</head>
+<body>
+<header class="hdr">
+  <div class="hdr__top">
+    <a class="brand" href="../" aria-label="BharatLiquid site"><img src="../assets/bl-logo.svg" alt="BharatLiquid" width="126" height="22"></a>
+    <span class="crumb-sep hide-sm" aria-hidden="true">/</span>
+    <span class="crumb hide-sm">App prototype <span class="badge badge--outline">wapp00</span></span>
+    <div class="hdr__spacer"></div>
+    <div class="hdr__right">
+      <div class="seg seg--sm" role="group" aria-label="Money mode">
+        <button type="button" data-money="practice" aria-pressed="true">Practice ₹</button>
+        <button type="button" data-money="real" aria-pressed="false">Real ₹</button>
+      </div>
+      <span class="num hide-sm" id="hdrBalance" title="Available balance">₹0</span>
+      <button class="btn btn--secondary btn--sm hide-sm" type="button" id="openCmd" aria-label="Open command bar">Search or type a trade <kbd>/</kbd></button>
+      <button class="btn btn--ghost btn--sm icon-btn" type="button" id="themeBtn" aria-label="Toggle dark mode"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="6.25" stroke="currentColor" stroke-width="1.5"/><path d="M8 1.75a6.25 6.25 0 0 1 0 12.5z" fill="currentColor"/></svg></button>
+    </div>
+  </div>
+  <nav class="tabs" role="tablist" aria-label="Sections">
+    <button class="tab" role="tab" data-view="overview" aria-selected="true">Overview <kbd class="hide-sm">1</kbd></button>
+    <button class="tab" role="tab" data-view="onboard">Get started <kbd class="hide-sm">2</kbd></button>
+    <button class="tab" role="tab" data-view="trade">Trade <kbd class="hide-sm">3</kbd></button>
+    <button class="tab" role="tab" data-view="ai">AI <kbd class="hide-sm">4</kbd></button>
+    <button class="tab" role="tab" data-view="rewards">Rewards <kbd class="hide-sm">5</kbd></button>
+    <button class="tab" role="tab" data-view="trust">Trust &amp; alerts <kbd class="hide-sm">6</kbd></button>
+  </nav>
+</header>
+<div class="mode-banner" id="practiceBanner"><span class="dot" style="background:currentColor"></span> Practice mode: trades use play money. Nothing here touches your real balance.</div>
+
+<main>
+<!-- ================= OVERVIEW ================= -->
+<section class="view" id="view-overview" aria-label="Overview">
+  <div class="card hero-card">
+    <div>
+      <span class="badge badge--blue">Feature plan · 25 features · working prototype</span>
+      <h2>Where Indians learn to trade global markets safely.</h2>
+      <p>Mochatrade is a terminal for traders. BharatLiquid starts people in Simple mode with practice money, a stop-loss on by default and the worst case shown in rupees. Pro mode is there when they're ready.</p>
+      <div class="row" style="flex-wrap:wrap">
+        <button class="btn btn--lg" data-goto="onboard">Try the 1-minute onboarding</button>
+        <button class="btn btn--secondary btn--lg" data-goto="trade">Open the app</button>
+      </div>
+    </div>
+    <div class="card" style="padding:4px 20px">
+      <div class="vs">
+        <div class="vs__row"><span class="muted"></span><b>Mochatrade</b><b>BharatLiquid</b></div>
+        <div class="vs__row"><span class="muted">Built for</span><span>Experienced traders</span><span>First-time global traders</span></div>
+        <div class="vs__row"><span class="muted">Leads with</span><span>Up to 50x leverage</span><span>Safety &amp; trust</span></div>
+        <div class="vs__row"><span class="muted">First screen</span><span>Terminal</span><span>“Up or Down?” card</span></div>
+        <div class="vs__row"><span class="muted">Learning</span><span>—</span><span>Practice ₹, tips, AI checks</span></div>
+        <div class="vs__row"><span class="muted">Compliance</span><span>Footer line</span><span>In-app badge, tax report</span></div>
+        <div class="vs__row"><span class="muted">Rupees</span><span>UPI in, bank out</span><span>UPI in, bank out</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid g-4" style="margin-top:16px">
+    <div class="card stat"><div class="stat__label">Features planned</div><div class="stat__value">25</div></div>
+    <div class="card stat"><div class="stat__label">First release</div><div class="stat__value">8 <span class="muted" style="font-size:14px;font-weight:400;letter-spacing:0">features</span></div></div>
+    <div class="card stat"><div class="stat__label">Grow users</div><div class="stat__value" id="statUsers">—</div></div>
+    <div class="card stat"><div class="stat__label">Reduce churn</div><div class="stat__value" id="statChurn">—</div></div>
+  </div>
+
+  <h2 class="section-title">All features</h2>
+  <div class="filters">
+    <div class="seg" role="group" aria-label="Filter by group" id="groupFilter"></div>
+    <div class="seg" role="group" aria-label="Filter by goal" id="tagFilter">
+      <button type="button" data-tag="all" aria-pressed="true">All goals</button>
+      <button type="button" data-tag="Users" aria-pressed="false">Users</button>
+      <button type="button" data-tag="Churn" aria-pressed="false">Churn</button>
+    </div>
+    <label class="row" style="font-size:13px"><span class="switch"><input type="checkbox" id="firstOnly"><span></span></span> First release only</label>
+  </div>
+  <div class="feat-grid" id="featGrid"></div>
+</section>
+
+<!-- ================= ONBOARDING ================= -->
+<section class="view" id="view-onboard" hidden aria-label="Get started">
+  <div class="page-hd">
+    <div><h1>Get started in about a minute</h1><p>Sign up, complete KYC, add rupees by UPI and place your first trade, all in one flow. This is a simulation: nothing is sent anywhere.</p></div>
+    <span class="badge" id="onbTimer"><span class="timer">0:00</span></span>
+  </div>
+  <div class="onb">
+    <div class="steps" id="onbSteps"></div>
+    <div class="card" id="onbCard"></div>
+  </div>
+</section>
+
+<!-- ================= TRADE ================= -->
+<section class="view" id="view-trade" hidden aria-label="Trade">
+  <div class="page-hd">
+    <div><h1 id="tradeTitle">Trade</h1><p id="tradeSub">Pick a market, pick a direction, see your worst case in rupees.</p></div>
+    <div class="row">
+      <div class="seg" role="group" aria-label="Interface level">
+        <button type="button" data-level="simple" aria-pressed="true">Simple</button>
+        <button type="button" data-level="pro" aria-pressed="false">Pro</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SIMPLE -->
+  <div id="simple">
+    <div class="grid g-trade">
+      <div class="stack stack--lg">
+        <div class="card">
+          <div class="card__hd">
+            <div class="row"><span class="logo logo--lg" id="sLogo"></span><div><h3 id="sName">—</h3><span class="muted num" id="sPx">—</span> <span class="num" id="sChg"></span></div></div>
+            <div class="seg seg--sm" role="group" aria-label="Chart range" id="rangeSeg"><button type="button" data-range="60" aria-pressed="false">1m</button><button type="button" data-range="300" aria-pressed="true">5m</button><button type="button" data-range="900" aria-pressed="false">15m</button></div>
+          </div>
+          <div class="chart-wrap" style="height:260px"><canvas id="sChart" aria-label="Price chart"></canvas></div>
+          <div class="card__ft"><span><button class="tip" data-tip="chart">What this chart means</button></span><span class="num" id="sRange">Simulated prices</span></div>
+        </div>
+        <div class="card">
+          <div class="card__hd"><h3>Markets</h3><span class="badge"><span class="dot dot--live"></span> Open 24/7</span></div>
+          <div class="mkt-list" id="mktList"></div>
+        </div>
+      </div>
+
+      <div class="stack stack--lg">
+        <form class="card" id="uodForm" autocomplete="off">
+          <div class="card__bd stack">
+            <p class="uod__q" id="uodQ">Will NVIDIA go up or down?</p>
+            <div class="uod__dir">
+              <button type="button" class="dir-btn dir-btn--up" data-dir="1" aria-pressed="true"><span>▲ Up</span></button>
+              <button type="button" class="dir-btn dir-btn--down" data-dir="-1" aria-pressed="false"><span>▼ Down</span></button>
+            </div>
+            <div class="field">
+              <label class="label" for="amt">Amount</label>
+              <div class="input-group"><span class="prefix">₹</span><input class="input input--lg num" id="amt" inputmode="numeric" value="1000"></div>
+              <div class="chips" id="amtChips"></div>
+            </div>
+            <div class="worst" id="worstBox"></div>
+            <details id="safetyDetails">
+              <summary class="label" style="cursor:pointer">Safety settings <span class="badge badge--green" style="margin-left:6px">On</span></summary>
+              <div class="stack" style="margin-top:12px">
+                <div class="field">
+                  <label class="label" for="slAmt">Close the trade if I'm down <button type="button" class="tip" data-tip="stoploss">(stop-loss)</button></label>
+                  <div class="input-group"><span class="prefix">₹</span><input class="input num" id="slAmt" inputmode="numeric"></div>
+                </div>
+                <div class="field">
+                  <label class="label" for="tpAmt">Take profit when I'm up <button type="button" class="tip" data-tip="takeprofit">(take-profit)</button></label>
+                  <div class="input-group"><span class="prefix">₹</span><input class="input num" id="tpAmt" inputmode="numeric"></div>
+                </div>
+                <div class="field">
+                  <span class="label">Multiplier <button type="button" class="tip" data-tip="leverage">(leverage)</button> · starts low</span>
+                  <div class="chips" id="levChips"></div>
+                </div>
+              </div>
+            </details>
+            <dl style="margin:0" id="feeBox"></dl>
+            <div id="aiCheck"></div>
+            <button class="btn btn--lg btn--block" type="submit" id="placeBtn">Review trade</button>
+            <p class="muted" style="margin:0;font-size:12px;text-align:center">Equity-linked markets give trading exposure, not share ownership.</p>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:20px">
+      <div class="card__hd"><h3>Your trades <span class="muted" id="posCountLbl" style="font-weight:400"></span></h3>
+        <div class="row"><span class="num" id="dayPnl"></span><button class="btn btn--secondary btn--sm" type="button" data-share-last>Share P&amp;L card</button></div></div>
+      <div class="table-wrap" id="posSimple"></div>
+    </div>
+  </div>
+
+  <!-- PRO -->
+  <div id="pro" hidden>
+    <div class="pro-bar">
+      <label class="label" for="layoutSel">Layout</label>
+      <select class="select" id="layoutSel" style="width:auto"></select>
+      <button class="btn btn--secondary btn--sm" type="button" id="saveLayout">Save layout</button>
+      <button class="btn btn--ghost btn--sm" type="button" id="resetLayout">Reset</button>
+      <div class="hdr__spacer"></div>
+      <span class="muted hide-sm" style="font-size:12px">Drag panel headers to move · <kbd>?</kbd> shortcuts</span>
+      <button class="btn btn--secondary btn--sm" type="button" id="cancelAll">Cancel all <kbd>C</kbd></button>
+      <button class="btn btn--danger btn--sm" type="button" id="closeAll">Close all <kbd>X</kbd></button>
+    </div>
+    <div class="pro-grid" id="proGrid"></div>
+  </div>
+</section>
+
+<!-- ================= AI ================= -->
+<section class="view" id="view-ai" hidden aria-label="AI">
+  <div class="page-hd">
+    <div><h1>AI that helps you stop losing</h1><p>A pre-trade check, a morning brief, answers about any chart, a weekly journal, plain-language orders and scenarios. These are rule-based demo answers on simulated data, not live AI and not investment advice.</p></div>
+  </div>
+  <div class="grid g-2">
+    <div class="card">
+      <div class="card__hd"><h3>Overnight brief</h3><span class="badge badge--purple">8:00 AM IST push</span></div>
+      <div class="card__bd" id="brief"></div>
+      <div class="card__ft"><span>US markets open 7–8 PM IST. This is what moved while you slept.</span><button class="btn btn--secondary btn--sm" type="button" id="regenBrief">Refresh</button></div>
+    </div>
+    <div class="card">
+      <div class="card__hd"><h3>Ask about this chart</h3><span class="badge" id="askCtx">NVDA</span></div>
+      <div class="card__bd stack">
+        <div class="chat" id="chat" aria-live="polite"></div>
+        <div class="chips" id="askChips"></div>
+        <form class="row" id="askForm"><input class="input" id="askInput" placeholder="Why did Tesla fall today?"><button class="btn" type="submit">Ask</button></form>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card__hd"><h3>Weekly trade journal</h3><span class="badge" id="journalScope">Practice</span></div>
+      <div class="card__bd" id="journal"></div>
+    </div>
+    <div class="card">
+      <div class="card__hd"><h3>Type an order in plain words</h3><span class="badge">Also in <kbd>/</kbd></span></div>
+      <div class="card__bd stack">
+        <form class="row" id="nlForm"><input class="input" id="nlInput" placeholder="Buy ₹2,000 of Gold if it drops 2%"><button class="btn" type="submit">Preview</button></form>
+        <div class="chips" id="nlChips"></div>
+        <div id="nlOut"></div>
+        <div>
+          <div class="label" style="margin-bottom:6px">Waiting orders</div>
+          <div class="table-wrap" id="pendingTable"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="card" style="margin-top:16px">
+    <div class="card__hd"><h3>What could happen: scenarios</h3><span class="badge badge--amber">Scenarios, not tips</span></div>
+    <div class="card__bd"><div class="grid g-3" id="scenarios"></div></div>
+    <div class="card__ft"><span>Ranges are illustrative, based on simulated history. Past moves don't predict future ones.</span></div>
+  </div>
+</section>
+
+<!-- ================= REWARDS ================= -->
+<section class="view" id="view-rewards" hidden aria-label="Rewards">
+  <div class="page-hd"><div><h1>Share, invite, compete</h1><p>Cards to share, referral credit in rupees, event cards and play-money leagues built on Liquid Run.</p></div></div>
+  <div class="grid g-2">
+    <div class="card">
+      <div class="card__hd"><h3>Share your P&amp;L</h3><select class="select" id="shareSel" style="width:auto;max-width:220px"></select></div>
+      <div class="card__bd stack"><div class="share-preview"><canvas id="shareCanvas" width="1080" height="1080" aria-label="Shareable P&L card"></canvas></div>
+        <div class="row"><button class="btn" type="button" id="shareBtn">Share</button><button class="btn btn--secondary" type="button" id="dlShare">Download PNG</button><button class="btn btn--ghost" type="button" id="waShare">WhatsApp text</button></div></div>
+    </div>
+    <div class="stack stack--lg">
+      <div class="card">
+        <div class="card__hd"><h3>Invite friends, both get ₹100</h3><span class="badge badge--green">Credit after their first trade</span></div>
+        <div class="card__bd stack">
+          <div class="ref-code" id="refCode">—</div>
+          <div class="row"><button class="btn btn--secondary btn--block" type="button" id="copyRef">Copy invite link</button><button class="btn btn--secondary btn--block" type="button" id="simRef">Simulate a friend joining</button></div>
+          <div class="grid g-3">
+            <div><div class="label">Invited</div><div class="stat__value num" id="refInv">0</div></div>
+            <div><div class="label">Traded</div><div class="stat__value num" id="refTr">0</div></div>
+            <div><div class="label">Credit earned</div><div class="stat__value num" id="refEarn">₹0</div></div>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card__hd"><h3>Practice progress</h3><a class="btn btn--secondary btn--sm" href="../Liquidrun/">Play Liquid Run →</a></div>
+        <div class="card__bd stack" id="readyBox"></div>
+      </div>
+    </div>
+  </div>
+  <h2 class="section-title">Events: pick your side</h2>
+  <div class="grid g-3" id="events"></div>
+  <h2 class="section-title">Leagues</h2>
+  <div class="card">
+    <div class="card__hd"><div><h3>New Year Trading League</h3><span class="muted" style="font-size:13px">Play money only · Top 10 share ₹5,000 · Ends in <span class="num" id="leagueEnd"></span></span></div><span class="badge badge--blue">You're in</span></div>
+    <div class="table-wrap" id="league"></div>
+  </div>
+</section>
+
+<!-- ================= TRUST ================= -->
+<section class="view" id="view-trust" hidden aria-label="Trust and alerts">
+  <div class="page-hd"><div><h1>Where is my money?</h1><p>Compliance you can see in the app. Every rupee is traceable from your bank and back to the same KYC-verified account.</p></div>
+    <span class="trust-badge"><span class="trust-badge__ic">✓</span><span><b style="font-size:13px">Verified account</b><br><span class="muted" style="font-size:12px">KYC done · bank linked</span></span></span></div>
+  <div class="card"><div class="card__bd"><div class="flow" id="flow"></div></div>
+    <div class="card__ft"><span>Withdrawals only go to the bank account that passed KYC. No foreign remittance on your side.</span><span class="badge badge--amber">Prototype: partner names are placeholders</span></div></div>
+  <div class="grid g-2" style="margin-top:16px">
+    <div class="card">
+      <div class="card__hd"><h3>Tax report</h3><select class="select" id="fySel" style="width:auto"></select></div>
+      <div class="card__bd" id="taxBox"></div>
+      <div class="card__ft"><span>Send it to your CA in one tap.</span><div class="row"><button class="btn btn--secondary btn--sm" type="button" id="taxCsv">CSV</button><button class="btn btn--sm" type="button" id="taxPdf">Download PDF</button></div></div>
+    </div>
+    <div class="card">
+      <div class="card__hd"><h3>Compliance checklist</h3></div>
+      <div class="card__bd" id="compliance"></div>
+    </div>
+  </div>
+  <h2 class="section-title">Alerts on WhatsApp &amp; Telegram</h2>
+  <div class="grid g-2">
+    <div class="card">
+      <div class="card__hd"><h3>New alert</h3><div class="seg seg--sm" role="group" aria-label="Channel" id="chanSeg"><button type="button" data-ch="WhatsApp" aria-pressed="true">WhatsApp</button><button type="button" data-ch="Telegram" aria-pressed="false">Telegram</button></div></div>
+      <form class="card__bd stack" id="alertForm">
+        <div class="grid g-3">
+          <div class="field"><label class="label" for="alSym">Market</label><select class="select" id="alSym"></select></div>
+          <div class="field"><label class="label" for="alType">When</label><select class="select" id="alType"><option value="down">drops by</option><option value="up">rises by</option><option value="near">is near my stop-loss</option></select></div>
+          <div class="field"><label class="label" for="alPct">Percent</label><div class="input-group"><input class="input num" id="alPct" value="1" inputmode="decimal" style="padding-left:12px"></div></div>
+        </div>
+        <label class="row" style="font-size:13px"><span class="switch"><input type="checkbox" id="alNews" checked><span></span></span> Also send market-moving (red) news for this market</label>
+        <button class="btn" type="submit">Create alert</button>
+        <div class="table-wrap" id="alertTable"></div>
+      </form>
+    </div>
+    <div class="card"><div class="card__hd"><h3 id="phoneTitle">WhatsApp preview</h3><span class="muted" style="font-size:12px">Arrives even when the app is closed</span></div>
+      <div class="card__bd"><div class="phone" id="phone"></div></div></div>
+  </div>
+</section>
+</main>
+
+<footer class="footer">
+  <span>BharatLiquid app prototype · simulated prices, accounts and AI · not investment advice</span>
+  <span><button class="btn btn--ghost btn--sm" type="button" id="resetAll">Reset demo data</button> <button class="btn btn--ghost btn--sm" type="button" data-show-keys>Keyboard shortcuts <kbd>?</kbd></button></span>
+</footer>
+
+<!-- command bar -->
+<div class="overlay" id="cmd" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-label="Command bar">
+    <input class="cmd__input" id="cmdInput" placeholder="Type a command: NVDA buy 2000 · close all · go ai · theme" autocomplete="off" spellcheck="false">
+    <div class="cmd__list" id="cmdList"></div>
+    <div class="cmd__ft"><span><kbd>↑</kbd><kbd>↓</kbd> move</span><span><kbd>↵</kbd> run</span><span><kbd>esc</kbd> close</span></div>
+  </div>
+</div>
+
+<!-- generic modal -->
+<div class="overlay overlay--center" id="modal" hidden><div class="modal modal--sm" role="dialog" aria-modal="true" id="modalBox"></div></div>
+<div class="popover" id="pop" hidden role="tooltip"></div>
+<div class="toasts" id="toasts" aria-live="polite"></div>
+
+<script src="script.js"></script>
+</body>
+</html>
