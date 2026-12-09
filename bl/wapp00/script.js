@@ -151,7 +151,7 @@ let S;
 try { S = Object.assign(DEF(), JSON.parse(localStorage.getItem(KEY) || 'null') || {}); } catch (e) { S = DEF(); }
 if (!MAP[S.sym]) S.sym = 'BTC';
 if (!S.withdrawals) S.withdrawals = [];
-if (S.layoutV !== 2) { S.layoutV = 2; S.cur = null; if (PRESETS_NAMES.indexOf(S.layout) < 0 && !S.layouts[S.layout]) S.layout = 'US open 7 PM'; }
+if (S.layoutV !== 3) { S.layoutV = 3; S.cur = null; if (PRESETS_NAMES.indexOf(S.layout) < 0 && !S.layouts[S.layout]) S.layout = 'US open 7 PM'; }
 let saveT;
 const save = () => { clearTimeout(saveT); saveT = setTimeout(() => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }, 150); };
 
@@ -553,14 +553,17 @@ function renderPositions(el, pro) {
   if (!pro && $('#dayPnl')) { $('#dayPnl').textContent = 'Today ' + srs(today); $('#dayPnl').className = 'num ' + cls(today); }
   if (el._key !== key) {
     el._key = key;
-    el.innerHTML = ps.length ? `<table class="table"><thead><tr><th>Market</th><th>Side</th><th class="num">In</th>${pro ? '<th class="num">Lev</th>' : ''}<th class="num">Entry</th><th class="num">Now</th><th class="num">Stop-loss</th>${pro ? '<th class="num">Auto-close</th>' : ''}<th class="num">${tip('pnl', 'P&amp;L')}</th><th></th></tr></thead><tbody>${ps.map(p => { const m = MAP[p.sym]; return `<tr data-id="${p.id}"><td><span class="row">${logoHTML(m)}${m.n}</span></td><td>${p.prod === 'spot' ? '<span class="badge badge--blue">Spot · owned</span>' : `<span class="badge ${p.dir > 0 ? 'badge--green' : 'badge--red'}">${p.dir > 0 ? '▲ Up' : '▼ Down'}</span>`}</td><td class="num">${rs(p.amt)}</td>${pro ? `<td class="num">${p.lev}x</td>` : ''}<td class="num">${fpx(p.entry)}</td><td class="num" data-f="now"></td><td class="num" data-f="sl"></td>${pro ? `<td class="num">${p.lev > 1 ? fpx(liqPx(p)) : '—'}</td>` : ''}<td class="num" data-f="pnl"></td><td><div class="row" style="justify-content:flex-end"><button class="btn btn--ghost btn--sm" data-details="${p.id}">Details</button><button class="btn btn--ghost btn--sm" data-share="${p.id}">Share</button><button class="btn btn--secondary btn--sm" data-close-pos="${p.id}">${p.prod === 'spot' ? 'Sell' : 'Close'}</button></div></td></tr>`; }).join('')}</tbody></table>`
+    const side = p => p.prod === 'spot' ? '<span class="badge badge--blue">Spot</span>' : `<span class="badge ${p.dir > 0 ? 'badge--green' : 'badge--red'}">${p.dir > 0 ? '▲ Up' : '▼ Down'}${pro ? ' ' + p.lev + 'x' : ''}</span>`;
+    el.innerHTML = ps.length ? (pro
+      ? `<table class="table table--compact"><thead><tr><th>Market</th><th>Side</th><th class="num">In</th><th class="num">Now</th><th class="num">Stop-loss</th><th class="num">${tip('pnl', 'P&amp;L')}</th><th></th></tr></thead><tbody>${ps.map(p => `<tr data-id="${p.id}"><td><b>${MAP[p.sym].s}</b></td><td>${side(p)}</td><td class="num">${rs(p.amt)}</td><td class="num" data-f="now" title="Entry ${fpx(p.entry)}"></td><td class="num" data-f="sl"></td><td class="num" data-f="pnl"></td><td><div class="row" style="justify-content:flex-end;gap:2px"><button class="btn btn--ghost btn--sm icon-btn" data-details="${p.id}" title="Execution details" aria-label="Execution details">ⓘ</button><button class="btn btn--secondary btn--sm icon-btn" data-close-pos="${p.id}" title="${p.prod === 'spot' ? 'Sell' : 'Close'} ${MAP[p.sym].s}" aria-label="${p.prod === 'spot' ? 'Sell' : 'Close'} ${MAP[p.sym].s}">✕</button></div></td></tr>`).join('')}</tbody></table>`
+      : `<table class="table"><thead><tr><th>Market</th><th>Side</th><th class="num">In</th><th class="num">Entry</th><th class="num">Now</th><th class="num">Stop-loss</th><th class="num">${tip('pnl', 'P&amp;L')}</th><th></th></tr></thead><tbody>${ps.map(p => { const m = MAP[p.sym]; return `<tr data-id="${p.id}"><td><span class="row">${logoHTML(m)}${m.n}</span></td><td>${p.prod === 'spot' ? '<span class="badge badge--blue">Spot · owned</span>' : side(p)}</td><td class="num">${rs(p.amt)}</td><td class="num">${fpx(p.entry)}</td><td class="num" data-f="now"></td><td class="num" data-f="sl"></td><td class="num" data-f="pnl"></td><td><div class="row" style="justify-content:flex-end"><button class="btn btn--ghost btn--sm" data-details="${p.id}">Details</button><button class="btn btn--ghost btn--sm" data-share="${p.id}">Share</button><button class="btn btn--secondary btn--sm" data-close-pos="${p.id}">${p.prod === 'spot' ? 'Sell' : 'Close'}</button></div></td></tr>`; }).join('')}</tbody></table>`)
       : `<div class="empty"><b>No open trades</b>${S.money === 'practice' ? 'Practice with play money. Nothing here touches your real balance.' : 'Your first real trade will show up here.'}</div>`;
   }
   ps.forEach(p => {
     const tr = el.querySelector(`tr[data-id="${p.id}"]`); if (!tr) return; const pl = pnlOf(p);
     tr.querySelector('[data-f="now"]').textContent = fpx(MAP[p.sym].px);
-    tr.querySelector('[data-f="sl"]').textContent = p.slPx ? `${fpx(p.slPx)} (−${rs(lossAt(p, p.slPx)).replace('−', '')})` : 'Off';
-    const pe = tr.querySelector('[data-f="pnl"]'); pe.textContent = `${srs(pl)} (${pct(pl / p.amt * 100)})`; pe.className = 'num ' + cls(pl);
+    tr.querySelector('[data-f="sl"]').textContent = p.slPx ? (pro ? fpx(p.slPx) : `${fpx(p.slPx)} (−${rs(lossAt(p, p.slPx)).replace('−', '')})`) : 'Off';
+    const pe = tr.querySelector('[data-f="pnl"]'); pe.textContent = pro ? srs(pl) : `${srs(pl)} (${pct(pl / p.amt * 100)})`; pe.title = pct(pl / p.amt * 100); pe.className = 'num ' + cls(pl);
   });
 }
 function showDetails(id) {
@@ -597,36 +600,49 @@ document.addEventListener('click', e => {
 
 /* ------------------------------------------------------------------ TRADE: Pro terminal (#10–15) */
 const PRESETS = {
-  'US open 7 PM': [['chart', 'h'], ['book', 's'], ['ticket', 's'], ['positions', 'xl'], ['news', 'l'], ['pnl', 'm'], ['algos', 'xl']],
-  'Scalper': [['chart', 'h'], ['book', 's'], ['ticket', 's'], ['positions', 'l'], ['pnl', 'm'], ['algos', 'l'], ['watch', 'm']],
-  'Volatility': [['chart', 'h'], ['book', 's'], ['ticket', 's'], ['news', 'l'], ['pnl', 'm'], ['positions', 'xl']],
+  'US open 7 PM': [['chart', 6, 7], ['book', 3, 7], ['ticket', 3, 12], ['positions', 5, 5], ['news', 2, 5], ['pnl', 2, 5]],
+  'Scalper': [['chart', 6, 8], ['book', 3, 12], ['ticket', 3, 12], ['positions', 6, 4]],
+  'Volatility': [['chart', 6, 7], ['news', 3, 7], ['ticket', 3, 12], ['positions', 4, 5], ['pnl', 2, 5], ['book', 3, 5]],
 };
-const PANEL_T = { chart: 'Chart', ticket: 'Order ticket', book: 'Order book', news: 'News · ranked', positions: 'Positions & orders', pnl: 'Today’s P&L', algos: 'Running algos', watch: 'Watchlist' };
-const SIZES = ['s', 'm', 'h', 'l', 'xl'];
+let PTAB = 'pos';
+const PANEL_T = { chart: 'Chart', ticket: 'Order ticket', book: 'Order book', news: 'News · ranked', positions: 'Positions', pnl: 'Today’s P&L', watch: 'Watchlist' };
+const COLS = [2, 3, 4, 5, 6, 8, 9, 12], ROWS = [3, 4, 5, 6, 7, 8, 12];
+const OLD = { s: 3, m: 4, h: 6, l: 8, xl: 12 };
+const normLayout = L => L.filter(([id]) => PANEL_T[id]).map(([id, c, r]) => [id, typeof c === 'number' ? c : (OLD[c] || 4), r || (id === 'ticket' ? 12 : 6)]);
 const PT = { sym: null, dir: 1, amt: 5000, lev: 3, type: 'Market', lim: 0, mins: 30, from: 0, to: 0, n: 5, sl: 0, tp: '' };
 const pnlSeries = [];
 let news = [];
 
 function layouts() { return { ...PRESETS, ...S.layouts }; }
-function curLayout() { if (!S.cur) S.cur = JSON.parse(JSON.stringify(layouts()[S.layout] || PRESETS['US open 7 PM'])); return S.cur; }
+function curLayout() { if (!S.cur) S.cur = JSON.parse(JSON.stringify(layouts()[S.layout] || PRESETS['US open 7 PM'])); S.cur = normLayout(S.cur); return S.cur; }
 function buildPro() {
   $('#layoutSel').innerHTML = Object.keys(layouts()).map(k => `<option ${k === S.layout ? 'selected' : ''}>${esc(k)}</option>`).join('');
   const missing = Object.keys(PANEL_T).filter(id => !curLayout().some(([x]) => x === id));
   let add = $('#addPanel');
-  if (!add) { add = document.createElement('select'); add.id = 'addPanel'; add.className = 'select'; add.style.width = 'auto'; add.setAttribute('aria-label', 'Add panel'); $('#resetLayout').after(add); add.onchange = () => { if (add.value) { curLayout().push([add.value, 'm']); save(); buildPro(); } }; }
+  if (!add) { add = document.createElement('select'); add.id = 'addPanel'; add.className = 'select'; add.style.width = 'auto'; add.setAttribute('aria-label', 'Add panel'); $('#resetLayout').after(add); add.onchange = () => { if (add.value) { curLayout().push([add.value, 3, 5]); save(); buildPro(); } }; }
   add.innerHTML = `<option value="">+ Add panel</option>` + missing.map(id => `<option value="${id}">${PANEL_T[id]}</option>`).join('');
   add.hidden = !missing.length;
   PT.sym = S.sym;
   if (!PT.sl) PT.sl = defSL(PT.sym, PT.amt, PT.lev);
-  $('#proGrid').innerHTML = curLayout().map(([id, size], i) => `
-    <section class="card panel" data-panel="${id}" data-size="${size}" data-i="${i}">
+  $('#proGrid').innerHTML = curLayout().map(([id, c, r], i) => `
+    <section class="card panel" data-panel="${id}" data-i="${i}" style="--c:${c};--r:${r}">
       <div class="card__hd" draggable="true"><div class="row"><span class="grip" aria-hidden="true">⋮⋮</span><h3>${PANEL_T[id]}</h3>${panelHd(id)}</div>
-      <div class="panel-tools"><button class="btn btn--ghost btn--sm icon-btn" data-resize="${i}" title="Resize" aria-label="Resize ${PANEL_T[id]}">⤢</button><button class="btn btn--ghost btn--sm icon-btn" data-remove="${i}" title="Remove" aria-label="Remove ${PANEL_T[id]}">×</button></div></div>
+      <div class="panel-tools"><button class="btn btn--ghost btn--sm icon-btn" data-resize="${i}" title="Wider / narrower" aria-label="Change width of ${PANEL_T[id]}">⇔</button><button class="btn btn--ghost btn--sm icon-btn" data-resize-h="${i}" title="Taller / shorter" aria-label="Change height of ${PANEL_T[id]}">⇕</button><button class="btn btn--ghost btn--sm icon-btn" data-remove="${i}" title="Remove" aria-label="Remove ${PANEL_T[id]}">×</button></div></div>
       <div class="card__bd">${panelBody(id)}</div>
     </section>`).join('');
   const cv = $('#proChart'); if (cv) attachChart(cv, () => ({ sym: S.sym, range: S.range, lines: positionLines(S.sym, true), fitAll: true, onClick: price => chartOrder(price) }));
   const pc = $('#pnlChart'); if (pc) attachChart(pc, () => ({ sym: S.sym, series: pnlSeries.length > 1 ? pnlSeries : [0, 0], zero: true, fmt: v => srs(v), color: (pnlSeries[pnlSeries.length - 1] || 0) >= 0 ? 'up' : 'down' }));
-  bindTicket(); tickPro(true);
+  bindTicket(); fitPro(); tickPro(true);
+}
+// Fit the terminal to the visible window: 12 rows share the height left below the toolbar.
+function fitPro() {
+  const g = $('#proGrid'); if (!g || $('#pro').hidden) return;
+  const ok = innerWidth >= 1100 && innerHeight >= 620;
+  g.classList.toggle('fit', ok);
+  if (!ok) { g.style.setProperty('--rowh', 'auto'); return; }
+  const top = g.getBoundingClientRect().top + scrollY; const gap = 12;
+  const h = Math.max(480, innerHeight - top - 12);
+  g.style.setProperty('--rowh', ((h - gap * 11) / 12) + 'px');
 }
 function panelHd(id) {
   if (id === 'chart') return `<select class="select" data-pro-sym aria-label="Market" style="width:auto;height:28px">${MK.map(m => `<option value="${m.s}" ${m.s === S.sym ? 'selected' : ''}>${m.n} · ${m.s}</option>`).join('')}</select><span class="num" id="proPx"></span>`;
@@ -636,12 +652,12 @@ function panelHd(id) {
 }
 function panelBody(id) {
   switch (id) {
-    case 'chart': return `<div class="chart-wrap chart-wrap--fill"><canvas id="proChart" tabindex="0" aria-label="Chart. Drag stop-loss and take-profit lines; click to place a limit order."></canvas></div><div class="muted" style="font-size:12px;margin-top:6px">Drag the red/green lines to move stop-loss and take-profit. Click anywhere on the chart to place a limit order at that price.</div>`;
-    case 'pnl': return `<div class="row row--between"><span class="label">Realised + open, today</span><span class="num" id="pnlNow"></span></div><div class="chart-wrap" style="height:150px"><canvas id="pnlChart" aria-label="Live P&L"></canvas></div>`;
+    case 'chart': return `<div class="chart-wrap chart-wrap--fill" title="Drag the red/green lines to move stop-loss and take-profit. Click the chart to place a limit order."><canvas id="proChart" tabindex="0" aria-label="Chart. Drag stop-loss and take-profit lines; click to place a limit order."></canvas></div>`;
+    case 'pnl': return `<div class="row row--between"><span class="label">Realised + open</span><span class="num" id="pnlNow"></span></div><div class="chart-wrap" style="height:150px"><canvas id="pnlChart" aria-label="Live P&L"></canvas></div>`;
     case 'book': return `<div class="book" id="book"></div><div class="muted" style="font-size:12px;margin-top:6px">${tip('book', 'What the order book shows')}</div>`;
     case 'news': return `<div class="news" id="newsList"></div>`;
-    case 'positions': return `<div class="table-wrap" id="posPro"></div><div class="label" style="margin:12px 0 6px">Waiting orders</div><div class="table-wrap" id="ordPro"></div>`;
-    case 'algos': return `<div id="algoList"></div>`;
+    case 'positions': return `<div class="seg seg--sm" role="group" aria-label="Positions, orders and algos" id="posTabs" style="margin-bottom:8px">${['pos', 'ord', 'algo'].map(t => `<button type="button" data-ptab="${t}" aria-pressed="${PTAB === t}">${{ pos: 'Open', ord: 'Waiting orders', algo: 'Algos' }[t]} <span class="num muted" data-pcount="${t}"></span></button>`).join('')}</div>
+      <div class="table-wrap" id="posPro" ${PTAB === 'pos' ? '' : 'hidden'}></div><div class="table-wrap" id="ordPro" ${PTAB === 'ord' ? '' : 'hidden'}></div><div id="algoList" ${PTAB === 'algo' ? '' : 'hidden'}></div>`;
     case 'watch': return `<div class="mkt-list" id="watchList"></div>`;
     case 'ticket': return `<form class="stack" id="ticket" autocomplete="off">
       <div class="field"><label class="label" for="tSym">Market</label><select class="select" id="tSym" name="sym">${MK.map(m => `<option value="${m.s}">${m.n} · ${m.s}</option>`).join('')}</select></div>
@@ -780,9 +796,11 @@ grid.addEventListener('dragend', () => { $$('.panel', grid).forEach(p => p.class
 grid.addEventListener('dragover', e => { const p = e.target.closest('.panel'); if (!p || dragI === null) return; e.preventDefault(); $$('.panel', grid).forEach(x => x.classList.toggle('drop-target', x === p && +p.dataset.i !== dragI)); });
 grid.addEventListener('drop', e => { const p = e.target.closest('.panel'); if (!p || dragI === null) return; e.preventDefault(); const to = +p.dataset.i; const L = curLayout(); const [it] = L.splice(dragI, 1); L.splice(to, 0, it); dragI = null; save(); buildPro(); });
 grid.addEventListener('click', e => {
-  const r = e.target.closest('[data-resize]'); if (r) { const L = curLayout(); const it = L[+r.dataset.resize]; it[1] = SIZES[(SIZES.indexOf(it[1]) + 1) % SIZES.length]; save(); buildPro(); }
+  const r = e.target.closest('[data-resize]'); if (r) { const it = curLayout()[+r.dataset.resize]; it[1] = COLS[(COLS.indexOf(it[1]) + 1) % COLS.length] || 4; save(); buildPro(); }
+  const rh = e.target.closest('[data-resize-h]'); if (rh) { const it = curLayout()[+rh.dataset.resizeH]; it[2] = ROWS[(ROWS.indexOf(it[2]) + 1) % ROWS.length] || 6; save(); buildPro(); }
   const x = e.target.closest('[data-remove]'); if (x) { curLayout().splice(+x.dataset.remove, 1); save(); buildPro(); }
   const c = e.target.closest('[data-cancel-ord]'); if (c) { S.pending = S.pending.filter(o => o.id !== c.dataset.cancelOrd); save(); renderView(true); }
+  const pt = e.target.closest('[data-ptab]'); if (pt) { PTAB = pt.dataset.ptab; $$('#posTabs [data-ptab]').forEach(b => b.setAttribute('aria-pressed', String(b === pt))); ['pos', 'ord', 'algo'].forEach(t => { $({ pos: '#posPro', ord: '#ordPro', algo: '#algoList' }[t]).hidden = t !== PTAB; }); }
   const ca = e.target.closest('[data-cancel-algo]'); if (ca) { const a = S.algos.find(a => a.id === ca.dataset.cancelAlgo); if (a) a.status = 'cancelled'; save(); renderView(true); }
 });
 grid.addEventListener('change', e => { if (e.target.matches('[data-pro-sym]')) selectSym(e.target.value); });
@@ -798,7 +816,7 @@ function tickPro(full) {
   if ($('#proPx')) { $('#proPx').innerHTML = `${fpx(m.px)} <span class="${cls(chg(m))}">${pct(chg(m), 2)}</span>`; }
   drawChart($('#proChart'));
   if ($('#book')) {
-    const step = m.px * 0.0003, sp = m.px * 0.0002; const rows = []; const bh = $('#book').parentElement.clientHeight; const LV = clamp(Math.floor((bh - 90) / 2 / 22), 6, 18); const sizes = Array.from({ length: LV }, () => 0.2 + Math.random() * 2);
+    const step = m.px * 0.0003, sp = m.px * 0.0002; const rows = []; const bh = $('#book').parentElement.clientHeight; const LV = clamp(Math.floor((bh - 70) / 2 / 20), 3, 20); const sizes = Array.from({ length: LV }, () => 0.2 + Math.random() * 2);
     const max = Math.max(...sizes);
     for (let i = LV - 1; i >= 0; i--) rows.push(`<div class="book__row book__ask"><i class="book__bar" style="width:${sizes[i] / max * 100}%"></i><span class="down">${fpx(m.px + sp + step * i)}</span><span>${(sizes[i] * 1e5 / m.px * 10).toFixed(2)}</span><span>${rs(sizes[i] * 1e5)}</span></div>`);
     rows.push(`<div class="book__mid num">${fpx(m.px)} <span class="muted" style="font-weight:400;font-size:12px">spread ${fpx(sp * 2)}</span></div>`);
@@ -808,6 +826,7 @@ function tickPro(full) {
   }
   if ($('#newsList') && (full || $('#newsList')._n !== news.length)) { $('#newsList')._n = news.length; $('#newsList').innerHTML = rankedNews().slice(0, 12).map(n => `<div class="news__item"><span class="news__dot imp-${n.imp}" title="${{ red: 'Market-moving', amber: 'Notable', green: 'Context' }[n.imp]}"></span><div><div>${esc(n.h)}</div><div class="news__meta">${n.sym === '*' ? 'Macro' : MAP[n.sym].n} · ${ago(n.t)}</div></div></div>`).join(''); }
   if ($('#posPro')) { renderPositions($('#posPro'), true); const ol = $('#ordPro'); const k = mine(S.pending).map(o => o.id).join(); if (full || ol._k !== k) { ol._k = k; ol.innerHTML = ordersTableHTML(mine(S.pending)); } }
+  if ($('#posTabs')) { const n = { pos: mine(S.positions).length, ord: mine(S.pending).length, algo: S.algos.filter(a => a.money === S.money && a.status === 'running').length }; $$('[data-pcount]').forEach(e => { e.textContent = n[e.dataset.pcount] ? n[e.dataset.pcount] : ''; }); }
   if ($('#pnlNow')) { const v = pnlSeries[pnlSeries.length - 1] || 0; $('#pnlNow').textContent = srs(v); $('#pnlNow').className = 'num ' + cls(v); drawChart($('#pnlChart')); }
   if ($('#algoList')) {
     const al = S.algos.filter(a => a.money === S.money).slice(-6).reverse();
@@ -1384,7 +1403,7 @@ FM.sl = defSL(S.sym, FM.amt, FM.lev);
 const hv = location.hash.slice(1);
 go(VIEWS.includes(hv) ? hv : S.view || 'overview');
 if (S.level === 'pro') setLevel('pro');
-addEventListener('resize', () => { drawChart($('#sChart')); drawChart($('#proChart')); drawChart($('#pnlChart')); });
+addEventListener('resize', () => { fitPro(); drawChart($('#sChart')); drawChart($('#proChart')); drawChart($('#pnlChart')); });
 addEventListener('hashchange', () => { const h = location.hash.slice(1); if (VIEWS.includes(h) && h !== S.view) go(h); });
 $('#resetAll').onclick = () => modal(`<div class="modal__bd"><h2>Reset demo data?</h2><p class="muted">Clears trades, balances, alerts, layouts and onboarding in this browser.</p></div><div class="modal__ft"><button class="btn btn--secondary" data-close>Cancel</button><button class="btn btn--danger" id="mReset">Reset</button></div>`, b => { $('#mReset', b).onclick = () => { localStorage.removeItem(KEY); location.reload(); }; });
 setInterval(tick, 1000);
