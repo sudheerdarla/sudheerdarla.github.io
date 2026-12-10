@@ -1,4 +1,5 @@
 import { DEMOS } from '../demos';
+import { ModeSwitch } from '../ModeSwitch';
 import { useStore } from '../store';
 
 export function TopBar() {
@@ -11,8 +12,7 @@ export function TopBar() {
   return (
     <header className="topbar">
       <div className="brand">BharatLiquid</div>
-      <span className="topbar__sep" aria-hidden="true" />
-      <span className="topbar__title">Orchestration canvas</span>
+      <ModeSwitch />
       <div className="seg" role="tablist" aria-label="Demo canvases">
         {DEMOS.map((d, i) => (
           <button
