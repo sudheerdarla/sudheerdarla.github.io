@@ -1,15 +1,20 @@
-import { useMode } from './mode';
+import { useMode, type Mode } from './mode';
+
+const MODES: [Mode, string][] = [
+  ['simple', 'Simple flow'],
+  ['builder', 'Advanced builder'],
+  ['demos', 'Concept demos'],
+];
 
 export function ModeSwitch() {
   const { mode, setMode } = useMode();
   return (
     <div className="seg seg--mode" role="tablist" aria-label="Workspace">
-      <button type="button" role="tab" aria-selected={mode === 'demos'} className={`seg__btn${mode === 'demos' ? ' seg__btn--on' : ''}`} onClick={() => setMode('demos')}>
-        Concept demos
-      </button>
-      <button type="button" role="tab" aria-selected={mode === 'builder'} className={`seg__btn${mode === 'builder' ? ' seg__btn--on' : ''}`} onClick={() => setMode('builder')}>
-        Strategy builder
-      </button>
+      {MODES.map(([m, label]) => (
+        <button key={m} type="button" role="tab" aria-selected={mode === m} className={`seg__btn${mode === m ? ' seg__btn--on' : ''}`} onClick={() => setMode(m)}>
+          {label}
+        </button>
+      ))}
     </div>
   );
 }
