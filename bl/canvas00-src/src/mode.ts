@@ -1,12 +1,13 @@
 import { create } from 'zustand';
 
-export type Mode = 'demos' | 'builder';
+export type Mode = 'simple' | 'builder' | 'demos';
 const KEY = 'bl-canvas00:mode';
 const initial = (): Mode => {
   try {
-    return localStorage.getItem(KEY) === 'builder' ? 'builder' : 'demos';
+    const v = localStorage.getItem(KEY);
+    return v === 'builder' || v === 'demos' ? v : 'simple';
   } catch {
-    return 'demos';
+    return 'simple';
   }
 };
 
