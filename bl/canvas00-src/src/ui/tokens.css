@@ -1,0 +1,22 @@
+:root {
+  /* Placeholders — swap for BL Brand variables from the BL Figma files */
+  --bl-canvas:        #0A0F1A;  /* canvas background */
+  --bl-canvas-dot:    #1C2433;  /* dot grid */
+  --bl-node:          #111827;  /* node card */
+  --bl-node-border:   #263044;
+  --bl-azure-dark:    #0B4FD6;  /* the ONE key item: selected node, primary button */
+  --bl-azure-light:   #5AA9FF;  /* data accent: ports, active chips, edges on hover */
+  --bl-text:          #F2F5FA;
+  --bl-text-muted:    #8A94A8;
+  --bl-profit:        #22C55E;  /* product UI only */
+  --bl-loss:          #EF4444;  /* product UI only */
+  --bl-warn:          #F59E0B;  /* position in loss, not liquidated */
+  --radius-node: 12px;
+  --radius-control: 6px;
+
+  /* DECISION: derived neutrals for panels and grey edges, kept within the placeholder palette. */
+  --bl-panel:         #0D1320;
+  --bl-edge:          #4A5468;
+  --font-text: 'Inter', system-ui, sans-serif;
+  --font-num: 'Manrope', 'Inter', system-ui, sans-serif;
+}
