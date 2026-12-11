@@ -126,7 +126,8 @@ let S;
 try { S = Object.assign(DEF(), JSON.parse(localStorage.getItem(KEY) || 'null') || {}); } catch (e) { S = DEF(); }
 if (!MAP[S.sym]) S.sym = 'BTC';
 if (!S.withdrawals) S.withdrawals = [];
-if (S.layoutV !== 5) { S.layoutV = 5; S.cur = null; if (PRESETS_NAMES.indexOf(S.layout) < 0 && !S.layouts[S.layout]) S.layout = 'US open 7 PM'; }
+if ((S.layoutV || 0) < 6 && S.layouts) Object.values(S.layouts).forEach(L => Array.isArray(L) && L.forEach(it => { if (typeof it[1] === 'number') it[1] = Math.min(20, Math.round(it[1] * 5 / 3)); }));
+if (S.layoutV !== 6) { S.layoutV = 6; S.cur = null; if (PRESETS_NAMES.indexOf(S.layout) < 0 && !S.layouts[S.layout]) S.layout = 'US open 7 PM'; }
 let saveT;
 const save = () => { clearTimeout(saveT); saveT = setTimeout(() => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }, 150); };
 
@@ -571,16 +572,16 @@ document.addEventListener('click', e => {
 
 /* ------------------------------------------------------------------ TRADE: Pro terminal (#10–15) */
 const PRESETS = {
-  'US open 7 PM': [['watch', 2, 12], ['chart', 4, 7], ['book', 3, 7], ['ticket', 3, 12], ['positions', 4, 5], ['news', 3, 5]],
-  'Pulse (news-first)': [['news', 5, 12], ['chart', 4, 6], ['ticket', 3, 12], ['positions', 4, 6]],
-  'Multi-chart': [['multi', 9, 7], ['ticket', 3, 12], ['positions', 5, 5], ['book', 2, 5], ['wfeed', 2, 5]],
-  'Scalper': [['chart', 6, 8], ['book', 3, 12], ['ticket', 3, 12], ['positions', 6, 4]],
-  'Volatility': [['chart', 6, 7], ['news', 3, 7], ['ticket', 3, 12], ['positions', 4, 5], ['pnl', 2, 5], ['book', 3, 5]],
+  'US open 7 PM': [['watch', 3, 8], ['chart', 9, 8], ['book', 4, 8], ['ticket', 4, 12], ['positions', 12, 4], ['news', 4, 4]],
+  'Pulse (news-first)': [['news', 8, 12], ['chart', 7, 7], ['ticket', 5, 12], ['positions', 7, 5]],
+  'Multi-chart': [['multi', 15, 8], ['ticket', 5, 12], ['positions', 8, 4], ['book', 4, 4], ['wfeed', 3, 4]],
+  'Scalper': [['chart', 11, 8], ['book', 4, 12], ['ticket', 5, 12], ['positions', 11, 4]],
+  'Volatility': [['chart', 11, 8], ['news', 4, 8], ['ticket', 5, 12], ['positions', 7, 4], ['pnl', 4, 4], ['book', 4, 4]],
 };
 let PTAB = 'pos';
 const PANEL_T = { watch: 'Markets', chart: 'Chart', ticket: 'Order ticket', book: 'Order book', news: 'Market feed', positions: 'Positions', pnl: 'Today’s P&L', multi: 'Multi-chart', wfeed: 'Smart money' };
 let NEWSV = 'news';
-const COLS = [2, 3, 4, 5, 6, 8, 9, 12], ROWS = [3, 4, 5, 6, 7, 8, 12];
+const COLS = [3, 4, 5, 6, 7, 8, 9, 10, 12, 15, 20], ROWS = [3, 4, 5, 6, 7, 8, 9, 12];
 const OLD = { s: 3, m: 4, h: 6, l: 8, xl: 12 };
 const normLayout = L => L.filter(([id]) => PANEL_T[id]).map(([id, c, r]) => [id, typeof c === 'number' ? c : (OLD[c] || 4), r || (id === 'ticket' ? 12 : 6)]);
 const PT = { sym: null, dir: 1, amt: 5000, lev: 3, type: 'Market', lim: 0, trig: 0, tif: 'GTC', ro: false, slip: 0.5, tpsl: true, tpPct: 2, slPct: 1, mins: 30, from: 0, to: 0, n: 5, sl: 0, tp: '' };
@@ -593,7 +594,7 @@ function buildPro() {
   $('#layoutSel').innerHTML = Object.keys(layouts()).map(k => `<option ${k === S.layout ? 'selected' : ''}>${esc(k)}</option>`).join('');
   const missing = Object.keys(PANEL_T).filter(id => !curLayout().some(([x]) => x === id));
   let add = $('#addPanel');
-  if (!add) { add = document.createElement('select'); add.id = 'addPanel'; add.className = 'select'; add.style.width = 'auto'; add.setAttribute('aria-label', 'Add panel'); $('#resetLayout').after(add); add.onchange = () => { if (add.value) { curLayout().push([add.value, 3, 5]); save(); buildPro(); } }; }
+  if (!add) { add = document.createElement('select'); add.id = 'addPanel'; add.className = 'select'; add.style.width = 'auto'; add.setAttribute('aria-label', 'Add panel'); $('#resetLayout').after(add); add.onchange = () => { if (add.value) { curLayout().push([add.value, 5, 5]); save(); buildPro(); } }; }
   add.innerHTML = `<option value="">+ Add panel</option>` + missing.map(id => `<option value="${id}">${PANEL_T[id]}</option>`).join('');
   add.hidden = !missing.length;
   PT.sym = S.sym;
@@ -621,7 +622,6 @@ function fitPro() {
 function panelHd(id) {
   if (id === 'chart') return `<select class="select" data-pro-sym aria-label="Market" style="width:auto;height:28px">${MK.map(m => `<option value="${m.s}" ${m.s === S.sym ? 'selected' : ''}>${m.n} · ${m.s}</option>`).join('')}</select><span class="num" id="proPx"></span>`;
   if (id === 'book') return `<span class="badge">${MAP[S.sym].s}</span>`;
-  if (id === 'news') return `<div class="seg seg--sm" role="group" aria-label="Feed view"><button type="button" data-nv="news" aria-pressed="${NEWSV === 'news'}">News</button><button type="button" data-nv="press" aria-pressed="${NEWSV === 'press'}">Pressure</button></div>`;
   if (id === 'multi') return `<div class="seg seg--sm" role="group" aria-label="Split">${[1, 2, 4].map(n => `<button type="button" data-msplit="${n}" aria-pressed="${S.multi.n === n}">${n}</button>`).join('')}</div>`;
   if (id === 'pressure') return `<span class="badge">${MAP[S.sym].s}</span>`;
   if (id === 'wfeed') return `<button type="button" class="tip" data-goto="whales">All wallets</button>`;
@@ -632,7 +632,7 @@ function panelBody(id) {
     case 'chart': return `<div class="chart-wrap chart-wrap--fill" title="Drag the red/green lines to move stop-loss and take-profit. Click the chart to place a limit order."><canvas id="proChart" tabindex="0" aria-label="Chart. Drag stop-loss and take-profit lines; click to place a limit order."></canvas></div>`;
     case 'pnl': return `<div class="row row--between"><span class="label">Realised + open</span><span class="num" id="pnlNow"></span></div><div class="chart-wrap" style="height:150px"><canvas id="pnlChart" aria-label="Live P&L"></canvas></div>`;
     case 'book': return `<div class="book" id="book"></div><div class="muted" style="font-size:12px;margin-top:6px">${tip('book', 'What the order book shows')}</div>`;
-    case 'news': return `<div class="news" id="newsList" ${NEWSV === 'news' ? '' : 'hidden'}></div><div id="pressPanel" ${NEWSV === 'press' ? '' : 'hidden'}></div>`;
+    case 'news': return `<div class="feed-bar"><label class="feed-tog" title="Switch between news and market pressure"><span data-nvl="news" class="${NEWSV === 'news' ? 'on' : ''}">News</span><span class="switch"><input type="checkbox" data-nvt aria-label="Show market pressure" ${NEWSV === 'press' ? 'checked' : ''}><span></span></span><span data-nvl="press" class="${NEWSV === 'press' ? 'on' : ''}">Pressure</span></label></div><div class="news" id="newsList" ${NEWSV === 'news' ? '' : 'hidden'}></div><div id="pressPanel" ${NEWSV === 'press' ? '' : 'hidden'}></div>`;
     case 'positions': return `<div class="seg seg--sm" role="group" aria-label="Positions, orders and algos" id="posTabs" style="margin-bottom:8px">${['pos', 'ord', 'algo'].map(t => `<button type="button" data-ptab="${t}" aria-pressed="${PTAB === t}">${{ pos: 'Open', ord: 'Waiting orders', algo: 'Algos' }[t]} <span class="num muted" data-pcount="${t}"></span></button>`).join('')}</div>
       <div class="table-wrap" id="posPro" ${PTAB === 'pos' ? '' : 'hidden'}></div><div class="table-wrap" id="ordPro" ${PTAB === 'ord' ? '' : 'hidden'}></div><div id="algoList" ${PTAB === 'algo' ? '' : 'hidden'}></div>`;
     case 'watch': return `${mktFilterHTML()}<div class="mkt-list" id="watchList"></div>`;
@@ -1603,7 +1603,7 @@ function tickMulti() {
   $$('[data-mcv]').forEach(cv => { const i = +cv.dataset.mcv; const m = MAP[S.multi.syms[i]]; const e = $(`[data-mpx="${i}"]`); if (e) e.innerHTML = `${fpx(m.px)} <span class="${cls(chg(m))}">${pct(chg(m), 2)}</span>`; drawChart(cv); });
 }
 document.addEventListener('change', e => { const s = e.target.closest('[data-mpane]'); if (s) { S.multi.syms[+s.dataset.mpane] = s.value; save(); S.view === 'trade' ? buildPro() : showFx(S.view); } });
-document.addEventListener('click', e => { const v = e.target.closest('[data-nv]'); if (!v) return; NEWSV = v.dataset.nv; $$('[data-nv]').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.nv === NEWSV))); const nl = $('#newsList'), pp = $('#pressPanel'); if (nl) nl.hidden = NEWSV !== 'news'; if (pp) { pp.hidden = NEWSV !== 'press'; pp.innerHTML = pressureHTML(S.sym, false); } });
+document.addEventListener('change', e => { const t = e.target.closest('[data-nvt]'); if (!t) return; NEWSV = t.checked ? 'press' : 'news'; $$('[data-nvt]').forEach(x => { x.checked = t.checked; }); $$('[data-nvl]').forEach(x => x.classList.toggle('on', x.dataset.nvl === NEWSV)); const nl = $('#newsList'), pp = $('#pressPanel'); if (nl) nl.hidden = NEWSV !== 'news'; if (pp) { pp.hidden = NEWSV !== 'press'; pp.innerHTML = pressureHTML(S.sym, false); } });
 document.addEventListener('click', e => { const b = e.target.closest('[data-msplit]'); if (b) { S.multi.n = +b.dataset.msplit; save(); S.view === 'trade' ? buildPro() : showFx(S.view); } });
 
 /* ---------- market pressure: dial, liquidation walls, regime and price-action gauges */

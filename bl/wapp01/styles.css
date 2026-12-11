@@ -834,3 +834,19 @@ button.brand { border: 0; background: none; padding: 0; cursor: pointer; }
 .panel[data-panel="news"] .card__hd > .row { gap: 8px; }
 .panel[data-panel="watch"] .mkt-filter { display: flex; width: 100%; margin-bottom: 6px; }
 .panel[data-panel="watch"] .mkt-filter button { flex: 1 1 auto; padding: 0 4px; font-size: 12px; min-width: 0; }
+
+/* v9: 20-column pro terminal on wide screens, feed toggle, grey avatar */
+@media (min-width: 1100px) { .pro-grid { grid-template-columns: repeat(20, minmax(0, 1fr)); } }
+.feed-tog { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; color: var(--gray-700); cursor: pointer; user-select: none; }
+.feed-tog .on { color: var(--fg); font-weight: 500; }
+.panel[data-panel="book"] .book__row { font-size: 12px; }
+#newsList[hidden], #pressPanel[hidden] { display: none; }
+.feed-bar { display: flex; justify-content: flex-end; padding-bottom: 8px; margin-bottom: 4px; border-bottom: 1px solid var(--gray-200); }
+.panel[data-panel="ticket"] .card__bd { container-type: inline-size; }
+@container (max-width: 300px) {
+  .tpsl__row { grid-template-columns: 30px minmax(0, 1fr) 60px 66px; gap: 4px; }
+  .tpsl__row .input { padding: 0 6px; }
+  .dual { grid-template-columns: 1fr; gap: 6px; }
+  .chips .chip { padding: 0 8px; }
+}
+.panel[data-panel="watch"] .mkt-filter button { font-size: 11px; padding: 0 2px; }
