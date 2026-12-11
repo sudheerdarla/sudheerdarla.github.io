@@ -114,7 +114,7 @@ function sampleHistory() {
   return out;
 }
 const DEF = () => ({
-  v: 1, money: 'practice', level: 'simple', view: 'overview', sym: 'BTC', range: 300,
+  v: 1, money: 'practice', level: 'simple', view: 'onboard', sym: 'BTC', range: 300,
   bal: { practice: 100000, real: 0 }, positions: [], closed: sampleHistory(), pending: [], algos: [],
   alerts: [], phone: [], user: null, ref: { code: 'BL' + Math.random().toString(36).slice(2, 7).toUpperCase(), inv: 0, tr: 0 },
   layout: 'US open 7 PM', layouts: {}, cur: null, nightLimit: false, lrBonus: false, ready: false, theme: null,
@@ -258,7 +258,7 @@ document.addEventListener('click', e => {
 const tip = (k, label) => `<button type="button" class="tip" data-tip="${k}">${label}</button>`;
 
 /* ------------------------------------------------------------------ header / navigation */
-const VIEWS = ['overview', 'trade', 'portfolio', 'automate', 'ai', 'radar', 'whales', 'trust', 'onboard', 'rewards'];
+const VIEWS = ['onboard', 'trade', 'portfolio', 'radar', 'ai', 'whales', 'automate', 'overview', 'trust', 'rewards'];
 const ACCOUNT = ['trust', 'onboard', 'rewards'];
 function go(v, sub) {
   if (!VIEWS.includes(v)) return;
@@ -266,7 +266,7 @@ function go(v, sub) {
   if (prev !== v && typeof FXPAGES !== 'undefined') { if (FXPAGES[prev] && $('#view-' + prev + ' .fstage')) clearStage($('#view-' + prev)); if (prev === 'trade') $('#proGrid').innerHTML = ''; }
   S.view = v; save(); document.body.dataset.view = v;
   $$('.tab').forEach(t => t.setAttribute('aria-selected', String(t.dataset.view === v || (t.dataset.group === 'account' && ACCOUNT.includes(v)))));
-  $$('.bnav [data-view]').forEach(t => t.setAttribute('aria-current', String(t.dataset.view === v || (t.dataset.view === 'trust' && ACCOUNT.includes(v)))));
+  $$('.bnav [data-view]').forEach(t => t.setAttribute('aria-current', String(t.dataset.view === v || (t.dataset.view === 'onboard' && ACCOUNT.includes(v)))));
   document.body.classList.remove('sheet-open'); if ($('#ticketFab')) $('#ticketFab').textContent = 'Trade';
   if (ACCOUNT.includes(v)) renderSubnav();
   VIEWS.forEach(x => { $('#view-' + x).hidden = x !== v; });
@@ -883,12 +883,28 @@ function renderOnb() {
   if ((S.qual.ans || []).length >= 4 && S.qual.deskSeen !== false) O.qualDone = O.qualDone || (S.qual.ans[1] !== '₹50L+' || S.qual.deskSeen);
   const qual = !S.user && !O.qualDone; const at = qual ? 0 : O.step + 1;
   $('#onbSteps').innerHTML = ['About you', ...STEPS].map((s, i) => `<div class="step ${i < at ? 'done' : i === at ? 'active' : ''}"><i></i>${i + 1}. ${s}</div>`).join('');
-  if (qual) { $('#onbTimer').innerHTML = `<span class="timer">${elapsed()}</span>`; return renderQual(); }
+  if (qual && O.mode === 'create') { $('#onbTimer').innerHTML = `<span class="timer">${elapsed()}</span>`; return renderQual(); }
   $('#onbTimer').innerHTML = `<span class="timer">${elapsed()}</span>`;
   const c = $('#onbCard');
+  if (!S.user && !O.mode && O.step === 0 && !O.qualDone) {
+    $('#onbSteps').innerHTML = ''; $('#onbTimer').innerHTML = '';
+    c.innerHTML = `<div class="card__bd stack auth"><h2>Welcome to BharatLiquid</h2><p class="muted">Trade crypto and global markets from one INR account.</p>
+      <button type="button" class="btn btn--lg btn--block" data-onb="create">Create an account</button>
+      <button type="button" class="btn btn--secondary btn--lg btn--block" data-onb="login">Log in</button>
+      <p class="muted" style="font-size:12px;margin:0">New accounts take about a minute: four quick questions, phone, PAN and Aadhaar e-KYC, then rupees by UPI.</p></div>`;
+    return;
+  }
+  if (!S.user && O.mode === 'login') {
+    $('#onbSteps').innerHTML = ''; $('#onbTimer').innerHTML = '';
+    c.innerHTML = `<div class="card__bd stack auth"><h2>Log in</h2><div class="field"><label class="label" for="lPhone">Mobile number</label><div class="input-group"><span class="prefix">+91</span><input class="input num" id="lPhone" inputmode="numeric" maxlength="10" placeholder="98765 43210" style="padding-left:44px"></div></div>
+      ${O.lOtp ? `<div class="field"><label class="label" for="lOtp">OTP <span class="badge badge--outline">Demo OTP: 123456</span></label><input class="input num" id="lOtp" inputmode="numeric" maxlength="6" autocomplete="one-time-code"></div><button type="button" class="btn btn--lg btn--block" data-onb="loginverify">Log in</button>` : `<button type="button" class="btn btn--lg btn--block" data-onb="loginotp">Send OTP</button>`}
+      <button type="button" class="tip" data-onb="back" style="justify-self:start">← Back</button></div>`;
+    return;
+  }
   if (S.user && O.step === 0) {
+    $('#onbSteps').innerHTML = ''; $('#onbTimer').innerHTML = '';
     c.innerHTML = `<div class="card__bd stack"><div class="row"><span class="trust-badge__ic">✓</span><div><b>${esc(S.user.name)}, you’re set up</b><div class="muted" style="font-size:13px">PAN ${esc(S.user.pan)} · bank ${esc(S.user.bank)} · real balance ${rs(S.bal.real)}</div></div></div>
-      <div class="row"><button class="btn" data-onb="addmore">Add more via UPI</button><button class="btn btn--secondary" data-goto="trade">Go to Trade</button><button class="btn btn--ghost" data-onb="restart">Run the flow again</button></div></div>`;
+      <div class="row"><button class="btn" data-onb="addmore">Add more via UPI</button><button class="btn btn--secondary" data-goto="trade">Go to Trade</button><button class="btn btn--ghost" data-onb="restart">Run the flow again</button><button class="btn btn--ghost" data-onb="logout">Log out</button></div></div>`;
     return;
   }
   const m = MAP.BTC;
@@ -967,7 +983,13 @@ $('#onbCard').addEventListener('click', e => {
   if (act === 'skiptrade') { O.tEnd = now(); O.step = 4; renderOnb(); }
   if (act === 'seetrade') { O.step = 0; S.money = 'practice'; setMoney('real'); go('trade', 'simple'); }
   if (act === 'practice') { O.step = 0; setMoney('practice'); go('trade', 'simple'); }
-  if (act === 'restart') { S.qual = {}; Object.assign(O, { qualDone: false, step: 0, t0: null, tEnd: null, otpSent: false, phone: '', pan: '', name: '', consent: false, tradeDone: false }); S.user = null; save(); setMoney('practice'); renderOnb(); }
+  if (act === 'create') { O.mode = 'create'; renderOnb(); }
+  if (act === 'login') { O.mode = 'login'; O.lOtp = false; renderOnb(); }
+  if (act === 'back') { O.mode = null; renderOnb(); }
+  if (act === 'loginotp') { const ph = ($('#lPhone').value || '').replace(/\D/g, ''); if (!/^[6-9]\d{9}$/.test(ph)) return toast('Enter a 10-digit Indian mobile number.', { tone: 'red' }); O.lPhone = ph; O.lOtp = true; renderOnb(); setTimeout(() => $('#lOtp') && $('#lOtp').focus(), 30); }
+  if (act === 'loginverify') { if ($('#lOtp').value !== '123456') return toast('That OTP doesn’t match. Use 123456 in this demo.', { tone: 'red' }); S.user = { name: 'Ravi Kumar', pan: 'AB•••••26K', bank: 'HDFC ••4821', at: now(), phone: O.lPhone }; if (!S.deposits || !S.deposits.length) { S.bal.real += 5000; S.deposits = [{ amt: 5000, t: now() - 86400e3, app: 'PhonePe' }]; } O.mode = null; save(); toast('Welcome back, Ravi. KYC verified · HDFC ••4821.', { tone: 'green' }); renderHeader(); renderOnb(); }
+  if (act === 'logout') { S.user = null; O.mode = null; Object.assign(O, { qualDone: false, step: 0 }); save(); setMoney('practice'); toast('Logged out. Practice money stays available.'); renderOnb(); }
+  if (act === 'restart') { S.qual = {}; O.mode = 'create'; Object.assign(O, { qualDone: false, step: 0, t0: null, tEnd: null, otpSent: false, phone: '', pan: '', name: '', consent: false, tradeDone: false }); S.user = null; save(); setMoney('practice'); renderOnb(); }
   if (act === 'addmore') { const keep = S.user; Object.assign(O, { step: 2, t0: now(), tEnd: null, name: keep.name, pan: 'ABCPR0000K' }); renderOnb(); }
 });
 
@@ -2318,16 +2340,16 @@ const CARDS = {
   hold: { v: 'trust', t: 'What you hold', w: 'Your whole account in one view: equity, free balance, margin in use and effective leverage; how your money splits across cash, each kind of perpetual, spot crypto and USDC; and every open position with its margin, exposure and distance to liquidation. Below it, what each product actually gives you.', how: 'Place a sample trade or two, then watch margin, allocation and P&L update live. Switch Practice / Real in the header to see each book.' },
   risks: { v: 'trust', t: 'Know the risks', w: 'Counterparty, exchange-protection, insolvency, custody, leverage and after-hours price risks, in plain words.', how: '' },
   compliance: { v: 'trust', t: 'Compliance checklist', w: 'What is done and what is still in progress: KYC, bank verification, FIU-IND registration, fee disclosure, records and customer terms.', how: '' },
-  onb: { v: 'onboard', t: 'Get started', w: 'Four taps to learn how you trade (₹50L+ traders are routed to the Perp Desk), then phone, PAN and e-KYC, rupees by UPI and a first trade, all against a timer.', how: 'Answer the four questions, use OTP 123456 and scan the PAN.' },
+  onb: { v: 'onboard', t: 'Log in or create account', w: 'Four taps to learn how you trade (₹50L+ traders are routed to the Perp Desk), then phone, PAN and e-KYC, rupees by UPI and a first trade, all against a timer.', how: 'Log in with any mobile number and OTP 123456, or create an account and follow the steps.' },
   share: { v: 'rewards', t: 'Share your P&L', w: 'A clean card for WhatsApp or Instagram with your result and your referral code.', how: 'Pick a trade, then Download PNG or Share.' },
   referral: { v: 'rewards', t: 'Invite friends', w: 'You both get ₹100 of trading credit after your friend’s first trade.', how: 'Simulate a friend joining.' },
   practice: { v: 'rewards', t: 'Practice progress', w: 'Practice milestones that unlock a “Ready for real” badge, plus extra play money for Liquid Run players.', how: 'Close 10 practice trades across 3 markets.' },
   'events-r': { v: 'rewards', t: 'Pick your side', w: 'Event cards with a countdown and the community split. Picking a side opens a practice trade card.', how: '' },
   league: { v: 'rewards', t: 'Leagues', w: 'A play-money leaderboard with prizes for the top 10.', how: '' },
   // shown on the Features page only: live Pro panels and small purpose-built cards
-  'p-terminal': { v: 'trade', panels: ['chart', 'book', 'ticket'], grid: '1.5fr 1fr 1.15fr', t: 'Terminal core', how: 'Pick a market in the ticket, set size and leverage, then place. Open the Pro terminal for drag-and-resize layouts.' },
-  'p-ticket': { v: 'trade', panels: ['ticket', 'chart'], grid: '1fr 1.5fr', t: 'Order ticket', how: 'Switch the order type to Stop limit and watch the trigger, limit, time in force and preview update. The chart draws ghost lines as you type.' },
-  'p-chart': { v: 'trade', panels: ['chart', 'ticket'], grid: '1.6fr 1fr', t: 'Chart with previews and news', how: 'Change TP/SL % in the ticket and watch the preview lines move. Coloured dots along the bottom are headlines; hover one to read it.' },
+  'p-terminal': { v: 'trade', panels: ['chart', 'book', 'ticket'], on: () => { PT.type = 'Market'; }, grid: '1.5fr 1fr 1.15fr', t: 'Terminal core', how: 'Pick a market in the ticket, set size and leverage, then place. Open the Pro terminal for drag-and-resize layouts.' },
+  'p-ticket': { v: 'trade', panels: ['ticket', 'chart'], on: () => { PT.type = 'Market'; }, grid: '1fr 1.5fr', t: 'Order ticket', how: 'Switch the order type to Stop limit and watch the trigger, limit, time in force and preview update. The chart draws ghost lines as you type.' },
+  'p-chart': { v: 'trade', panels: ['chart', 'ticket'], on: () => { PT.type = 'Market'; }, grid: '1.6fr 1fr', t: 'Chart with previews and news', how: 'Change TP/SL % in the ticket and watch the preview lines move. Coloured dots along the bottom are headlines; hover one to read it.' },
   'p-positions': { v: 'trade', panels: ['positions'], grid: '1fr', h: 420, t: 'Positions table', how: 'Place a sample trade, then click ✎ next to TP or SL to edit it in place.', act: ['Place a sample trade', 'sample'] },
   'p-multi': { v: 'trade', panels: ['multi'], grid: '1fr', t: 'Multi-chart', how: 'Switch between 1, 2 and 4 panes and pick a market for each.' },
   'p-adv': { v: 'trade', panels: ['ticket', 'positions'], grid: '1fr 1.5fr', t: 'Advanced order types', how: 'Choose TWAP or Scale in the ticket and start it. The Algos tab shows progress.', on: () => { PT.type = 'TWAP'; } },
@@ -2336,7 +2358,7 @@ const CARDS = {
   ds: { v: 'overview', custom: () => dsCard(), t: 'Design system', how: 'Press ? anywhere for keyboard shortcuts.' },
   fonts: { v: 'overview', custom: () => fontsCard(), t: 'Brand fonts', how: 'Switch fonts to compare. The choice applies to the whole app.' },
   simple: { v: 'trade-simple', cols: 2, t: 'Simple view', w: '', how: 'Pick Up or Down, choose an amount and see the most you can lose in rupees before you review the trade. Crypto markets also offer Spot.' },
-  'p-pro': { v: 'trade', panels: ['chart', 'ticket', 'positions'], areas: '"chart ticket" "positions ticket"', grid: '1.6fr 1fr', rows: '1.25fr 1fr', h: 720, t: 'Pro view', how: 'Trade from the ticket and manage positions below the chart. The full Pro terminal adds layouts you can drag, resize and save.', act: ['Open the full Pro terminal', 'pro'] },
+  'p-pro': { v: 'trade', panels: ['chart', 'ticket', 'positions'], on: () => { PT.type = 'Market'; }, areas: '"chart ticket" "positions ticket"', grid: '1.6fr 1fr', rows: '1.25fr 1fr', h: 720, t: 'Pro view', how: 'Trade from the ticket and manage positions below the chart. The full Pro terminal adds layouts you can drag, resize and save.', act: ['Open the full Pro terminal', 'pro'] },
   soon: { v: 'overview', custom: () => soonCard(), t: 'Coming soon', how: '' },
   mobile: { v: 'overview', custom: () => `<div class="phone-frame"><iframe src="./#trade" title="BharatLiquid on a phone" loading="lazy"></iframe></div>`, t: 'Mobile + PWA', how: 'Scroll and tap inside the phone. Install the app from the avatar menu.' },
   markets: { v: 'overview', custom: () => marketsCard(), live: true, t: 'Markets', how: '' },
@@ -2353,6 +2375,23 @@ const GUIDE_SHOW = ['p-terminal', 'p-ticket', 'p-positions', 'simple', 'p-pro', 
   'withdraw', 'p-ticket', 'na', 'wallets', 'na', 'fonts',
   'pf-tax', 'pf-journal', 'wfeed', 'copilot', 'analogue', 'digest', 'pressure', 'alerts', 'savestop', 'basket', 'funding', 'predict', 'thesis', 'p-chart', 'events', 'playbooks', 'rules', 'markets', 'markets'];
 GUIDE.forEach((g, i) => { g.show = GUIDE_SHOW[i]; });
+const SHORT = {
+  'pf-overview': 'Your account value, P&L, funding and fees at a glance.', 'pf-history': 'Every closed trade and funding payment, exportable to CSV.', 'pf-journal': 'Every trade is tagged by what started it, so you can see which habits pay.', 'pf-tax': 'Your Indian tax view: P&L by product, GST on fees and TDS by quarter.',
+  rules: '“If this happens, place that” rules, tested in shadow mode before they go live.', alerts: 'Price, volatility, funding and liquidation alerts in the app, on WhatsApp or on Telegram.', tg: 'Get alerts and trade from Telegram with /trade, /wallet and /status.', playbooks: 'Saved order presets as one-tap buttons you can share.', basket: 'Place several trades at once, or an order that waits up to a year for your price.',
+  copilot: 'Type a market view and get ready-made trades with a short research note.', digest: 'A short summary of the news that moved markets.', analogue: 'See how markets reacted the last time a similar headline hit.', ideas: 'Trade ideas made from headlines, kept so you can review them later.', savestop: 'Warns when a position gets close to liquidation and offers one-tap fixes.', ask: 'Ask why a market moved or what a term means.', nl: 'Type an order in plain words, then confirm it.', brief: 'The three biggest overnight moves on your watchlist, every morning.', habits: 'Shows when you tend to lose, with an optional night limit.', scenarios: 'Likely price ranges around big events. Not tips.',
+  funding: 'Funding rates across markets, and when carry looks attractive.', pressure: 'Order-book pressure, market regime and liquidation levels at a glance.', events: 'Upcoming events with countdowns and live prediction odds.', predict: 'Yes/No markets that pay ₹1 a share if you’re right. Practice money only.',
+  wallets: 'Top wallets ranked by trust score, returns and win rate.', wfeed: 'Follow what top wallets do, and copy or counter them in one tap.', thesis: 'Short trade ideas from other traders that you can act on.',
+  money: 'How your rupees move from your bank to your trades and back.', deposit: 'Add rupees by UPI, or bridge crypto in from another chain.', withdraw: 'Send money back to your verified bank and track it until it’s paid.', hold: 'Everything you hold: cash, positions, margin and leverage.', risks: 'The main risks, in plain words.', compliance: 'What’s done and what’s still in progress on compliance.', onb: 'Log in, or create an account with KYC in about a minute.',
+  share: 'A card to share your P&L, with your referral code.', referral: 'You and a friend both get ₹100 after their first trade.', practice: 'Milestones that unlock trading with real money.', 'events-r': 'Pick a side on upcoming events with practice money.', league: 'A practice-money leaderboard with prizes.',
+  simple: 'The beginner trade screen: Up or Down, an amount, and your worst case in rupees.', 'p-pro': 'The full trading terminal: chart, order ticket and positions.', 'p-terminal': 'Chart, order book and order ticket working together.', 'p-ticket': 'Every order type, with TP/SL and a preview before you place.', 'p-chart': 'Preview lines for your order, and news markers on the chart.', 'p-positions': 'Your open positions, with TP and SL you can edit in place.', 'p-multi': 'Up to four charts side by side.', 'p-adv': 'TWAP, scale and other advanced order types.', 'p-news': 'News with sentiment, and one-click trades from a headline.', 'p-pulse': 'A news-first trading layout.',
+  ds: 'The shared colours, type, numbers and components.', fonts: 'Compare the brand fonts live.', markets: 'Every market, what you can trade on it, and whether it’s available.', na: 'Back-end work with nothing to show yet.', conventions: 'Rules that every screen follows.', questions: 'Decisions that are still open.', merged: 'How overlapping ideas were combined into one row.',
+};
+const GUIDE_SHORT = {
+  'Mobile + PWA': 'An installable app with phone-friendly screens.', 'Landing + waitlist': 'Waitlist sign-up that routes big traders to a personal desk.', 'Auth & wallets': 'Sign in and get a secure wallet, with KYC.', 'Production auth swap': 'Moving sign-in to a more secure wallet setup. Back-end work.', 'Waitlist ops': 'Follow-ups for waitlist sign-ups. Back-end work.',
+  'Live trading (Phase 4)': 'Real-money orders and withdrawals. Shown here with simulated money.', 'Visual backlog': 'Design polish across the trade screen.', 'Hydromancer integration': 'A market-data source that will power the smart-money features.', 'Brand identity': 'Choosing the final logo and fonts.',
+  'Suggest Trade Idea': 'Turn a headline into a ready-to-accept trade.', 'Trading presets': 'Save size, leverage and TP/SL for one-click entries.', 'News-on-chart': 'Headlines marked on the chart where they happened.', 'News triggers + shadow mode': 'Auto-trade on headlines, tested in shadow mode first.',
+  'US-equity perps (HIP-3)': 'US stocks as INR contracts. Pending legal review.', 'Multi-asset scope': 'Stocks, indices, metals and crypto in one account.', 'LI.FI bridge': 'Bridge crypto in from other chains.', 'Whale tracker': 'Watch top wallets and get alerts when they trade.',
+};
 const EXTRAS = ['brief', 'ask', 'nl', 'habits', 'scenarios', 'ideas', 'money', 'hold', 'risks', 'compliance', 'share', 'referral', 'practice', 'events-r', 'league'];
 // Features-page entries: guide rows, the guide's own notes, and the rest of the prototype
 function fmEntries() {
@@ -2363,7 +2402,8 @@ function fmEntries() {
 }
 const FXQ = { q: '' };
 if (!S.fx) S.fx = {};
-const pageCards = g => Object.keys(CARDS).filter(k => FXPAGES[CARDS[k].v] === g);
+const ACC_ORDER = ['onb', 'deposit', 'money', 'hold', 'withdraw', 'risks', 'compliance', 'share', 'referral', 'practice', 'events-r', 'league'];
+const pageCards = g => { const ks = Object.keys(CARDS).filter(k => FXPAGES[CARDS[k].v] === g); return g === 'account' ? ks.sort((a, b) => ACC_ORDER.indexOf(a) - ACC_ORDER.indexOf(b)) : ks; };
 function fxCurrent(g) {
   if (g === 'overview') { const list = fmEntries(); return list.find(e => e.id === S.fx.overview) || list[0]; }
   const keys = pageCards(g); const k = keys.includes(S.fx[g]) ? S.fx[g] : keys.find(k => CARDS[k].v === S.view) || keys[0];
@@ -2373,7 +2413,7 @@ function buildFx() {
   Object.keys(FXPAGES).forEach(v => {
     const sec = $('#view-' + v); const pool = document.createElement('div'); pool.className = 'fpool'; pool.hidden = true;
     $$('[data-f]', sec).forEach(c => { c._home = pool; pool.append(c); });
-    sec.innerHTML = `<div class="fx"><aside class="fnav" aria-label="${GROUP_T[FXPAGES[v]][0]} features"></aside><div class="fmain"><div class="fhead"></div><div class="fstage"></div><div class="fwrite"></div><div class="fpager"></div></div></div>`;
+    sec.innerHTML = `<div class="fx"><aside class="fnav" aria-label="${GROUP_T[FXPAGES[v]][0]} features"></aside><div class="fmain"><div class="fhead"></div><div class="fwrite"></div><div class="fstage"></div><div class="fpager"></div></div></div>`;
     sec.append(pool);
   });
 }
@@ -2391,7 +2431,7 @@ function fxNavHTML(g, cur) {
     items = `<input class="input fnav__q" id="fxQ" placeholder="Filter ${GUIDE.length} features…" value="${esc(FXQ.q)}" aria-label="Filter features">` + grps.map(gr => `<div class="fnav__grp">${esc(gr)} <span>${list.filter(e => e.grp === gr).length}</span></div>` + list.filter(e => e.grp === gr).map(e => `<button type="button" class="fnav__it" data-fx="${e.id}" aria-current="${e.id === cur.id}">${esc(e.t)}</button>`).join('')).join('') || '<div class="muted" style="padding:8px;font-size:13px">No match.</div>';
   } else {
     const views = [...new Set(pageCards(g).map(k => CARDS[k].v))];
-    items = views.map(vw => `${views.length > 1 ? `<div class="fnav__grp">${{ trust: 'Wallet', onboard: 'Get started', rewards: 'Rewards' }[vw]}</div>` : ''}` + pageCards(g).filter(k => CARDS[k].v === vw).map(k => `<button type="button" class="fnav__it" data-fx="${k}" aria-current="${k === cur.id}">${esc(CARDS[k].t)}</button>`).join('')).join('');
+    items = views.map(vw => `${views.length > 1 ? `<div class="fnav__grp">${{ trust: 'Wallet', onboard: 'Start here', rewards: 'Rewards' }[vw]}</div>` : ''}` + pageCards(g).filter(k => CARDS[k].v === vw).map(k => `<button type="button" class="fnav__it" data-fx="${k}" aria-current="${k === cur.id}">${esc(CARDS[k].t)}</button>`).join('')).join('');
   }
   return `<div class="fnav__hd"><b>${title}</b><span>${sub}</span></div>${items}`;
 }
@@ -2420,9 +2460,9 @@ function showFx(view, id) {
   // header, write-up, pager
   const where = cs.v === 'trade-simple' ? ['Trade', 'trade:simple'] : cs.panels ? ['Pro terminal', 'trade:pro'] : cs.v !== 'overview' && g === 'overview' ? [GROUP_T[FXPAGES[cs.v]][0], 'fx:' + cur.show] : null;
   $('.fhead', sec).innerHTML = `<div class="row" style="gap:8px;flex-wrap:wrap">${cur.badge ? `<span class="badge ${cur.badge[1]}">${cur.badge[0]}</span>` : `<span class="badge">${GROUP_T[g][0]}</span>`}${cs.panels ? '<span class="badge badge--outline"><span class="dot dot--live"></span> Live</span>' : ''}${cur.show === 'soon' ? '<span class="badge badge--blue">Coming soon</span>' : ''}</div><h1>${esc(cur.t)}</h1>`;
-  const w = cur.w || cs.w; const how = cs.how;
-  $('.fwrite', sec).innerHTML = `<div class="fwrite__body"><p>${esc(w || '')}</p>${cur.note && cur.show !== 'soon' ? `<p class="muted">In this prototype: ${esc(cur.note)}</p>` : ''}${how ? `<p><b>Try it:</b> ${esc(how)}</p>` : ''}</div>
-    <div class="row" style="flex-wrap:wrap">${cs.act ? `<button type="button" class="btn btn--sm" data-fxact="${cs.act[1]}">${cs.act[0]}</button>` : ''}${where ? `<button type="button" class="btn btn--secondary btn--sm" data-fxopen="${where[1]}">Open in ${where[0]} →</button>` : ''}</div>`;
+  const sum = (cur.grp && GUIDE_SHORT[cur.t]) || SHORT[cur.show] || ''; const how = cur.show === 'soon' || cur.show === 'na' ? '' : cs.how;
+  $('.fwrite', sec).innerHTML = `<p class="fsum">${esc(sum)}</p>${how ? `<p class="ftry"><b>Try:</b> ${esc(how)}</p>` : ''}
+    <div class="row frow" style="flex-wrap:wrap">${cs.act ? `<button type="button" class="btn btn--sm" data-fxact="${cs.act[1]}">${cs.act[0]}</button>` : ''}${where ? `<button type="button" class="btn btn--secondary btn--sm" data-fxopen="${where[1]}">Open in ${where[0]} →</button>` : ''}</div>`;
   const list = g === 'overview' ? fmEntries() : pageCards(g).map(k => ({ id: k, t: CARDS[k].t })); const i = list.findIndex(e => e.id === cur.id);
   const prev = list[(i - 1 + list.length) % list.length], next = list[(i + 1) % list.length];
   $('.fpager', sec).innerHTML = `<button type="button" class="btn btn--ghost btn--sm" data-fx="${prev.id}">← ${esc(prev.t)}</button><span class="muted" style="font-size:12px">${i + 1} of ${list.length}</span><button type="button" class="btn btn--ghost btn--sm" data-fx="${next.id}">${esc(next.t)} →</button>`;
@@ -2552,7 +2592,7 @@ $('#simple').hidden = S.level !== 'simple'; $('#pro').hidden = S.level !== 'pro'
 FM.sl = defSL(S.sym, FM.amt, FM.lev);
 buildFx();
 const hv = location.hash.slice(1);
-go(VIEWS.includes(hv) ? hv : (VIEWS.includes(S.view) ? S.view : 'overview'));
+go(VIEWS.includes(hv) ? hv : (VIEWS.includes(S.view) ? S.view : 'onboard'));
 if (S.level === 'pro') setLevel('pro');
 addEventListener('resize', () => { fitPro(); drawChart($('#pfChart')); $$('[data-mcv]').forEach(drawChart); drawChart($('#sChart')); drawChart($('#proChart')); drawChart($('#pnlChart')); });
 addEventListener('hashchange', () => { const h = location.hash.slice(1); if (VIEWS.includes(h) && h !== S.view) go(h); });

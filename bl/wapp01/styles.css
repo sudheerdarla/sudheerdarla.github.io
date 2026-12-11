@@ -668,7 +668,7 @@ body:not([data-view="trade"]) main { max-width: 1440px; }
 .fnav__it:hover { background: var(--gray-100); color: var(--fg); }
 .fnav__it[aria-current="true"] { background: var(--gray-100); color: var(--fg); font-weight: 500; box-shadow: inset 2px 0 var(--fg); }
 .fmain { min-width: 0; }
-.fhead h1 { margin: 10px 0 18px; font-size: 30px; line-height: 36px; letter-spacing: -1.2px; font-weight: 600; }
+.fhead h1 { margin: 8px 0 6px; font-size: 30px; line-height: 36px; letter-spacing: -1.2px; font-weight: 600; }
 .fstage { display: grid; gap: 16px; }
 .fstage--cols { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
 .fstage--panels { grid-template-columns: var(--grid); height: var(--h); gap: 12px; }
@@ -751,3 +751,14 @@ body:not([data-view="trade"]) main { max-width: 1440px; }
 .hold-explain summary { cursor: pointer; padding: 12px 14px; font-size: 13px; font-weight: 500; }
 @media (max-width: 1100px) { .hk-row { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media (max-width: 640px) { .hk-row { grid-template-columns: repeat(2, minmax(0, 1fr)); } .ds { padding: 4px 18px; } .ds__elev { grid-template-columns: 1fr; } .fstage .onb { padding: 18px; } }
+
+/* v5: short info text above the live card; log-in / create-account start */
+.fwrite { margin: 0 0 18px; padding: 0; background: none; box-shadow: none; border-radius: 0; display: grid; gap: 6px; }
+.fsum { margin: 0; font-size: 15px; line-height: 22px; color: var(--gray-900); max-width: 760px; }
+.ftry { margin: 0; font-size: 13px; color: var(--gray-900); max-width: 760px; }
+.ftry b { color: var(--fg); font-weight: 500; }
+.frow:empty { display: none; }
+.frow { margin-top: 4px; }
+.auth { max-width: 420px; margin: 0 auto; padding: 32px 24px !important; text-align: left; }
+.auth h2 { margin: 0; font-size: 22px; letter-spacing: -.5px; }
+.auth p { margin: 0; }
