@@ -1162,14 +1162,15 @@ function renderTrust(full) {
     ['4 · Crypto you own', 'Spot coins in pooled custody, recorded in your name', rs(inSpot), 'Sell any time to get ₹ back'],
     ['5 · Back to your bank', 'Paid only to the KYC-verified account from step 1', paid ? rs(paid) + ' paid out' : '', 'No foreign remittance on your side'],
   ].map(([h, d, v, s]) => `<div class="flow__node"><b>${h}</b><span class="muted">${d}</span>${v ? `<span class="num">${v}</span>` : ''}<div class="muted" style="font-size:12px;margin-top:6px">${s}</div></div>`).join('');
-  renderWithdraw();
+  renderWithdraw(); renderHold();
   if (!full) return;
-  $('#holdTable').innerHTML = `<table class="table"><thead><tr><th>Product</th><th>What you hold</th><th>Settled in</th></tr></thead><tbody>
+  $('#holdTable').innerHTML = `<div id="holdDash"></div><details class="hold-explain"><summary>What each product means</summary><table class="table"><thead><tr><th>Product</th><th>What you hold</th><th>Settled in</th></tr></thead><tbody>
     <tr><td><b>Crypto perpetuals</b><div class="muted">BTC, ETH, SOL</div></td><td style="white-space:normal">An INR contract with Bharat Liquid Private Limited that follows the price. No coins.</td><td>₹</td></tr>
     <tr><td><b>US stock &amp; index perpetuals</b><div class="muted">NVDA, TSLA, US 500…</div></td><td style="white-space:normal">An INR cash-settled contract linked to a US share or index. Price exposure only: no shares, votes or dividends.</td><td>₹</td></tr>
     <tr><td><b>Commodity perpetuals</b><div class="muted">Gold, Silver</div></td><td style="white-space:normal">An INR contract linked to the metal price. No metal.</td><td>₹</td></tr>
     <tr><td><b>Crypto spot</b><div class="muted">BTC, ETH, SOL</div></td><td style="white-space:normal">The coins themselves, in pooled custody with your share recorded in your name.</td><td>₹ when you sell</td></tr>
-  </tbody></table>`;
+  </tbody></table></details>`;
+  renderHold();
   $('#risks').innerHTML = [
     'For perpetuals, Bharat Liquid Private Limited is your counterparty. Your balance is a claim against BL, so getting paid depends on BL.',
     'These contracts aren’t traded on a recognised Indian stock exchange, so exchange investor protections don’t apply.',
@@ -1188,6 +1189,36 @@ function renderTrust(full) {
     [false, 'Customer terms', 'Reference price, INR conversion, funding and auto-close rules: being finalised'],
   ].map(([ok, t, s]) => `<div class="check"><span class="check__i ${ok ? '' : 'check__i--pending'}">${ok ? '✓' : '·'}</span><div><div>${t}</div><div class="muted" style="font-size:12px">${s}</div></div></div>`).join('');
   renderDeposit();
+}
+
+/* ------------------------------------------------------------------ What you hold: holdings, positions and margin */
+const HOLD_T = [['cash', 'Cash · INR balance', 'var(--gray-700)'], ['Crypto', 'Crypto perpetuals', 'var(--blue)'], ['US stock', 'US stock perpetuals', 'var(--purple)'], ['Index', 'Index perpetuals', '#0e9f9a'], ['Commodity', 'Commodity perpetuals', 'var(--amber)'], ['spot', 'Crypto spot (owned)', 'var(--green)'], ['usdc', 'USDC wallet', '#7a7a7a']];
+const USD_INR = 95;
+function renderHold() {
+  const el = $('#holdDash'); if (!el) return;
+  const ps = mine(S.positions); const cash = S.bal[S.money]; const usdc = S.money === 'real' ? (S.usdc || 0) * USD_INR : 0;
+  const by = Object.fromEntries(HOLD_T.map(([k]) => [k, { val: 0, n: 0, margin: 0, notional: 0, pnl: 0 }]));
+  by.cash.val = cash; by.usdc.val = usdc;
+  ps.forEach(p => { const k = p.prod === 'spot' ? 'spot' : MAP[p.sym].k; const b = by[k]; const pl = netPnl(p); b.n++; b.margin += p.amt; b.pnl += pl; b.val += p.amt + pl; b.notional += p.amt * p.lev * MAP[p.sym].px / p.entry; });
+  const equity = Object.values(by).reduce((a, b) => a + b.val, 0);
+  const margin = ps.filter(p => p.prod !== 'spot').reduce((a, p) => a + p.amt, 0); const notional = ps.filter(p => p.prod !== 'spot').reduce((a, p) => a + p.amt * p.lev * MAP[p.sym].px / p.entry, 0);
+  const unreal = ps.reduce((a, p) => a + netPnl(p), 0); const effLev = equity > 0 ? notional / equity : 0; const usedPct = equity > 0 ? margin / equity * 100 : 0;
+  const risky = ps.filter(p => savedRisk(p)).length;
+  const kpi = (k, v, sub, c2) => `<div class="hk"><div class="label">${k}</div><div class="hk__v num ${c2 || ''}">${v}</div>${sub ? `<div class="muted hk__s">${sub}</div>` : ''}</div>`;
+  const rows = HOLD_T.filter(([k]) => by[k].val > 0.005 || by[k].n);
+  el.innerHTML = `<div class="hold">
+    <div class="row row--between" style="margin-bottom:14px"><span class="badge">${S.money === 'practice' ? 'Practice money' : 'Real money'}</span><span class="muted" style="font-size:12px">Live · updates every 2 seconds</span></div>
+    <div class="hk-row">${kpi('Total equity', rs(equity), 'Cash + positions at market')}${kpi('Free balance', rs(cash), 'Available to trade or withdraw')}${kpi('Margin in use', rs(margin), `${usedPct.toFixed(1)}% of equity`)}${kpi('Unrealised P&L', srs(unreal), 'After funding', cls(unreal))}${kpi('Effective leverage', effLev.toFixed(2) + 'x', `${rs(notional)} exposure`)}</div>
+    <div class="hold__sec"><div class="row row--between"><b>Margin usage</b><span class="num muted" style="font-size:12px">${rs(margin)} used · ${rs(Math.max(0, equity - margin))} free</span></div>
+      <div class="mbar" role="img" aria-label="Margin usage ${usedPct.toFixed(0)} percent">${HOLD_T.filter(([k]) => !['cash', 'usdc', 'spot'].includes(k) && by[k].margin > 0).map(([k, , col]) => `<i style="width:${by[k].margin / Math.max(equity, 1) * 100}%;background:${col}" title="${k}: ${rs(by[k].margin)}"></i>`).join('')}</div>
+      ${risky ? `<div class="note note--amber" style="margin-top:10px;font-size:13px">${risky} position${risky > 1 ? 's are' : ' is'} close to liquidation. Open Save My Stop in the AI page for fixes.</div>` : ''}</div>
+    <div class="hold__sec"><b>Allocation by holding type</b>
+      <div class="abar" role="img" aria-label="Allocation">${rows.map(([k, , col]) => `<i style="width:${Math.max(0, by[k].val) / Math.max(equity, 1) * 100}%;background:${col}"></i>`).join('')}</div>
+      <table class="table table--compact hold__tbl"><thead><tr><th>Holding</th><th class="num">Value</th><th class="num">Share</th><th class="num">Positions</th><th class="num">Margin</th><th class="num">Exposure</th><th class="num">P&amp;L</th></tr></thead><tbody>
+      ${rows.map(([k, l, col]) => { const b = by[k]; return `<tr><td><span class="row" style="gap:8px"><i class="dotc" style="background:${col}"></i>${l}</span></td><td class="num">${rs(b.val)}</td><td class="num">${(b.val / Math.max(equity, 1) * 100).toFixed(1)}%</td><td class="num">${b.n || '—'}</td><td class="num">${b.margin ? rs(b.margin) : '—'}</td><td class="num">${b.notional ? rs(b.notional) : '—'}</td><td class="num ${b.n ? cls(b.pnl) : ''}">${b.n ? srs(b.pnl) : '—'}</td></tr>`; }).join('')}
+      </tbody></table></div>
+    <div class="hold__sec"><b>Open positions</b>${ps.length ? `<table class="table table--compact hold__tbl"><thead><tr><th>Market</th><th>Product</th><th class="num">Margin</th><th class="num">Exposure</th><th class="num">Leverage</th><th class="num">Liq. distance</th><th class="num">P&amp;L</th></tr></thead><tbody>${ps.map(p => { const m = MAP[p.sym]; const pl = netPnl(p); const dist = p.prod === 'spot' || p.lev <= 1 ? null : Math.abs(m.px / liqPx(p) - 1) * 100; return `<tr><td><b>${m.s}</b> <span class="muted">${m.n}</span></td><td>${p.prod === 'spot' ? 'Spot · owned' : (p.dir > 0 ? 'Long' : 'Short') + ' perp'}</td><td class="num">${rs(p.amt)}</td><td class="num">${rs(p.amt * p.lev * m.px / p.entry)}</td><td class="num">${p.prod === 'spot' ? '—' : p.lev + 'x'}</td><td class="num">${dist === null ? '—' : `<span class="${dist < m.vol * 150 ? 'down' : ''}">${dist.toFixed(1)}%</span>`}</td><td class="num ${cls(pl)}">${srs(pl)}</td></tr>`; }).join('')}</tbody></table>` : `<div class="empty" style="padding:20px"><b>No open positions</b>Your perpetuals and spot holdings appear here with margin and exposure. <div style="margin-top:10px"><button type="button" class="btn btn--sm" data-fxact="sample">Place a sample trade</button></div></div>`}</div>
+  </div>`;
 }
 
 /* ------------------------------------------------------------------ Withdrawals (dependable INR payouts) */
@@ -2213,7 +2244,7 @@ function fmGo(where) {
   if (where === 'install') return $('[data-install]') ? null : (toggleMenu(true));
   if (where === 'keys') return showKeys();
   if (where === 'bridge') { go('trust'); return bridgeModal(); }
-  if (where === 'fonts') return go('overview') || showFx('overview', 'g24');
+  if (where === 'fonts') return go('overview') || showFx('overview', 'g25');
   if (where === 'pro:multi' || where === 'pro:pulse') { S.layout = where === 'pro:multi' ? 'Multi-chart' : 'Pulse (news-first)'; S.cur = null; save(); return go('trade', 'pro'); }
   const [v, s] = where.split(':'); go(v, s);
 }
@@ -2284,7 +2315,7 @@ const CARDS = {
   money: { v: 'trust', t: 'Where is my money', w: 'How rupees flow from your bank into your INR balance, perpetuals and crypto you own, and back to the same bank. BL’s own hedge is kept separate from your money.', how: 'Add money in Get started and the figures fill in.' },
   deposit: { v: 'trust', t: 'Deposit: UPI or bridge', w: 'Add rupees by UPI (INR mode), or bridge USDC or ETH from another chain through LI.FI (USDC mode, under legal review).', how: 'Open Bridge, pick a chain and amount, and watch the route complete.' },
   withdraw: { v: 'trust', t: 'Withdraw to your bank', w: 'Withdrawals go only to your KYC-verified bank, and each one shows its steps from requested to paid, with the bank reference.', how: 'Finish Get started first, then withdraw ₹500.' },
-  hold: { v: 'trust', t: 'What you hold', w: 'For each product, exactly what you own and how it settles: perpetuals are INR contracts with BL; spot crypto is yours, in pooled custody.', how: '' },
+  hold: { v: 'trust', t: 'What you hold', w: 'Your whole account in one view: equity, free balance, margin in use and effective leverage; how your money splits across cash, each kind of perpetual, spot crypto and USDC; and every open position with its margin, exposure and distance to liquidation. Below it, what each product actually gives you.', how: 'Place a sample trade or two, then watch margin, allocation and P&L update live. Switch Practice / Real in the header to see each book.' },
   risks: { v: 'trust', t: 'Know the risks', w: 'Counterparty, exchange-protection, insolvency, custody, leverage and after-hours price risks, in plain words.', how: '' },
   compliance: { v: 'trust', t: 'Compliance checklist', w: 'What is done and what is still in progress: KYC, bank verification, FIU-IND registration, fee disclosure, records and customer terms.', how: '' },
   onb: { v: 'onboard', t: 'Get started', w: 'Four taps to learn how you trade (₹50L+ traders are routed to the Perp Desk), then phone, PAN and e-KYC, rupees by UPI and a first trade, all against a timer.', how: 'Answer the four questions, use OTP 123456 and scan the PAN.' },
@@ -2304,6 +2335,9 @@ const CARDS = {
   'p-pulse': { v: 'trade', panels: ['news', 'chart', 'ticket'], grid: '1.3fr 1.3fr 1fr', t: 'Pulse mode', how: 'Open the Pulse layout in the Pro terminal for the full-height feed.', act: ['Open Pulse layout', 'pulse'] },
   ds: { v: 'overview', custom: () => dsCard(), t: 'Design system', how: 'Press ? anywhere for keyboard shortcuts.' },
   fonts: { v: 'overview', custom: () => fontsCard(), t: 'Brand fonts', how: 'Switch fonts to compare. The choice applies to the whole app.' },
+  simple: { v: 'trade-simple', cols: 2, t: 'Simple view', w: '', how: 'Pick Up or Down, choose an amount and see the most you can lose in rupees before you review the trade. Crypto markets also offer Spot.' },
+  'p-pro': { v: 'trade', panels: ['chart', 'ticket', 'positions'], areas: '"chart ticket" "positions ticket"', grid: '1.6fr 1fr', rows: '1.25fr 1fr', h: 720, t: 'Pro view', how: 'Trade from the ticket and manage positions below the chart. The full Pro terminal adds layouts you can drag, resize and save.', act: ['Open the full Pro terminal', 'pro'] },
+  soon: { v: 'overview', custom: () => soonCard(), t: 'Coming soon', how: '' },
   mobile: { v: 'overview', custom: () => `<div class="phone-frame"><iframe src="./#trade" title="BharatLiquid on a phone" loading="lazy"></iframe></div>`, t: 'Mobile + PWA', how: 'Scroll and tap inside the phone. Install the app from the avatar menu.' },
   markets: { v: 'overview', custom: () => marketsCard(), live: true, t: 'Markets', how: '' },
   na: { v: 'overview', custom: () => `<div class="card empty" style="padding:48px 20px"><div style="font-size:28px">🧱</div><b>Not built in this prototype</b>This is back-end or operations work with no screen to show yet.</div>`, t: 'Not in the prototype', how: '' },
@@ -2311,7 +2345,10 @@ const CARDS = {
   questions: { v: 'overview', custom: () => `<div class="card"><div class="card__bd">${questionsHTML()}</div></div>`, t: 'Open questions', how: '' },
   merged: { v: 'overview', custom: () => `<div class="card"><div class="card__bd">${mergedHTML()}</div></div>`, t: 'What was merged', how: '' },
 };
-const GUIDE_SHOW = ['p-terminal', 'p-ticket', 'p-positions', 'p-chart', 'p-multi', 'pf-overview', 'mobile', 'ds', 'onb', 'onb',
+GUIDE.splice(3, 1,
+  { st: 'live', t: 'Simple view', d: 'The beginner-first trade screen: pick a market, Up or Down, an amount in rupees, and see the worst case before you trade. Stop-loss is on by default and leverage starts at 1x.', go: 'trade:simple', note: 'Live below: the same card used on the Trade page.' },
+  { st: 'live', t: 'Pro view', d: 'The full terminal for active traders: chart with entry and liquidation ghost lines, order ticket, order book and positions, in layouts you can drag, resize and save.', go: 'trade:pro', note: 'Live below: chart, ticket and positions from the Pro terminal.' });
+const GUIDE_SHOW = ['p-terminal', 'p-ticket', 'p-positions', 'simple', 'p-pro', 'p-multi', 'pf-overview', 'soon', 'ds', 'onb', 'soon',
   'p-adv', 'rules', 'p-news', 'p-news', 'p-ticket', 'wallets', 'p-pulse', 'tg', 'deposit',
   'withdraw', 'p-ticket', 'na', 'wallets', 'na', 'fonts',
   'pf-tax', 'pf-journal', 'wfeed', 'copilot', 'analogue', 'digest', 'pressure', 'alerts', 'savestop', 'basket', 'funding', 'predict', 'thesis', 'p-chart', 'events', 'playbooks', 'rules', 'markets', 'markets'];
@@ -2342,8 +2379,8 @@ function buildFx() {
 }
 function clearStage(sec) {
   const st = $('.fstage', sec); if (!st) return;
-  $$(':scope > [data-f]', st).forEach(c => c._home.append(c));
-  st.innerHTML = ''; st.className = 'fstage';
+  $$(':scope > [data-f]', st).forEach(c => { if (c._ph) { c._ph.replaceWith(c); c._ph = null; } else c._home.append(c); });
+  st.innerHTML = ''; st.className = 'fstage'; st.style.gridTemplateAreas = ''; st.style.gridTemplateRows = '';
 }
 function fxNavHTML(g, cur) {
   const [title, sub] = GROUP_T[g];
@@ -2370,20 +2407,21 @@ function showFx(view, id) {
     $('#proGrid').innerHTML = '';
     cs.on && cs.on(); PT.sym = S.sym;
     st.className = 'fstage fstage--panels'; st.style.setProperty('--grid', cs.grid); st.style.setProperty('--h', (cs.h || 520) + 'px');
-    st.innerHTML = cs.panels.map(id => `<section class="card panel panel--stage" data-panel="${id}"><div class="card__hd"><div class="row"><h3>${PANEL_T[id]}</h3>${panelHd(id)}</div></div><div class="card__bd">${panelBody(id)}</div></section>`).join('');
+    st.style.gridTemplateAreas = cs.areas || ''; st.style.gridTemplateRows = cs.rows || '';
+    st.innerHTML = cs.panels.map(id => `<section class="card panel panel--stage" data-panel="${id}"${cs.areas ? ` style="grid-area:${id}"` : ''}><div class="card__hd"><div class="row"><h3>${PANEL_T[id]}</h3>${panelHd(id)}</div></div><div class="card__bd">${panelBody(id)}</div></section>`).join('');
     const cv = $('#proChart'); if (cv) attachChart(cv, () => ({ sym: S.sym, range: S.range, lines: [...positionLines(S.sym, true), ...ghostLines()], markers: newsMarkers(S.sym), fitAll: true, onClick: price => chartOrder(price) }));
     bindTicket(); bindMulti(); tickPro(true);
   } else if (cs.custom) { st.innerHTML = cs.custom(); }
   else {
     const els = $$(`[data-f="${cur.show}"]`); if (cs.cols && els.length > 1) st.className = 'fstage fstage--cols';
-    els.forEach(e => st.append(e));
+    els.forEach(e => { if (!e._home && !e._ph) { e._ph = document.createComment('fx'); e.replaceWith(e._ph); } st.append(e); });
     renderFor(cs.v, true);
   }
   // header, write-up, pager
-  const where = cs.panels ? ['Pro terminal', 'trade:pro'] : cs.v !== 'overview' && g === 'overview' ? [GROUP_T[FXPAGES[cs.v]][0], 'fx:' + cur.show] : null;
-  $('.fhead', sec).innerHTML = `<div class="row" style="gap:8px;flex-wrap:wrap">${cur.badge ? `<span class="badge ${cur.badge[1]}">${cur.badge[0]}</span>` : `<span class="badge">${GROUP_T[g][0]}</span>`}${cs.panels ? '<span class="badge badge--outline"><span class="dot dot--live"></span> Live</span>' : ''}</div><h1>${esc(cur.t)}</h1>`;
+  const where = cs.v === 'trade-simple' ? ['Trade', 'trade:simple'] : cs.panels ? ['Pro terminal', 'trade:pro'] : cs.v !== 'overview' && g === 'overview' ? [GROUP_T[FXPAGES[cs.v]][0], 'fx:' + cur.show] : null;
+  $('.fhead', sec).innerHTML = `<div class="row" style="gap:8px;flex-wrap:wrap">${cur.badge ? `<span class="badge ${cur.badge[1]}">${cur.badge[0]}</span>` : `<span class="badge">${GROUP_T[g][0]}</span>`}${cs.panels ? '<span class="badge badge--outline"><span class="dot dot--live"></span> Live</span>' : ''}${cur.show === 'soon' ? '<span class="badge badge--blue">Coming soon</span>' : ''}</div><h1>${esc(cur.t)}</h1>`;
   const w = cur.w || cs.w; const how = cs.how;
-  $('.fwrite', sec).innerHTML = `<div class="fwrite__body"><p>${esc(w || '')}</p>${cur.note ? `<p class="muted">In this prototype: ${esc(cur.note)}</p>` : ''}${how ? `<p><b>Try it:</b> ${esc(how)}</p>` : ''}</div>
+  $('.fwrite', sec).innerHTML = `<div class="fwrite__body"><p>${esc(w || '')}</p>${cur.note && cur.show !== 'soon' ? `<p class="muted">In this prototype: ${esc(cur.note)}</p>` : ''}${how ? `<p><b>Try it:</b> ${esc(how)}</p>` : ''}</div>
     <div class="row" style="flex-wrap:wrap">${cs.act ? `<button type="button" class="btn btn--sm" data-fxact="${cs.act[1]}">${cs.act[0]}</button>` : ''}${where ? `<button type="button" class="btn btn--secondary btn--sm" data-fxopen="${where[1]}">Open in ${where[0]} →</button>` : ''}</div>`;
   const list = g === 'overview' ? fmEntries() : pageCards(g).map(k => ({ id: k, t: CARDS[k].t })); const i = list.findIndex(e => e.id === cur.id);
   const prev = list[(i - 1 + list.length) % list.length], next = list[(i + 1) % list.length];
@@ -2400,6 +2438,7 @@ function renderFor(v, full) {
     case 'onboard': return full ? renderOnb() : ($('#onbTimer') && ($('#onbTimer').innerHTML = `<span class="timer">${elapsed()}</span>`));
     case 'rewards': return renderRewards(full);
     case 'trade': return tickPro(full);
+    case 'trade-simple': return renderSimple(full);
     case 'overview': { const c = fxCurrent('overview'); if (c.show === 'markets' && !full) { const st = $('#view-overview .fstage'); if (st) st.innerHTML = marketsCard(); } return; }
   }
 }
@@ -2414,6 +2453,7 @@ document.addEventListener('click', e => {
   const a = e.target.closest('[data-fxact]'); if (a) {
     if (a.dataset.fxact === 'sample') { const m = MAP[S.sym]; const p = openPos({ sym: S.sym, dir: 1, amt: 2000, lev: 3, slPx: m.px * (1 - m.vol), tpPx: m.px * (1 + m.vol * 2), src: 'manual' }); if (p) toast(`Sample trade: long ${m.s} ₹6,000.00 at 3x. Click ✎ to edit TP or SL.`, { tone: 'green' }); showFx(S.view); }
     if (a.dataset.fxact === 'pulse') fmGo('pro:pulse');
+    if (a.dataset.fxact === 'pro') go('trade', 'pro');
   }
   if (e.target.closest('.fstage [data-ptab]') || e.target.closest('.fstage [data-cancel-ord]') || e.target.closest('.fstage [data-cancel-algo]')) {
     const pt = e.target.closest('[data-ptab]'); if (pt) { PTAB = pt.dataset.ptab; $$('#posTabs [data-ptab]').forEach(x => x.setAttribute('aria-pressed', String(x === pt))); ['pos', 'ord', 'algo'].forEach(t => { $({ pos: '#posPro', ord: '#ordPro', algo: '#algoList' }[t]).hidden = t !== PTAB; }); }
@@ -2430,13 +2470,17 @@ document.addEventListener('keydown', e => {
 // purpose-built cards for guide rows that are about the system rather than one screen
 function dsCard() {
   const sw = [['--fg', 'Ink'], ['--gray-900', 'Muted'], ['--gray-400', 'Border'], ['--bg-2', 'Surface'], ['--blue', 'Blue'], ['--green', 'Up'], ['--red', 'Down'], ['--amber', 'Amber'], ['--purple', 'Purple']];
-  return `<div class="card"><div class="card__bd stack stack--lg">
-    <div><div class="label">Colour tokens</div><div class="swatches">${sw.map(([v, n]) => `<div class="swatch"><i style="background:var(${v})"></i><span>${n}</span><code>${v}</code></div>`).join('')}</div></div>
-    <div class="grid g-2"><div><div class="label">Type</div><div style="font-size:32px;font-weight:600;letter-spacing:-1.3px">Trade the world.</div><div style="font-size:16px">From India, in rupees.</div><div class="num muted">₹79,50,000 · +1.24%</div></div>
-      <div><div class="label">Indian number grouping</div><dl style="margin:0">${[1234.5, 123456.78, 12345678.9, 1234567890].map(n => `<div class="kv"><dt class="num">${n}</dt><dd>${rs(n)}</dd></div>`).join('')}</dl></div></div>
-    <div class="grid g-3"><div class="card" style="padding:14px"><b>Flat</b><div class="muted" style="font-size:12px">1px border</div></div><div class="card" style="padding:14px;box-shadow:var(--shadow-md)"><b>Raised</b><div class="muted" style="font-size:12px">shadow-md</div></div><div class="card" style="padding:14px;box-shadow:var(--shadow-lg)"><b>Floating</b><div class="muted" style="font-size:12px">menus, toasts</div></div></div>
-    <div><div class="label">Components</div><div class="row" style="flex-wrap:wrap"><button class="btn btn--sm">Primary</button><button class="btn btn--secondary btn--sm">Secondary</button><button class="btn btn--green btn--sm">Buy</button><button class="btn btn--danger btn--sm">Sell</button><span class="badge badge--green">Bullish</span><span class="badge badge--red">Bearish</span><span class="lev-glass">5x</span><kbd>/</kbd><span class="switch"><input type="checkbox" checked aria-label="Example switch"><span></span></span></div></div>
-  </div></div>`;
+  const sec = (title, sub, body) => `<section class="ds__sec"><div class="ds__hd"><h3>${title}</h3><p>${sub}</p></div>${body}</section>`;
+  return `<div class="card ds">
+    ${sec('Colour', 'Tokens switch with light and dark themes. Green and red only mean up and down.', `<div class="swatches">${sw.map(([v, n]) => `<div class="swatch"><i style="background:var(${v})"></i><b>${n}</b><code>${v}</code></div>`).join('')}</div>`)}
+    ${sec('Type', 'One sans for interface text, one mono for every number so columns line up.', `<div class="ds__type"><div style="font-size:36px;line-height:42px;font-weight:600;letter-spacing:-1.4px">Trade the world.</div><div style="font-size:20px;line-height:28px;letter-spacing:-.3px">From India, in rupees.</div><div style="font-size:14px" class="muted">Body text at 14px with a 20px line height.</div><div class="num" style="font-size:16px">₹79,50,000 · +1.24% · 0.0012%/h</div></div>`)}
+    ${sec('Numbers', 'Indian grouping everywhere; amounts to 2 decimals, prices to 5 significant figures.', `<div class="ds__nums">${[1234.5, 123456.78, 12345678.9, 1234567890].map(n => `<div><span class="muted num">${n}</span><b class="num">${rs(n)}</b></div>`).join('')}</div>`)}
+    ${sec('Elevation', 'Three levels: flat for content, raised for cards, floating for menus and toasts.', `<div class="ds__elev"><div style="box-shadow:var(--shadow-border)"><b>Flat</b><span>1px border</span></div><div style="box-shadow:var(--shadow-md)"><b>Raised</b><span>Cards</span></div><div style="box-shadow:var(--shadow-lg)"><b>Floating</b><span>Menus, toasts</span></div></div>`)}
+    ${sec('Components', 'Buttons, badges, switches and keys used across every screen.', `<div class="ds__comp"><button class="btn">Primary</button><button class="btn btn--secondary">Secondary</button><button class="btn btn--green">Buy</button><button class="btn btn--danger">Sell</button><span class="badge badge--green">Bullish</span><span class="badge badge--red">Bearish</span><span class="badge badge--amber">Legal review</span><span class="lev-glass">5x</span><kbd>/</kbd><span class="switch"><input type="checkbox" checked aria-label="Example switch"><span></span></span></div>`)}
+  </div>`;
+}
+function soonCard() {
+  return `<div class="card soon"><div class="soon__ic" aria-hidden="true">◷</div><span class="badge badge--blue">Coming soon</span><h3>We’re building this next</h3><p>This feature isn’t available in the prototype yet. The write-up below describes what it will do.</p></div>`;
 }
 function fontsCard() {
   const font = document.documentElement.dataset.font || 'geist';
@@ -2453,10 +2497,10 @@ function conventionsHTML() {
     .map(([r, a]) => `<div class="check"><span class="check__i">✓</span><div><div>${r}</div><div class="muted" style="font-size:12px">${a}</div></div></div>`).join('');
 }
 function questionsHTML() {
-  return `<div class="q"><b>Whale/copy trading:</b> fork Reflex’s backend as-is, or rebuild on Hydromancer data from day one? <button type="button" class="tip" data-fx="g15">See the whale tracker</button></div>
-    <div class="q"><b>Which Hydromancer-powered feature ships first?</b> The tax engine is ranked #1. <button type="button" class="tip" data-fx="g25">See the tax engine</button></div>
-    <div class="q"><b>Fonts:</b> adopt the brand kit or keep what shipped? <button type="button" class="tip" data-fx="g24">Compare them live</button></div>
-    <div class="q"><b>Does the social thesis feed fit v1, or is it post-launch?</b> <button type="button" class="tip" data-fx="g37">See the preview</button></div>`;
+  return `<div class="q"><b>Whale/copy trading:</b> fork Reflex’s backend as-is, or rebuild on Hydromancer data from day one? <button type="button" class="tip" data-fx="g16">See the whale tracker</button></div>
+    <div class="q"><b>Which Hydromancer-powered feature ships first?</b> The tax engine is ranked #1. <button type="button" class="tip" data-fx="g26">See the tax engine</button></div>
+    <div class="q"><b>Fonts:</b> adopt the brand kit or keep what shipped? <button type="button" class="tip" data-fx="g25">Compare them live</button></div>
+    <div class="q"><b>Does the social thesis feed fit v1, or is it post-launch?</b> <button type="button" class="tip" data-fx="g38">See the preview</button></div>`;
 }
 function mergedHTML() {
   return `<ul class="digest">${['Karan’s “conditional orders / trigger on TA, headline, cross-asset” and “advanced orders” → the two Reflex port rows.', '“Copy trading via Hydromancer” + Hydromancer #3 and #8 + Reflex whale-tracker extensions → one copy/counter-trading row.', '“AI analysis of similar headlines” + “AI analysis of similar setups” + Reflex News Time Machine → historical analogue AI.', '“Orderbook/tape visualisations” + Reflex Market Structure “Core 6” → market pressure visualisations.', '“Price/volume/volatility alerts” + Hydromancer #9 + Reflex richer alerts → programmable alerts.', '“News summary/analysis” + Reflex AI Briefing Digest → AI news digest.', 'Reflex Speed Loop + Source Alpha Tracking → the auto trade journal’s analytics.', 'Reflex News Hot Zones + news archive with price overlay → news-on-chart.'].map(t => `<li>${esc(t)}</li>`).join('')}</ul>`;
