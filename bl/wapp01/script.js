@@ -149,7 +149,7 @@ function openPos(o) {
   const prod = o.prod === 'spot' && canSpot(o.sym) ? 'spot' : 'perp'; const amt = Math.round(o.amt); const lev = prod === 'spot' ? 1 : (o.lev || 1); const f = feesFor(amt, lev, o.sym, prod);
   if (!(amt > 0)) { toast('Enter an amount above ₹0.', { tone: 'red' }); return null; }
   if (S.bal[money] < amt + f.open) {
-    toast(money === 'real' ? `Not enough balance. Add money via UPI first.` : `Not enough play money for this trade.`, { tone: 'red', action: money === 'real' ? ['Add money', () => go('onboard')] : null });
+    toast(money === 'real' ? `Not enough balance. Add funds to continue.` : `Not enough play money for this trade.`, { tone: 'red', action: money === 'real' ? ['Add funds', () => depositModal()] : null });
     return null;
   }
   S.bal[money] -= amt + f.open;
@@ -259,7 +259,7 @@ document.addEventListener('click', e => {
 const tip = (k, label) => `<button type="button" class="tip" data-tip="${k}">${label}</button>`;
 
 /* ------------------------------------------------------------------ header / navigation */
-const VIEWS = ['onboard', 'portfolio', 'radar', 'ai', 'whales', 'automate', 'trade', 'overview', 'trust', 'rewards'];
+const VIEWS = ['onboard', 'portfolio', 'ai', 'automate', 'radar', 'whales', 'trade', 'overview', 'trust', 'rewards'];
 const ACCOUNT = ['trust', 'onboard', 'rewards'];
 function go(v, sub) {
   if (!VIEWS.includes(v)) return;
@@ -809,7 +809,7 @@ function runParsed(p) {
   return reviewTrade(base);
 }
 const CMDS = [
-  ...VIEWS.map((v, i) => ({ g: 'Go to', k: { overview: 'Feature map', onboard: 'Get started (qualifier + UPI onboarding)', trade: 'Trade', portfolio: 'Portfolio', automate: 'Automate (rules, alerts, bots)', ai: 'AI copilot', radar: 'Radar (funding, events, predictions)', whales: 'Smart money', rewards: 'Rewards', trust: 'Account & wallet' }[v], key: i < 8 ? String(i + 1) : null, run: () => go(v) })),
+  ...VIEWS.map((v, i) => ({ g: 'Go to', k: { overview: 'Feature map', onboard: 'Get started (qualifier + UPI onboarding)', trade: 'Trade', portfolio: 'Portfolio', automate: 'Automate (rules, alerts, bots)', ai: 'AI & Feed', radar: 'Radar (funding, events, predictions)', whales: 'Smart money', rewards: 'Rewards', trust: 'Account & wallet' }[v], key: i < 8 ? String(i + 1) : null, run: () => go(v) })),
   { g: 'Trade', k: 'Pulse mode (news-first layout)', run: () => fmGo('pro:pulse') },
   { g: 'Trade', k: 'Multi-chart layout', run: () => fmGo('pro:multi') },
   { g: 'Account', k: 'Bridge from another chain (LI.FI)', run: () => { go('trust'); bridgeModal(); } },
@@ -915,7 +915,7 @@ function renderOnb() {
   if (S.user && O.step === 0) {
     $('#onbSteps').innerHTML = ''; $('#onbTimer').innerHTML = '';
     c.innerHTML = `<div class="card__bd stack"><div class="row"><span class="trust-badge__ic">✓</span><div><b>${esc(S.user.name)}, you’re set up</b><div class="muted" style="font-size:13px">PAN ${esc(S.user.pan)} · bank ${esc(S.user.bank)} · real balance ${rs(S.bal.real)}</div></div></div>
-      <div class="row"><button class="btn" data-onb="addmore">Add more via UPI</button><button class="btn btn--secondary" data-goto="trade">Go to Trade</button><button class="btn btn--ghost" data-onb="restart">Run the flow again</button><button class="btn btn--ghost" data-onb="logout">Log out</button></div></div>`;
+      <div class="row"><button class="btn" data-dep="inr">Add funds</button><button class="btn btn--secondary" data-goto="trade">Go to Trade</button><button class="btn btn--ghost" data-onb="restart">Run the flow again</button><button class="btn btn--ghost" data-onb="logout">Log out</button></div></div>`;
     return;
   }
   const m = MAP.BTC;
@@ -2251,11 +2251,13 @@ function renderMenu() {
   const P = PROFILE();
   $('#acctMenu').innerHTML = `<div class="menu__prof"><img src="assets/avatar.svg" alt="" width="40" height="40"><div><b>${esc(P.name)}</b><span class="muted">${esc(P.email)}</span><span class="muted">${esc(P.status)} · ${P.id}</span></div></div>
     <div class="menu__sep"></div>
-    <button type="button" class="menu__it" role="menuitem" data-menu="account">Account &amp; KYC</button>
-    <button type="button" class="menu__it" role="menuitem" data-menu="settings">Settings</button>
-    <button type="button" class="menu__it" role="menuitem" data-menu="help">Help &amp; support</button>
+    <button type="button" class="menu__it" role="menuitem" data-menu="account"><svg class="menu__ic" width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 10a3 3 0 1 0 0-6 3 3 0 0 0 0 6Zm-6 7c.8-3 3.2-4.5 6-4.5s5.2 1.5 6 4.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" fill="none"/></svg>Account &amp; KYC</button>
+    <button type="button" class="menu__it" role="menuitem" data-menu="funds"><svg class="menu__ic" width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><rect x="3" y="5.5" width="14" height="10" rx="2" stroke="currentColor" stroke-width="1.5" fill="none"/><path d="M3 8.5h14M6.5 12.5h3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>Funds</button>
+    <button type="button" class="menu__it" role="menuitem" data-menu="rewards"><svg class="menu__ic" width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 9h12v8H4zM3 6h14v3H3zM10 6v11M10 6c-1.5-3-5-3-4.5-.8C6 6.5 10 6 10 6Zm0 0c1.5-3 5-3 4.5-.8C14 6.5 10 6 10 6Z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" fill="none"/></svg>Rewards</button>
+    <button type="button" class="menu__it" role="menuitem" data-menu="settings"><svg class="menu__ic" width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="2.5" stroke="currentColor" stroke-width="1.5" fill="none"/><path d="M10 2.8v2M10 15.2v2M2.8 10h2M15.2 10h2M4.9 4.9l1.4 1.4M13.7 13.7l1.4 1.4M4.9 15.1l1.4-1.4M13.7 6.3l1.4-1.4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>Settings</button>
+    <button type="button" class="menu__it" role="menuitem" data-menu="help"><svg class="menu__ic" width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7" stroke="currentColor" stroke-width="1.5" fill="none"/><path d="M8 8a2 2 0 1 1 2.8 1.8c-.5.3-.8.7-.8 1.2v.5M10 14v.1" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" fill="none"/></svg>Help &amp; support</button>
     <div class="menu__sep"></div>
-    <button type="button" class="menu__it" role="menuitem" data-menu="signout">Sign out</button>`;
+    <button type="button" class="menu__it" role="menuitem" data-menu="signout"><svg class="menu__ic" width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><path d="M8 4H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3M12 6.5 15.5 10 12 13.5M15.5 10H8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>Sign out</button>`;
 }
 function settingsModal() {
   const font = document.documentElement.dataset.font || 'geist'; const dark = document.documentElement.dataset.theme === 'dark';
@@ -2286,6 +2288,8 @@ document.addEventListener('click', e => {
   const m = e.target.closest('[data-menu]'); if (m) {
     toggleMenu(false); const k = m.dataset.menu;
     if (k === 'account') { S.fx.account = 'onb'; go('onboard'); }
+    if (k === 'funds') { S.fx.account = 'deposit'; go('trust'); }
+    if (k === 'rewards') { S.fx.account = 'share'; go('rewards'); }
     if (k === 'settings') settingsModal();
     if (k === 'help') helpModal();
     if (k === 'signout') { S.user = null; O.mode = null; O.qualDone = false; O.step = 0; save(); setMoney('practice'); S.fx.account = 'onb'; go('onboard'); toast('Signed out. Practice money stays available.'); }
@@ -2402,7 +2406,7 @@ document.addEventListener('click', e => { const t = e.target.closest('[data-thes
 
 /* ================================================================== v3 · one feature at a time: left nav + live card + write-up */
 const FXPAGES = { portfolio: 'portfolio', automate: 'automate', ai: 'ai', radar: 'radar', whales: 'whales', trust: 'account', onboard: 'account', rewards: 'account', overview: 'overview' };
-const GROUP_T = { portfolio: ['Portfolio', 'Your account, history, journal and tax.'], automate: ['Automate', 'Rules, alerts, bots, playbooks and baskets.'], ai: ['AI copilot', 'Ideas, digests and checks. Demo answers on simulated data.'], radar: ['Radar', 'Funding, events, prediction markets and pressure.'], whales: ['Smart money', 'Ranked wallets you can follow, copy or counter.'], account: ['Account', 'Money in and out, what you hold, risks and rewards.'], overview: ['Features', 'Every feature in the guide. Pick one to see it live.'] };
+const GROUP_T = { portfolio: ['Portfolio', 'Your account, history, journal and tax.'], automate: ['Automate', 'Rules, alerts, bots, playbooks and baskets.'], ai: ['AI & Feed', 'Ideas, digests and checks. Demo answers on simulated data.'], radar: ['Radar', 'Funding, events, prediction markets and pressure.'], whales: ['Smart money', 'Ranked wallets you can follow, copy or counter.'], account: ['Account', 'Money in and out, what you hold, risks and rewards.'], overview: ['Features', 'Every feature in the guide. Pick one to see it live.'] };
 const CARDS = {
   'pf-overview': { v: 'portfolio', t: 'Account value & P&L', w: 'Your account at a glance: value, open and realised P&L, funding and fees over 30 days, and a chart you can flip between account value and P&L.', how: 'Switch Account value ⇄ P&L and the 7D / 30D / All range. Toggle Practice / Real in the header to see each book.' },
   'pf-history': { v: 'portfolio', t: 'Trade & funding history', w: 'Every closed trade with size, entry, exit, fees, funding and the tag that started it, plus every hourly funding payment. Both export to CSV.', how: 'Switch between Trade history and Funding history, then Export CSV.' },

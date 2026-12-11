@@ -810,3 +810,12 @@ body:not([data-view="trade"]) main { max-width: 1440px; }
 @media (max-width: 640px) { .menu--notif { right: 8px; left: 8px; width: auto; } }
 
 button.brand { border: 0; background: none; padding: 0; cursor: pointer; }
+
+/* v7 */
+.fnav__grp { color: var(--gray-600); font-weight: 500; }
+.fnav__grp span { color: var(--gray-600); }
+.fnav__hd span { color: var(--gray-700); }
+#league .table th, #league .table td, #league .table .num { text-align: left; }
+.menu__it { display: flex; align-items: center; gap: 10px; }
+.menu__ic { flex: none; color: var(--gray-900); }
+.menu__it:hover .menu__ic { color: var(--fg); }
