@@ -82,9 +82,10 @@
   <nav class="subnav" aria-label="Account"></nav>
   <div class="page-hd">
     <div><h1>Get started in about a minute</h1><p>Four taps to tell us how you trade, then sign-up, KYC, rupees by UPI and your first trade. This is a simulation: nothing is sent anywhere.</p></div>
-    <span class="badge" id="onbTimer"><span class="timer">0:00</span></span>
+    
   </div>
-  <div class="onb">
+  <div class="onb" data-f="onb">
+    <div class="row" style="justify-content:flex-end;margin-bottom:8px"><span class="badge" id="onbTimer"><span class="timer">0:00</span></span></div>
     <div class="steps" id="onbSteps"></div>
     <div class="card" id="onbCard"></div>
   </div>
@@ -190,19 +191,19 @@
 <section class="view" id="view-portfolio" hidden aria-label="Portfolio">
   <div class="page-hd"><div><h1>Portfolio</h1><p>Account value, P&amp;L, every trade and funding payment, an auto-tagged journal and your Indian tax picture in one place.</p></div>
     <span class="badge" id="pfScope">Practice</span></div>
-  <div class="grid g-6" id="kpis"></div>
-  <div class="card" style="margin-top:16px">
+  <div class="grid g-6" id="kpis" data-f="pf-overview"></div>
+  <div class="card" data-f="pf-overview" style="margin-top:16px">
     <div class="card__hd"><div class="seg seg--sm" role="group" aria-label="Chart" id="pfMode"><button type="button" data-pf="value" aria-pressed="true">Account value</button><button type="button" data-pf="pnl" aria-pressed="false">P&amp;L</button></div>
       <div class="seg seg--sm" role="group" aria-label="Range" id="pfRange"><button type="button" data-pfr="7" aria-pressed="false">7D</button><button type="button" data-pfr="30" aria-pressed="true">30D</button><button type="button" data-pfr="0" aria-pressed="false">All</button></div></div>
     <div class="chart-wrap" style="height:260px"><canvas id="pfChart" aria-label="Account value chart"></canvas></div>
   </div>
-  <div class="card" style="margin-top:16px">
+  <div class="card" data-f="pf-history" style="margin-top:16px">
     <div class="card__hd"><div class="seg seg--sm" role="group" aria-label="History" id="pfTabs"><button type="button" data-pft="trades" aria-pressed="true">Trade history</button><button type="button" data-pft="funding" aria-pressed="false">Funding history</button></div><button class="btn btn--secondary btn--sm" type="button" id="pfCsv">Export CSV</button></div>
     <div class="table-wrap" id="pfTable" style="max-height:420px;overflow:auto"></div>
   </div>
   <div class="grid g-2" style="margin-top:16px">
-    <div class="card"><div class="card__hd"><h3>Auto trade journal</h3><span class="badge badge--purple">Auto-tagged</span></div><div class="card__bd" id="ajournal"></div></div>
-    <div class="card"><div class="card__hd"><h3>Tax engine + TDS command center</h3><select class="select" id="fySel" style="width:auto" aria-label="Financial year"></select></div>
+    <div class="card" data-f="pf-journal"><div class="card__hd"><h3>Auto trade journal</h3><span class="badge badge--purple">Auto-tagged</span></div><div class="card__bd" id="ajournal"></div></div>
+    <div class="card" data-f="pf-tax"><div class="card__hd"><h3>Tax engine + TDS command center</h3><select class="select" id="fySel" style="width:auto" aria-label="Financial year"></select></div>
       <div class="card__bd stack"><div id="tdsBox"></div><div id="taxBox"></div></div>
       <div class="card__ft"><span>Filing-ready exports for your CA.</span><div class="row"><button class="btn btn--secondary btn--sm" type="button" id="taxCsv">CSV</button><button class="btn btn--sm" type="button" id="taxPdf">Download PDF</button></div></div></div>
   </div>
@@ -212,15 +213,15 @@
 <section class="view" id="view-automate" hidden aria-label="Automate">
   <div class="page-hd"><div><h1>Automate</h1><p>“If X then place Y” rules across price, indicators, news, prediction odds and other markets, with a shadow mode that logs what would have fired before you go live. Plus alerts, a Telegram bot, playbooks and baskets.</p></div></div>
   <div class="grid g-2">
-    <div class="card"><div class="card__hd"><h3>New rule</h3><span class="badge badge--blue">Conditional orders engine</span></div><form class="card__bd stack" id="ruleForm" autocomplete="off"></form></div>
+    <div class="card" data-f="rules"><div class="card__hd"><h3>New rule</h3><span class="badge badge--blue">Conditional orders engine</span></div><form class="card__bd stack" id="ruleForm" autocomplete="off"></form></div>
     <div class="stack stack--lg">
-      <div class="card"><div class="card__hd"><h3>Your rules</h3><span class="badge" id="ruleCount">0</span></div><div class="card__bd" id="rulesList"></div></div>
-      <div class="card"><div class="card__hd"><h3>Shadow log</h3><span class="muted" style="font-size:12px">Would-have-fired, nothing placed</span></div><div class="card__bd" id="shadowLog" style="max-height:260px;overflow:auto"></div></div>
+      <div class="card" data-f="rules"><div class="card__hd"><h3>Your rules</h3><span class="badge" id="ruleCount">0</span></div><div class="card__bd" id="rulesList"></div></div>
+      <div class="card" data-f="rules"><div class="card__hd"><h3>Shadow log</h3><span class="muted" style="font-size:12px">Would-have-fired, nothing placed</span></div><div class="card__bd" id="shadowLog" style="max-height:260px;overflow:auto"></div></div>
     </div>
   </div>
   <h2 class="section-title">Programmable alerts</h2>
   <div class="grid g-2">
-    <div class="card">
+    <div class="card" data-f="alerts">
       <div class="card__hd"><h3>New alert</h3><div class="seg seg--sm" role="group" aria-label="Channel" id="chanSeg"><button type="button" data-ch="In-app" aria-pressed="false">In-app</button><button type="button" data-ch="WhatsApp" aria-pressed="true">WhatsApp</button><button type="button" data-ch="Telegram" aria-pressed="false">Telegram</button></div></div>
       <form class="card__bd stack" id="alertForm">
         <div class="grid g-3">
@@ -233,13 +234,13 @@
         <div class="table-wrap" id="alertTable"></div>
       </form>
     </div>
-    <div class="card"><div class="card__hd"><h3 id="phoneTitle">WhatsApp preview</h3><span class="muted" style="font-size:12px">Arrives even when the app is closed</span></div>
+    <div class="card" data-f="alerts"><div class="card__hd"><h3 id="phoneTitle">WhatsApp preview</h3><span class="muted" style="font-size:12px">Arrives even when the app is closed</span></div>
       <div class="card__bd"><div class="phone" id="phone"></div></div></div>
   </div>
   <div class="grid g-3" style="margin-top:16px">
-    <div class="card"><div class="card__hd"><h3>Telegram bot</h3><span class="badge" id="tgState">Not linked</span></div><div class="card__bd stack" id="tgBot"></div></div>
-    <div class="card"><div class="card__hd"><h3>Playbooks</h3><span class="badge">One-tap templates</span></div><div class="card__bd stack" id="playbooks"></div></div>
-    <div class="card"><div class="card__hd"><h3>Basket &amp; GTT</h3><span class="badge">Multi-leg · margin preview</span></div><div class="card__bd stack" id="basket"></div></div>
+    <div class="card" data-f="tg"><div class="card__hd"><h3>Telegram bot</h3><span class="badge" id="tgState">Not linked</span></div><div class="card__bd stack" id="tgBot"></div></div>
+    <div class="card" data-f="playbooks"><div class="card__hd"><h3>Playbooks</h3><span class="badge">One-tap templates</span></div><div class="card__bd stack" id="playbooks"></div></div>
+    <div class="card" data-f="basket"><div class="card__hd"><h3>Basket &amp; GTT</h3><span class="badge">Multi-leg · margin preview</span></div><div class="card__bd stack" id="basket"></div></div>
   </div>
 </section>
 
@@ -248,7 +249,7 @@
   <div class="page-hd">
     <div><h1>AI copilot</h1><p>Turn a thesis into trades, a headline into a trade idea, and the news into a digest. See what happened last time before you commit. These are rule-based demo answers on simulated data, not live AI and not investment advice.</p></div>
   </div>
-  <div class="card">
+  <div class="card" data-f="copilot">
     <div class="card__hd"><h3>Thesis-to-trade builder</h3><span class="badge badge--purple">Copilot</span></div>
     <div class="card__bd stack">
       <form class="row" id="copilotForm"><input class="input input--lg" id="copilotInput" placeholder="long AI infra" style="font-size:16px"><button class="btn btn--lg" type="submit">Build</button></form>
@@ -257,23 +258,23 @@
     </div>
   </div>
   <div class="grid g-2" style="margin-top:16px">
-    <div class="card">
+    <div class="card" data-f="digest">
       <div class="card__hd"><h3>AI news digest</h3><div class="seg seg--sm" role="group" aria-label="Digest period" id="digestSeg"><button type="button" data-dg="1" aria-pressed="true">Last hour</button><button type="button" data-dg="8" aria-pressed="false">Overnight</button></div></div>
       <div class="card__bd" id="digest"></div>
     </div>
-    <div class="card">
+    <div class="card" data-f="analogue">
       <div class="card__hd"><h3>What happened last time</h3><span class="badge">Historical analogues</span></div>
       <div class="card__bd stack" id="analogue"></div>
     </div>
-    <div class="card">
+    <div class="card" data-f="ideas">
       <div class="card__hd"><h3>Suggested trade ideas</h3><span class="badge" id="ideaCount">0</span></div>
       <div class="card__bd" id="ideas" style="max-height:360px;overflow:auto"></div>
     </div>
-    <div class="card">
+    <div class="card" data-f="savestop">
       <div class="card__hd"><h3>Save My Stop</h3><span class="badge badge--amber">Liquidation intelligence</span></div>
       <div class="card__bd" id="savestop"></div>
     </div>
-    <div class="card">
+    <div class="card" data-f="ask">
       <div class="card__hd"><h3>Ask about this chart</h3><span class="badge" id="askCtx">BTC</span></div>
       <div class="card__bd stack">
         <div class="chat" id="chat" aria-live="polite"></div>
@@ -281,7 +282,7 @@
         <form class="row" id="askForm"><input class="input" id="askInput" placeholder="Why did Tesla fall today?"><button class="btn" type="submit">Ask</button></form>
       </div>
     </div>
-    <div class="card">
+    <div class="card" data-f="nl">
       <div class="card__hd"><h3>Type an order in plain words</h3><span class="badge">Also in <kbd>/</kbd></span></div>
       <div class="card__bd stack">
         <form class="row" id="nlForm"><input class="input" id="nlInput" placeholder="Buy ₹2,000 of Gold if it drops 2%"><button class="btn" type="submit">Preview</button></form>
@@ -293,17 +294,17 @@
         </div>
       </div>
     </div>
-    <div class="card">
+    <div class="card" data-f="brief">
       <div class="card__hd"><h3>Overnight brief</h3><span class="badge badge--purple">8:00 AM IST push</span></div>
       <div class="card__bd" id="brief"></div>
       <div class="card__ft"><span>US markets open 7–8 PM IST. This is what moved while you slept.</span><button class="btn btn--secondary btn--sm" type="button" id="regenBrief">Refresh</button></div>
     </div>
-    <div class="card">
+    <div class="card" data-f="habits">
       <div class="card__hd"><h3>Weekly habits</h3><span class="badge" id="journalScope">Practice</span></div>
       <div class="card__bd" id="journal"></div>
     </div>
   </div>
-  <div class="card" style="margin-top:16px">
+  <div class="card" data-f="scenarios" style="margin-top:16px">
     <div class="card__hd"><h3>What could happen: scenarios</h3><span class="badge badge--amber">Scenarios, not tips</span></div>
     <div class="card__bd"><div class="grid g-3" id="scenarios"></div></div>
     <div class="card__ft"><span>Ranges are illustrative, based on simulated history. Past moves don't predict future ones.</span></div>
@@ -314,10 +315,10 @@
 <section class="view" id="view-radar" hidden aria-label="Radar">
   <div class="page-hd"><div><h1>Radar</h1><p>Funding and carry across markets, the event calendar with prediction-market odds, prediction markets you can trade, and order-book pressure at a glance.</p></div></div>
   <div class="grid g-2">
-    <div class="card"><div class="card__hd"><h3>Funding / carry radar</h3><span class="badge">Updates every hour</span></div><div class="table-wrap" id="fundRadar"></div></div>
-    <div class="card"><div class="card__hd"><h3>Market pressure</h3><select class="select" id="pressSym" style="width:auto;height:28px" aria-label="Market"></select></div><div class="card__bd" id="pressureBig"></div></div>
-    <div class="card"><div class="card__hd"><h3>Pre-event positioning</h3><span class="badge">Calendar + Polymarket odds</span></div><div class="card__bd" id="events2"></div></div>
-    <div class="card"><div class="card__hd"><h3>Prediction markets</h3><span class="badge badge--purple">HIP-4 · preview</span></div><div class="card__bd" id="predict"></div></div>
+    <div class="card" data-f="funding"><div class="card__hd"><h3>Funding / carry radar</h3><span class="badge">Updates every hour</span></div><div class="table-wrap" id="fundRadar"></div></div>
+    <div class="card" data-f="pressure"><div class="card__hd"><h3>Market pressure</h3><select class="select" id="pressSym" style="width:auto;height:28px" aria-label="Market"></select></div><div class="card__bd" id="pressureBig"></div></div>
+    <div class="card" data-f="events"><div class="card__hd"><h3>Pre-event positioning</h3><span class="badge">Calendar + Polymarket odds</span></div><div class="card__bd" id="events2"></div></div>
+    <div class="card" data-f="predict"><div class="card__hd"><h3>Prediction markets</h3><span class="badge badge--purple">HIP-4 · preview</span></div><div class="card__bd" id="predict"></div></div>
   </div>
 </section>
 
@@ -326,12 +327,13 @@
   <div class="page-hd"><div><h1>Smart money</h1><p>Follow ranked wallets, get alerted when they open, close or flip, and copy or counter their trades in one tap.</p></div>
     <span class="badge badge--outline">Data: simulated · Hydromancer planned</span></div>
   <div class="grid g-trade">
-    <div class="card"><div class="card__hd"><h3>Ranked wallets</h3><div class="seg seg--sm" role="group" aria-label="Sort" id="wSort"><button type="button" data-ws="trust" aria-pressed="true">Trust score</button><button type="button" data-ws="pnl" aria-pressed="false">30d P&amp;L</button><button type="button" data-ws="follow" aria-pressed="false">Following</button></div></div><div class="table-wrap" id="wallets"></div></div>
+    <div class="card" data-f="wallets"><div class="card__hd"><h3>Ranked wallets</h3><div class="seg seg--sm" role="group" aria-label="Sort" id="wSort"><button type="button" data-ws="trust" aria-pressed="true">Trust score</button><button type="button" data-ws="pnl" aria-pressed="false">30d P&amp;L</button><button type="button" data-ws="follow" aria-pressed="false">Following</button></div></div><div class="table-wrap" id="wallets"></div></div>
     <div class="stack stack--lg">
-      <div class="card"><div class="card__hd"><h3>Copy settings</h3></div><div class="card__bd stack" id="copyCfg"></div></div>
-      <div class="card"><div class="card__hd"><h3>Activity</h3><span class="badge"><span class="dot dot--live"></span> Live</span></div><div class="card__bd" id="wfeed" style="max-height:520px;overflow:auto"></div></div>
+      <div class="card" data-f="wfeed"><div class="card__hd"><h3>Copy settings</h3></div><div class="card__bd stack" id="copyCfg"></div></div>
+      <div class="card" data-f="wfeed"><div class="card__hd"><h3>Activity</h3><span class="badge"><span class="dot dot--live"></span> Live</span></div><div class="card__bd" id="wfeed" style="max-height:520px;overflow:auto"></div></div>
     </div>
   </div>
+  <div id="thesisFeed" data-f="thesis"></div>
 </section>
 
 <!-- ================= REWARDS ================= -->
@@ -339,13 +341,13 @@
   <nav class="subnav" aria-label="Account"></nav>
   <div class="page-hd"><div><h1>Share, invite, compete</h1><p>Cards to share, referral credit in rupees, event cards and play-money leagues built on Liquid Run.</p></div></div>
   <div class="grid g-2">
-    <div class="card">
+    <div class="card" data-f="share">
       <div class="card__hd"><h3>Share your P&amp;L</h3><select class="select" id="shareSel" style="width:auto;max-width:220px"></select></div>
       <div class="card__bd stack"><div class="share-preview"><canvas id="shareCanvas" width="1080" height="1080" aria-label="Shareable P&L card"></canvas></div>
         <div class="row"><button class="btn" type="button" id="shareBtn">Share</button><button class="btn btn--secondary" type="button" id="dlShare">Download PNG</button><button class="btn btn--ghost" type="button" id="waShare">WhatsApp text</button></div></div>
     </div>
     <div class="stack stack--lg">
-      <div class="card">
+      <div class="card" data-f="referral">
         <div class="card__hd"><h3>Invite friends, both get ₹100</h3><span class="badge badge--green">Credit after their first trade</span></div>
         <div class="card__bd stack">
           <div class="ref-code" id="refCode">—</div>
@@ -357,16 +359,16 @@
           </div>
         </div>
       </div>
-      <div class="card">
+      <div class="card" data-f="practice">
         <div class="card__hd"><h3>Practice progress</h3><a class="btn btn--secondary btn--sm" href="../Liquidrun/">Play Liquid Run →</a></div>
         <div class="card__bd stack" id="readyBox"></div>
       </div>
     </div>
   </div>
   <h2 class="section-title">Events: pick your side</h2>
-  <div class="grid g-3" id="events"></div>
+  <div class="grid g-3" id="events" data-f="events-r"></div>
   <h2 class="section-title">Leagues</h2>
-  <div class="card">
+  <div class="card" data-f="league">
     <div class="card__hd"><div><h3>New Year Trading League</h3><span class="muted" style="font-size:13px">Play money only · Top 10 share ₹5,000 · Ends in <span class="num" id="leagueEnd"></span></span></div><span class="badge badge--blue">You're in</span></div>
     <div class="table-wrap" id="league"></div>
   </div>
@@ -376,29 +378,29 @@
 <section class="view" id="view-trust" hidden aria-label="Account">
   <nav class="subnav" aria-label="Account"></nav>
   <div class="page-hd"><div><h1>Where is my money?</h1><p>Your rupees come in from your bank and go back to the same KYC-verified account. Here’s what you hold, who owes you what, and the risks.</p></div>
-    <span class="trust-badge"><span class="trust-badge__ic">✓</span><span><b style="font-size:13px" id="tbTitle">Verified account</b><br><span class="muted" style="font-size:12px" id="tbSub">KYC done · bank linked</span></span></span></div>
-  <div class="card"><div class="card__bd"><div class="flow" id="flow"></div></div>
+    <span class="trust-badge" data-f="money"><span class="trust-badge__ic">✓</span><span><b style="font-size:13px" id="tbTitle">Verified account</b><br><span class="muted" style="font-size:12px" id="tbSub">KYC done · bank linked</span></span></span></div>
+  <div class="card" data-f="money"><div class="card__bd"><div class="flow" id="flow"></div></div>
     <div class="card__ft"><span><b style="color:var(--fg)">BL’s own hedge is separate.</b> To manage its risk, BL may hedge with company-owned USDC on Hyperliquid. That money and those positions belong to BL. Your deposits don’t fund them and you have no claim on them; your claim is in rupees against BL.</span><span class="badge badge--amber">Pre-launch prototype</span></div></div>
   <div class="grid g-2" style="margin-top:16px">
-    <div class="card">
+    <div class="card" data-f="deposit">
       <div class="card__hd"><h3>Deposit</h3><span class="badge">UPI · or bridge</span></div>
       <div class="card__bd stack" id="depositBox"></div>
     </div>
-    <div class="card">
+    <div class="card" data-f="withdraw">
       <div class="card__hd"><h3>Withdraw to your bank</h3><span class="badge" id="wdBank">—</span></div>
       <div class="card__bd stack" id="wdBox"></div>
     </div>
   </div>
-  <div class="card" style="margin-top:16px">
+  <div class="card" data-f="hold" style="margin-top:16px">
     <div class="card__hd"><h3>What you hold</h3></div>
     <div class="table-wrap" id="holdTable"></div>
   </div>
   <div class="grid g-2" style="margin-top:16px">
-    <div class="card">
+    <div class="card" data-f="risks">
       <div class="card__hd"><h3>Know the risks</h3></div>
       <div class="card__bd" id="risks"></div>
     </div>
-    <div class="card">
+    <div class="card" data-f="compliance">
       <div class="card__hd"><h3>Compliance checklist</h3></div>
       <div class="card__bd" id="compliance"></div>
     </div>
