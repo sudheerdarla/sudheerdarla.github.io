@@ -21,13 +21,12 @@
     <a class="brand" href="../" aria-label="BharatLiquid site"><img src="assets/logo.png" alt="BharatLiquid" width="126" height="22"></a>
     <nav class="tabs" role="tablist" aria-label="Sections">
       <button class="tab" role="tab" data-view="onboard" data-group="account">Account</button>
-      <button class="tab" role="tab" data-view="trade">Trade</button>
       <button class="tab" role="tab" data-view="portfolio">Portfolio</button>
       <button class="tab" role="tab" data-view="radar">Radar</button>
       <button class="tab" role="tab" data-view="ai">AI</button>
       <button class="tab" role="tab" data-view="whales">Smart money</button>
       <button class="tab" role="tab" data-view="automate">Automate</button>
-      <button class="tab" role="tab" data-view="overview">Features</button>
+      <button class="tab" role="tab" data-view="trade">Trade</button>
     </nav>
     <button class="search" type="button" id="openCmd" aria-label="Search markets or type a trade">
       <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="7" cy="7" r="4.75" stroke="currentColor" stroke-width="1.5"/><path d="M10.5 10.5 14 14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
@@ -40,11 +39,13 @@
         <button type="button" data-money="real" aria-pressed="false">Real ₹</button>
       </div>
       <span class="num hide-sm" id="hdrBalance" title="Available balance">₹0</span>
-      <button class="avatar" type="button" id="avatarBtn" aria-haspopup="menu" aria-expanded="false" aria-label="Account menu"><span id="avatarTxt">?</span></button>
+      <button class="bell" type="button" id="bellBtn" aria-haspopup="true" aria-expanded="false" aria-label="Notifications"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M10 2.5a5 5 0 0 0-5 5v2.6c0 .6-.2 1.2-.6 1.7L3.2 13.5h13.6l-1.2-1.7a2.9 2.9 0 0 1-.6-1.7V7.5a5 5 0 0 0-5-5Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M8 16a2 2 0 0 0 4 0" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg><span class="bell__n" id="bellN" hidden>0</span></button>
+      <button class="avatar" type="button" id="avatarBtn" aria-haspopup="menu" aria-expanded="false" aria-label="Account menu"><img src="assets/avatar.svg" alt="" width="32" height="32"></button>
     </div>
   </div>
 </header>
 <div class="menu" id="acctMenu" role="menu" hidden></div>
+<div class="menu menu--notif" id="notifPanel" hidden></div>
 
 <main>
 <!-- ================= FEATURE MAP ================= -->
@@ -88,6 +89,7 @@
     <div class="row" style="justify-content:flex-end;margin-bottom:8px"><span class="badge" id="onbTimer"><span class="timer">0:00</span></span></div>
     <div class="steps" id="onbSteps"></div>
     <div class="card" id="onbCard"></div>
+    <div id="onbNav" class="onb__nav"></div>
   </div>
 </section>
 
@@ -178,9 +180,8 @@
       <button class="btn btn--ghost btn--sm" type="button" id="resetLayout">Reset</button>
       <div class="hdr__spacer"></div>
       <span class="muted hide-sm" style="font-size:12px">Drag headers to move · ⇔ ⇕ to resize · <kbd>?</kbd> shortcuts</span>
-      <div class="seg seg--sm pro-level" role="group" aria-label="Interface level"><button type="button" data-level="simple" aria-pressed="false">Simple</button><button type="button" data-level="pro" aria-pressed="true">Pro</button></div>
       <button class="btn btn--secondary btn--sm" type="button" id="cancelAll">Cancel all <kbd>C</kbd></button>
-      <button class="btn btn--danger btn--sm" type="button" id="closeAll">Close all <kbd>X</kbd></button>
+      <div class="seg pro-level" role="group" aria-label="Interface level"><button type="button" data-level="simple" aria-pressed="false">Simple</button><button type="button" data-level="pro" aria-pressed="true">Pro</button></div>
     </div>
     <div class="pro-grid" id="proGrid"></div>
     <button class="fab" type="button" id="ticketFab" aria-label="Open order ticket">Trade</button>
@@ -383,7 +384,7 @@
     <div class="card__ft"><span><b style="color:var(--fg)">BL’s own hedge is separate.</b> To manage its risk, BL may hedge with company-owned USDC on Hyperliquid. That money and those positions belong to BL. Your deposits don’t fund them and you have no claim on them; your claim is in rupees against BL.</span><span class="badge badge--amber">Pre-launch prototype</span></div></div>
   <div class="grid g-2" style="margin-top:16px">
     <div class="card" data-f="deposit">
-      <div class="card__hd"><h3>Deposit</h3><span class="badge">UPI · or bridge</span></div>
+      <div class="card__hd"><h3>Add funds</h3><span class="badge">UPI · bank · bridge</span></div>
       <div class="card__bd stack" id="depositBox"></div>
     </div>
     <div class="card" data-f="withdraw">
@@ -416,10 +417,10 @@
 <!-- mobile bottom navigation -->
 <nav class="bnav" aria-label="Sections">
   <button type="button" data-view="onboard"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="7" r="3" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M4 17c1-3 3.5-4.5 6-4.5s5 1.5 6 4.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>Account</button>
-  <button type="button" data-view="trade"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 15l4-5 3 3 6-8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Trade</button>
   <button type="button" data-view="portfolio"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="3" y="5" width="14" height="11" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M7 5V4h6v1" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>Portfolio</button>
   <button type="button" data-view="whales"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="6.5" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="10" cy="10" r="2" fill="currentColor"/></svg>Smart</button>
   <button type="button" data-view="ai"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3l1.6 4.4L16 9l-4.4 1.6L10 15l-1.6-4.4L4 9l4.4-1.6z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>AI</button>
+  <button type="button" data-view="trade"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 15l4-5 3 3 6-8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Trade</button>
 </nav>
 
 <!-- command bar -->

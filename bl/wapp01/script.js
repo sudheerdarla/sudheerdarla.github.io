@@ -219,6 +219,7 @@ function aiCheck({ sym, dir, amt, lev, slLoss, slPx, money = S.money }) {
 
 /* ------------------------------------------------------------------ toasts / notify / modal / popover */
 function toast(msg, o = {}) {
+  if (typeof S !== 'undefined' && !o.nolog) { const tmp = document.createElement('div'); tmp.innerHTML = msg; S.notifs = [...(S.notifs || []), { t: Date.now(), text: tmp.textContent, tone: o.tone }].slice(-40); if (typeof renderBell === 'function') renderBell(); }
   const el = document.createElement('div'); el.className = 'toast';
   const tone = { red: 'var(--red)', green: 'var(--green)', amber: 'var(--amber)', blue: 'var(--blue)' }[o.tone] || 'var(--fg)';
   el.innerHTML = `<span class="dot" style="background:${tone};margin-top:6px"></span><div>${o.ch ? `<div class="toast__ch">${esc(o.ch)}</div>` : ''}${msg}</div><div class="row"></div>`;
@@ -258,7 +259,7 @@ document.addEventListener('click', e => {
 const tip = (k, label) => `<button type="button" class="tip" data-tip="${k}">${label}</button>`;
 
 /* ------------------------------------------------------------------ header / navigation */
-const VIEWS = ['onboard', 'trade', 'portfolio', 'radar', 'ai', 'whales', 'automate', 'overview', 'trust', 'rewards'];
+const VIEWS = ['onboard', 'portfolio', 'radar', 'ai', 'whales', 'automate', 'trade', 'overview', 'trust', 'rewards'];
 const ACCOUNT = ['trust', 'onboard', 'rewards'];
 function go(v, sub) {
   if (!VIEWS.includes(v)) return;
@@ -290,7 +291,7 @@ function setMoney(m) {
 }
 $$('[data-money]').forEach(b => b.addEventListener('click', () => setMoney(b.dataset.money)));
 function renderHeader() {
-  $('#hdrBalance').textContent = rs(S.bal[S.money]) + (S.money === 'practice' ? ' play' : '');
+  $('#hdrBalance').textContent = rs(S.bal[S.money]);
   renderAvatar();
 }
 function setTheme(t) { S.theme = t; document.documentElement.dataset.theme = t; try { localStorage.setItem('blw-theme', t); } catch (e) {} save(); renderView(true); }
@@ -695,7 +696,7 @@ function confirmCloseAll() {
   const tot = ps.reduce((a, p) => a + pnlOf(p), 0);
   modal(`<div class="modal__bd"><h2>Close all ${ps.length} trades?</h2><p class="muted">Current P&amp;L across them: <b class="${cls(tot)}">${srs(tot)}</b> before closing fees. Waiting orders stay unless you cancel them too.</p></div><div class="modal__ft"><button class="btn btn--secondary" data-close>Keep them</button><button class="btn btn--danger" id="mCA">Close all</button></div>`, b => { $('#mCA', b).onclick = () => { closeModal(); closeAll(); }; });
 }
-$('#closeAll').onclick = confirmCloseAll; $('#cancelAll').onclick = cancelAll;
+$('#cancelAll').onclick = cancelAll;
 $('#layoutSel').onchange = e => { S.layout = e.target.value; S.cur = null; save(); buildPro(); };
 $('#resetLayout').onclick = () => { S.cur = null; save(); buildPro(); };
 $('#saveLayout').onclick = () => modal(`<form class="modal__bd stack" id="slf"><h2>Save layout</h2><input class="input" id="lname" value="My ${new Date().getHours() >= 18 ? 'evening' : 'day'} layout" autofocus></form><div class="modal__ft"><button class="btn btn--secondary" data-close>Cancel</button><button class="btn" id="lsave">Save</button></div>`, b => {
@@ -851,7 +852,7 @@ $('#cmd').addEventListener('click', e => { if (e.target.id === 'cmd') closeCmd()
 $('#openCmd').onclick = () => openCmd();
 
 function showKeys() {
-  const K = [['/', 'Command bar (also ⌘K / Ctrl K)'], ['1 – 8', 'Switch section'], ['P', 'Toggle Simple / Pro'], ['M', 'Toggle practice / real money'], ['J / K', 'Next / previous market'], ['B', 'Set direction Up / Buy'], ['S', 'Set direction Down / Sell'], ['X', 'Close all positions'], ['C', 'Cancel all orders'], ['T', 'Toggle dark mode'], ['?', 'This list'], ['Esc', 'Close dialogs']];
+  const K = [['/', 'Command bar (also ⌘K / Ctrl K)'], ['1 – 7', 'Switch section'], ['P', 'Toggle Simple / Pro'], ['M', 'Toggle practice / real money'], ['J / K', 'Next / previous market'], ['B', 'Set direction Up / Buy'], ['S', 'Set direction Down / Sell'], ['X', 'Close all positions'], ['C', 'Cancel all orders'], ['T', 'Toggle dark mode'], ['?', 'This list'], ['Esc', 'Close dialogs']];
   modal(`<div class="modal__bd"><h2>Keyboard shortcuts</h2><dl style="margin:12px 0 0">${K.map(([k, d]) => `<div class="kv"><dt>${d}</dt><dd><kbd>${k}</kbd></dd></div>`).join('')}</dl></div><div class="modal__ft"><button class="btn" data-close>Done</button></div>`);
 }
 document.addEventListener('click', e => { if (e.target.closest('[data-show-keys]')) showKeys(); });
@@ -877,12 +878,22 @@ document.addEventListener('keydown', e => {
 /* ------------------------------------------------------------------ ONBOARDING (#1) */
 const O = { step: 0, t0: null, phone: '', otpSent: false, pan: '', name: '', consent: false, kycDone: false, app: 'PhonePe', amount: 500, paid: false, tdir: 1, tamt: 250, tEnd: null };
 const STEPS = ['Phone', 'PAN & e-KYC', 'Add ₹ via UPI', 'First trade', 'Done'];
+function onbGoStep(i) {
+  if (i < 0) { O.mode = null; O.qualDone = false; O.step = 0; return renderOnb(); }
+  i = Math.min(i, 5); O.mode = 'create'; startTimer();
+  if (i === 0) { O.qualDone = false; O.step = 0; S.qual = {}; }
+  else { O.qualDone = true; O.step = i - 1; if (i === 5 && !O.tEnd) O.tEnd = now(); }
+  renderOnb();
+}
+document.addEventListener('click', e => { const b = e.target.closest('[data-ostep]'); if (b && !b.disabled) onbGoStep(+b.dataset.ostep); });
 const elapsed = () => { if (!O.t0) return '0:00'; const s = Math.floor(((O.tEnd || now()) - O.t0) / 1000); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
 function startTimer() { if (!O.t0) O.t0 = now(); }
 function renderOnb() {
   if ((S.qual.ans || []).length >= 4 && S.qual.deskSeen !== false) O.qualDone = O.qualDone || (S.qual.ans[1] !== '₹50L+' || S.qual.deskSeen);
   const qual = !S.user && !O.qualDone; const at = qual ? 0 : O.step + 1;
-  $('#onbSteps').innerHTML = ['About you', ...STEPS].map((s, i) => `<div class="step ${i < at ? 'done' : i === at ? 'active' : ''}"><i></i>${i + 1}. ${s}</div>`).join('');
+  const flow = !S.user && (O.mode === 'create' || O.qualDone);
+  $('#onbSteps').innerHTML = flow ? ['About you', ...STEPS].map((s, i) => `<button type="button" class="step ${i < at ? 'done' : i === at ? 'active' : ''}" data-ostep="${i}" aria-current="${i === at ? 'step' : 'false'}"><i aria-hidden="true">${i < at ? '✓' : ''}</i><span>${s}</span></button>`).join('') : '';
+  $('#onbNav').innerHTML = flow ? `<button type="button" class="btn btn--ghost btn--sm" data-ostep="${at - 1}">← Back</button><span class="muted" style="font-size:12px">Preview any step without filling it in</span><button type="button" class="btn btn--secondary btn--sm" data-ostep="${at + 1}" ${at >= 5 ? 'disabled' : ''}>Next →</button>` : '';
   if (qual && O.mode === 'create') { $('#onbTimer').innerHTML = `<span class="timer">${elapsed()}</span>`; return renderQual(); }
   $('#onbTimer').innerHTML = `<span class="timer">${elapsed()}</span>`;
   const c = $('#onbCard');
@@ -1229,7 +1240,7 @@ function renderHold() {
   const kpi = (k, v, sub, c2) => `<div class="hk"><div class="label">${k}</div><div class="hk__v num ${c2 || ''}">${v}</div>${sub ? `<div class="muted hk__s">${sub}</div>` : ''}</div>`;
   const rows = HOLD_T.filter(([k]) => by[k].val > 0.005 || by[k].n);
   el.innerHTML = `<div class="hold">
-    <div class="row row--between" style="margin-bottom:14px"><span class="badge">${S.money === 'practice' ? 'Practice money' : 'Real money'}</span><span class="muted" style="font-size:12px">Live · updates every 2 seconds</span></div>
+    <div class="row row--between" style="margin-bottom:14px;flex-wrap:wrap"><span class="row" style="gap:8px"><span class="badge">${S.money === 'practice' ? 'Practice money' : 'Real money'}</span><span class="muted" style="font-size:12px">Live</span></span><span class="row" style="gap:8px"><button type="button" class="btn btn--secondary btn--sm" data-dep="inr">Add funds</button><button type="button" class="btn btn--sm" data-wdopen>Withdraw funds</button></span></div>
     <div class="hk-row">${kpi('Total equity', rs(equity), 'Cash + positions at market')}${kpi('Free balance', rs(cash), 'Available to trade or withdraw')}${kpi('Margin in use', rs(margin), `${usedPct.toFixed(1)}% of equity`)}${kpi('Unrealised P&L', srs(unreal), 'After funding', cls(unreal))}${kpi('Effective leverage', effLev.toFixed(2) + 'x', `${rs(notional)} exposure`)}</div>
     <div class="hold__sec"><div class="row row--between"><b>Margin usage</b><span class="num muted" style="font-size:12px">${rs(margin)} used · ${rs(Math.max(0, equity - margin))} free</span></div>
       <div class="mbar" role="img" aria-label="Margin usage ${usedPct.toFixed(0)} percent">${HOLD_T.filter(([k]) => !['cash', 'usdc', 'spot'].includes(k) && by[k].margin > 0).map(([k, , col]) => `<i style="width:${by[k].margin / Math.max(equity, 1) * 100}%;background:${col}" title="${k}: ${rs(by[k].margin)}"></i>`).join('')}</div>
@@ -1706,8 +1717,6 @@ function tickWhales() {
   if (Math.random() > 1 / 9) return;
   const w = WALLETS[Math.floor(Math.random() * WALLETS.length)]; const ev = walletEvent(w); wfeed.unshift(ev); wfeed = wfeed.slice(0, 60);
   if (S.follows[w.id]) {
-    const msg = `🐋 ${w.name} ${ev.kind} ${ev.dir > 0 ? 'long' : 'short'} ${ev.sym} · ${rs(ev.size)} at ${fpx(ev.px)}`;
-    if (S.copyCfg.ch === 'In-app') toast(esc(msg), { ch: 'Smart money', tone: 'blue', action: ['Copy', () => copyTrade(ev, 1)] }); else pushPhone(S.copyCfg.ch, msg);
     if (S.copyCfg.auto && S.money === 'practice' && ev.kind !== 'closed') copyTrade(ev, 1, true);
   }
 }
@@ -2128,10 +2137,66 @@ function renderSubnav() {
   $$('.subnav').forEach(n => { n.innerHTML = [['trust', 'Wallet & withdrawals'], ['onboard', 'Get started'], ['rewards', 'Rewards']].map(([v, l]) => `<button type="button" data-goto="${v}" aria-current="${S.view === v ? 'page' : 'false'}">${l}</button>`).join(''); });
 }
 function renderDeposit() {
-  $('#depositBox').innerHTML = `<button type="button" class="dep" data-dep="upi"><b>UPI · INR mode</b><span class="muted">Rupees from your KYC-verified bank. Your balance is an INR claim against BL.</span></button>
-    <button type="button" class="dep" data-dep="bridge"><b>Bridge from another chain · USDC mode</b><span class="muted">Move USDC or ETH from Ethereum, Arbitrum, Base, Solana or Polygon via LI.FI.</span></button>
+  $('#depositBox').innerHTML = `<div class="dep-row"><button type="button" class="dep" data-dep="inr"><span class="dep__ic">₹</span><b>Add rupees</b><span class="muted">UPI or bank transfer from your KYC-verified bank.</span></button>
+    <button type="button" class="dep" data-dep="bridge"><span class="dep__ic">⇄</span><b>Bridge crypto</b><span class="muted">USDC or ETH from another chain via LI.FI (USDC mode).</span></button></div>
+    ${(S.deposits || []).length ? `<div class="label" style="margin-top:6px">Recent deposits</div>${S.deposits.slice(-4).reverse().map(d => `<div class="kv"><dt>${fmtTime(d.t)} · ${esc(d.method || 'UPI')}${d.ref ? ' · ' + esc(d.ref) : ''}</dt><dd>${rs(d.amt)}</dd></div>`).join('')}` : ''}
     ${S.usdc ? `<div class="kv"><dt>USDC wallet</dt><dd>${S.usdc.toFixed(2)} USDC</dd></div>` : ''}`;
 }
+const BL_BANK = { name: 'Bharat Liquid Private Limited', bank: 'Sample Bank', acct: 'BLCLIENT 4821 0093', ifsc: 'SMPL0000482', upi: 'bharatliquid@samplebank' };
+function needAccount(what) {
+  modal(`<div class="modal__bd"><h2>Log in to ${what}</h2><p class="muted">Money moves only between BL and your own KYC-verified bank account, so you need an account first.</p></div><div class="modal__ft"><button class="btn btn--secondary" data-close>Not now</button><button class="btn" id="naGo">Log in or create account</button></div>`, b => { $('#naGo', b).onclick = () => { closeModal(); S.fx.account = 'onb'; go('onboard'); }; });
+}
+function depositModal() {
+  if (!S.user) return needAccount('add funds');
+  const D = { m: 'upi', amt: 5000, ref: '' };
+  const body = () => `<div class="modal__bd stack"><h2>Add rupees</h2>
+    <div class="seg seg--full" role="group" aria-label="Method"><button type="button" data-dm="upi" aria-pressed="${D.m === 'upi'}">UPI</button><button type="button" data-dm="bank" aria-pressed="${D.m === 'bank'}">Bank transfer</button></div>
+    <div class="field"><label class="label" for="dAmt">Amount</label><div class="input-group"><span class="prefix">₹</span><input class="input input--lg num" id="dAmt" inputmode="numeric" value="${F0.format(D.amt)}"></div>
+      <div class="chips">${[1000, 5000, 25000, 100000].map(v => `<button type="button" class="chip" data-damt="${v}" aria-pressed="${D.amt === v}">₹${F0.format(v)}</button>`).join('')}</div></div>
+    <div class="paybox">${D.m === 'upi'
+      ? `<div class="row" style="gap:14px;align-items:center"><div class="qr" aria-hidden="true"></div><div><div class="label">Pay to UPI ID</div><b class="num">${BL_BANK.upi}</b><div class="muted" style="font-size:12px;margin-top:4px">Scan or pay from any UPI app. Use your own bank account (${esc(S.user.bank)}).</div></div></div>`
+      : `<div class="label">Transfer to BL’s client account by IMPS, NEFT or RTGS</div><dl style="margin:6px 0 0">${[['Account name', BL_BANK.name], ['Bank', BL_BANK.bank], ['Account number', BL_BANK.acct], ['IFSC', BL_BANK.ifsc]].map(([k, v]) => `<div class="kv"><dt>${k}</dt><dd>${v} <button type="button" class="tip" data-copytxt="${v}">Copy</button></dd></div>`).join('')}</dl><div class="muted" style="font-size:12px">Send only from ${esc(S.user.bank)}. Transfers from other accounts are returned.</div>`}</div>
+    <div class="field"><label class="label" for="dRef">${D.m === 'upi' ? 'UPI reference number (12 digits)' : 'Bank reference (UTR)'}</label><input class="input num" id="dRef" value="${esc(D.ref)}" placeholder="${D.m === 'upi' ? 'e.g. 412345678901' : 'e.g. SMPLN52026121100123'}" autocomplete="off">
+      <span class="muted" style="font-size:12px">Find it in your ${D.m === 'upi' ? 'UPI app' : 'bank app'} after you pay. We use it to match your transfer.</span></div>
+    <div id="dProg"></div>
+    <p class="muted" style="margin:0;font-size:11px">Bank and UPI details are samples for this prototype.</p></div>
+    <div class="modal__ft"><button class="btn btn--secondary" data-close>Cancel</button><button class="btn" id="dGo">Confirm transfer</button></div>`;
+  const mount = b => {
+    b.onclick = e => {
+      const m = e.target.closest('[data-dm]'); if (m) { D.m = m.dataset.dm; D.ref = ''; modal(body(), mount); }
+      const a = e.target.closest('[data-damt]'); if (a) { D.amt = +a.dataset.damt; modal(body(), mount); }
+      const cp = e.target.closest('[data-copytxt]'); if (cp) { navigator.clipboard && navigator.clipboard.writeText(cp.dataset.copytxt).catch(() => {}); toast('Copied.', { nolog: true }); }
+    };
+    $('#dAmt', b).oninput = e => { D.amt = num(e.target.value); };
+    $('#dRef', b).oninput = e => { D.ref = e.target.value.trim(); };
+    $('#dGo', b).onclick = () => {
+      if (!(D.amt >= 100)) return toast('Minimum deposit is ₹100.', { tone: 'red' });
+      const ok = D.m === 'upi' ? /^\d{12}$/.test(D.ref) : /^[A-Za-z0-9]{12,22}$/.test(D.ref);
+      if (!ok) return toast(D.m === 'upi' ? 'Enter the 12-digit UPI reference from your app.' : 'Enter the 12–22 character UTR from your bank.', { tone: 'red' });
+      $('#dGo', b).disabled = true; $('#dProg', b).innerHTML = `<div class="note row"><span class="spinner"></span> Matching reference ${esc(D.ref)} with incoming transfers…</div>`;
+      setTimeout(() => { S.bal.real += D.amt; S.deposits = [...(S.deposits || []), { amt: D.amt, t: now(), method: D.m === 'upi' ? 'UPI' : 'Bank transfer', ref: D.ref }]; save(); closeModal(); toast(`${rs(D.amt)} added to your real balance (${D.m === 'upi' ? 'UPI' : 'bank transfer'} · ${esc(D.ref)}).`, { tone: 'green' }); renderView(true); renderHeader(); }, 1400);
+    };
+  };
+  modal(body(), mount);
+}
+function withdrawModal() {
+  if (!S.user) return needAccount('withdraw');
+  const W = { amt: Math.floor(Math.min(S.bal.real, 1000)) };
+  const body = () => `<div class="modal__bd stack"><h2>Withdraw funds</h2>
+    <div class="kv"><dt>Available to withdraw</dt><dd><b>${rs(S.bal.real)}</b></dd></div>
+    <div class="field"><label class="label" for="wAmt">Amount</label><div class="input-group"><span class="prefix">₹</span><input class="input input--lg num" id="wAmt" inputmode="numeric" value="${F0.format(W.amt)}"></div>
+      <div class="chips">${[[25, '25%'], [50, '50%'], [100, 'All']].map(([p, l]) => `<button type="button" class="chip" data-wp="${p}">${l}</button>`).join('')}</div></div>
+    <div class="paybox"><div class="label">Paid to</div><b>${esc(S.user.bank)}</b><div class="muted" style="font-size:12px">Your KYC-verified bank, over IMPS. Money in open trades has to be closed first.</div></div>
+    ${S.withdrawals.length ? `<div class="label">Recent</div>${S.withdrawals.slice(-3).reverse().map(w => `<div class="kv"><dt>${fmtTime(w.t)} · ${w.status}</dt><dd>${rs(w.amt)}</dd></div>`).join('')}` : ''}</div>
+    <div class="modal__ft"><button class="btn btn--secondary" data-close>Cancel</button><button class="btn" id="wGo">Withdraw</button></div>`;
+  const mount = b => {
+    b.onclick = e => { const p = e.target.closest('[data-wp]'); if (p) { W.amt = Math.floor(S.bal.real * +p.dataset.wp / 100); modal(body(), mount); } };
+    $('#wAmt', b).oninput = e => { W.amt = num(e.target.value); };
+    $('#wGo', b).onclick = () => { if (!(W.amt >= 100) || W.amt > S.bal.real) return requestWithdraw(W.amt); closeModal(); requestWithdraw(W.amt); };
+  };
+  modal(body(), mount);
+}
+document.addEventListener('click', e => { if (e.target.closest('[data-wdopen]')) withdrawModal(); });
 function bridgeModal() {
   const B = { chain: 'Arbitrum', token: 'USDC', amt: 100 };
   const routes = { Ethereum: ['Across', 4, 2.1], Arbitrum: ['Stargate', 1, 0.35], Base: ['Across', 1, 0.28], Solana: ['Mayan', 3, 0.6], Polygon: ['Stargate', 2, 0.4] };
@@ -2147,7 +2212,7 @@ function bridgeModal() {
   };
   modal(body(), mount);
 }
-document.addEventListener('click', e => { const d = e.target.closest('[data-dep]'); if (!d) return; if (d.dataset.dep === 'bridge') bridgeModal(); else { if (!S.user) go('onboard'); else { O.step = 2; O.t0 = now(); O.tEnd = null; O.qualDone = true; go('onboard'); } } });
+document.addEventListener('click', e => { const d = e.target.closest('[data-dep]'); if (!d) return; if (d.dataset.dep === 'bridge') bridgeModal(); else depositModal(); });
 
 /* ---------- onboarding: 4-tap qualifier with Perp Desk routing */
 const QUAL = [
@@ -2181,30 +2246,61 @@ const FONTS = [['geist', 'Geist', 'Vercel design system'], ['brand', 'Space Grot
 function setFont(f) { document.documentElement.dataset.font = f; try { localStorage.setItem('blw01-font', f); } catch (e) {} if (S.view === 'overview') renderOverview(); renderView(true); }
 let installEvt = null;
 addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; });
+const PROFILE = () => ({ name: S.user ? S.user.name : 'Ravi Kumar', email: 'ravi.kumar@example.com', id: 'BL-48213', status: S.user ? `KYC verified · ${S.user.bank}` : 'Practice account · KYC pending' });
 function renderMenu() {
-  const m = $('#acctMenu'); const font = document.documentElement.dataset.font || 'geist';
-  m.innerHTML = `<div class="menu__hd"><b>${S.user ? esc(S.user.name) : 'Guest'}</b><span class="muted">${S.user ? 'KYC verified · ' + esc(S.user.bank) : 'Practice money · not signed in'}</span></div>
-    <button type="button" class="menu__it" role="menuitem" data-goto="trust">Account &amp; wallet</button>
-    <button type="button" class="menu__it" role="menuitem" data-goto="portfolio">Portfolio</button>
+  const P = PROFILE();
+  $('#acctMenu').innerHTML = `<div class="menu__prof"><img src="assets/avatar.svg" alt="" width="40" height="40"><div><b>${esc(P.name)}</b><span class="muted">${esc(P.email)}</span><span class="muted">${esc(P.status)} · ${P.id}</span></div></div>
     <div class="menu__sep"></div>
-    <div class="menu__lbl">Theme</div><div class="seg seg--sm" style="margin:0 10px 6px"><button type="button" data-theme-set="light" aria-pressed="${document.documentElement.dataset.theme !== 'dark'}">Light</button><button type="button" data-theme-set="dark" aria-pressed="${document.documentElement.dataset.theme === 'dark'}">Dark</button></div>
-    <div class="menu__lbl">Font</div>${FONTS.map(([k, n, d]) => `<button type="button" class="menu__it" role="menuitemradio" aria-checked="${font === k}" data-font-set="${k}">${font === k ? '✓ ' : ''}${n}<span class="muted"> · ${d}</span></button>`).join('')}
+    <button type="button" class="menu__it" role="menuitem" data-menu="account">Account &amp; KYC</button>
+    <button type="button" class="menu__it" role="menuitem" data-menu="settings">Settings</button>
+    <button type="button" class="menu__it" role="menuitem" data-menu="help">Help &amp; support</button>
     <div class="menu__sep"></div>
-    <button type="button" class="menu__it" role="menuitem" data-install>Install app${installEvt ? '' : ' <span class="muted">· from your browser menu</span>'}</button>
-    <button type="button" class="menu__it" role="menuitem" data-show-keys>Keyboard shortcuts</button>
-    <button type="button" class="menu__it" role="menuitem" data-reset>Reset demo data</button>`;
+    <button type="button" class="menu__it" role="menuitem" data-menu="signout">Sign out</button>`;
+}
+function settingsModal() {
+  const font = document.documentElement.dataset.font || 'geist'; const dark = document.documentElement.dataset.theme === 'dark';
+  modal(`<div class="modal__bd stack"><h2>Settings</h2>
+    <div class="field"><span class="label">Theme</span><div class="seg"><button type="button" data-theme-set="light" aria-pressed="${!dark}">Light</button><button type="button" data-theme-set="dark" aria-pressed="${dark}">Dark</button></div></div>
+    <div class="field"><span class="label">Font</span><div class="seg" style="flex-wrap:wrap">${FONTS.map(([k, n]) => `<button type="button" data-font-set="${k}" aria-pressed="${font === k}">${n}</button>`).join('')}</div></div>
+    <div class="field"><span class="label">Trading view</span><div class="seg"><button type="button" data-level="simple" aria-pressed="${S.level === 'simple'}">Simple</button><button type="button" data-level="pro" aria-pressed="${S.level === 'pro'}">Pro</button></div></div>
+    <div class="row" style="flex-wrap:wrap"><button type="button" class="btn btn--secondary btn--sm" data-show-keys>Keyboard shortcuts</button><button type="button" class="btn btn--secondary btn--sm" data-install>Install app</button><button type="button" class="btn btn--ghost btn--sm" data-reset>Reset demo data</button></div></div>
+    <div class="modal__ft"><button class="btn" data-close>Done</button></div>`);
+}
+document.addEventListener('click', e => { const b = e.target.closest('#modalBox [data-level]'); if (!b) return; if (S.view === 'trade') setLevel(b.dataset.level); else { S.level = b.dataset.level; save(); } $$('#modalBox [data-level]').forEach(x => x.setAttribute('aria-pressed', String(x === b))); });
+function helpModal() {
+  const QA = [['How do I add money?', 'Account → Add funds. Pay by UPI or bank transfer from your own verified bank, then enter the reference number.'], ['How long do withdrawals take?', 'Usually minutes over IMPS on banking days. You can track each one from requested to paid.'], ['What do I actually own?', 'Perpetuals are INR contracts with Bharat Liquid Private Limited. Spot crypto is yours, in pooled custody.'], ['Why was my trade closed?', 'Either your stop-loss or take-profit hit, or the trade ran out of margin. Trade details show which.']];
+  modal(`<div class="modal__bd stack"><h2>Help &amp; support</h2>${QA.map(([q, a]) => `<details class="faq"><summary>${q}</summary><p>${a}</p></details>`).join('')}
+    <div class="row" style="flex-wrap:wrap"><button type="button" class="btn btn--sm" data-support="chat">Chat with support</button><button type="button" class="btn btn--secondary btn--sm" data-support="wa">WhatsApp us</button></div>
+    <p class="muted" style="margin:0;font-size:12px">Support replies in about 5 minutes, 24/7 (demo).</p></div>
+    <div class="modal__ft"><button class="btn btn--secondary" data-close>Close</button></div>`);
 }
 function toggleMenu(open) { const m = $('#acctMenu'); const b = $('#avatarBtn'); open = open ?? m.hidden; if (open) renderMenu(); m.hidden = !open; b.setAttribute('aria-expanded', String(open)); }
-$('#avatarBtn').onclick = e => { e.stopPropagation(); toggleMenu(); };
+$('#avatarBtn').onclick = e => { e.stopPropagation(); toggleNotif(false); toggleMenu(); };
+$('#bellBtn').onclick = e => { e.stopPropagation(); toggleMenu(false); toggleNotif(); };
+function toggleNotif(open) { const p = $('#notifPanel'); open = open ?? p.hidden; if (open) { renderNotif(); S.notifSeen = now(); save(); renderBell(); } p.hidden = !open; $('#bellBtn').setAttribute('aria-expanded', String(open)); }
+function renderNotif() { const list = (S.notifs || []).slice().reverse(); $('#notifPanel').innerHTML = `<div class="row row--between menu__hdr"><b>Notifications</b>${list.length ? '<button type="button" class="tip" data-notif-clear>Clear all</button>' : ''}</div>${list.length ? list.map(n => `<div class="notif"><span class="dot" style="background:${{ red: 'var(--red)', green: 'var(--green)', amber: 'var(--amber)', blue: 'var(--blue)' }[n.tone] || 'var(--gray-700)'}"></span><div><div>${esc(n.text)}</div><div class="muted" style="font-size:11px">${ago(n.t)}</div></div></div>`).join('') : '<div class="empty" style="padding:24px 12px"><b>You’re all caught up</b>Order fills, alerts and account updates show up here.</div>'}`; }
+function renderBell() { const n = (S.notifs || []).filter(x => x.t > (S.notifSeen || 0)).length; const b = $('#bellN'); if (!b) return; b.hidden = !n; b.textContent = n > 9 ? '9+' : n; }
+document.addEventListener('click', e => {
+  if (!e.target.closest('#notifPanel') && !e.target.closest('#bellBtn') && !$('#notifPanel').hidden) toggleNotif(false);
+  if (e.target.closest('[data-notif-clear]')) { S.notifs = []; save(); renderNotif(); renderBell(); }
+  const m = e.target.closest('[data-menu]'); if (m) {
+    toggleMenu(false); const k = m.dataset.menu;
+    if (k === 'account') { S.fx.account = 'onb'; go('onboard'); }
+    if (k === 'settings') settingsModal();
+    if (k === 'help') helpModal();
+    if (k === 'signout') { S.user = null; O.mode = null; O.qualDone = false; O.step = 0; save(); setMoney('practice'); S.fx.account = 'onb'; go('onboard'); toast('Signed out. Practice money stays available.'); }
+  }
+  const sp = e.target.closest('[data-support]'); if (sp) { closeModal(); toast(sp.dataset.support === 'chat' ? 'Chat opened. A support agent will reply here shortly (demo).' : 'Opening WhatsApp support (demo).', { tone: 'blue' }); }
+});
 document.addEventListener('click', e => {
   if (!e.target.closest('#acctMenu') && !e.target.closest('#avatarBtn')) { if (!$('#acctMenu').hidden) toggleMenu(false); }
-  const t = e.target.closest('[data-theme-set]'); if (t) { setTheme(t.dataset.themeSet); renderMenu(); }
-  const f = e.target.closest('[data-font-set]'); if (f) { setFont(f.dataset.fontSet); renderMenu(); }
+  const t = e.target.closest('[data-theme-set]'); if (t) { setTheme(t.dataset.themeSet); if (!$('#modal').hidden) settingsModal(); }
+  const f = e.target.closest('[data-font-set]'); if (f) { setFont(f.dataset.fontSet); if (!$('#modal').hidden && $('#modalBox h2') && $('#modalBox h2').textContent === 'Settings') settingsModal(); }
   if (e.target.closest('[data-install]')) { if (installEvt) { installEvt.prompt(); installEvt = null; } else toast('Use your browser’s “Install app” or “Add to Home screen” to install BharatLiquid.', { tone: 'blue' }); toggleMenu(false); }
-  if (e.target.closest('#acctMenu [data-goto]') || e.target.closest('#acctMenu [data-show-keys]')) toggleMenu(false);
-  if (e.target.closest('[data-reset]')) { toggleMenu(false); $('#resetAll').click(); }
+  if (e.target.closest('[data-show-keys]') && !$('#modal').hidden) closeModal();
+  if (e.target.closest('[data-reset]')) { toggleMenu(false); closeModal(); setTimeout(() => $('#resetAll').click(), 0); }
 });
-function renderAvatar() { $('#avatarTxt').textContent = S.user ? S.user.name.split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase() : '?'; }
+function renderAvatar() { renderBell(); }
 
 /* ---------- PWA + mobile: service worker, bottom nav, order-ticket bottom sheet */
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => {});
@@ -2335,8 +2431,7 @@ const CARDS = {
   wfeed: { v: 'whales', t: 'Copy & counter', cols: 2, w: 'A live feed of what tracked wallets open, close and flip. Copy mirrors the trade at your size and leverage cap; Counter takes the other side. Followed wallets can alert you or auto-copy with practice money.', how: 'Set your size and max leverage, then tap Copy or Counter on a fresh event.' },
   thesis: { v: 'whales', t: 'Thesis feed', w: 'Traders post a short thesis with a direction. Read it, like it, and trade the idea in one tap.', how: 'Tap “Trade this thesis” to load the ticket.' },
   money: { v: 'trust', t: 'Where is my money', w: 'How rupees flow from your bank into your INR balance, perpetuals and crypto you own, and back to the same bank. BL’s own hedge is kept separate from your money.', how: 'Add money in Get started and the figures fill in.' },
-  deposit: { v: 'trust', t: 'Deposit: UPI or bridge', w: 'Add rupees by UPI (INR mode), or bridge USDC or ETH from another chain through LI.FI (USDC mode, under legal review).', how: 'Open Bridge, pick a chain and amount, and watch the route complete.' },
-  withdraw: { v: 'trust', t: 'Withdraw to your bank', w: 'Withdrawals go only to your KYC-verified bank, and each one shows its steps from requested to paid, with the bank reference.', how: 'Finish Get started first, then withdraw ₹500.' },
+  deposit: { v: 'trust', t: 'Add funds', w: 'Add rupees by UPI or bank transfer, or bridge USDC or ETH from another chain through LI.FI (USDC mode, under legal review).', how: 'Log in, choose Add rupees, pick UPI or Bank transfer, and enter any 12-digit reference to confirm.' },
   hold: { v: 'trust', t: 'What you hold', w: 'Your whole account in one view: equity, free balance, margin in use and effective leverage; how your money splits across cash, each kind of perpetual, spot crypto and USDC; and every open position with its margin, exposure and distance to liquidation. Below it, what each product actually gives you.', how: 'Place a sample trade or two, then watch margin, allocation and P&L update live. Switch Practice / Real in the header to see each book.' },
   risks: { v: 'trust', t: 'Know the risks', w: 'Counterparty, exchange-protection, insolvency, custody, leverage and after-hours price risks, in plain words.', how: '' },
   compliance: { v: 'trust', t: 'Compliance checklist', w: 'What is done and what is still in progress: KYC, bank verification, FIU-IND registration, fee disclosure, records and customer terms.', how: '' },
@@ -2372,7 +2467,7 @@ GUIDE.splice(3, 1,
   { st: 'live', t: 'Pro view', d: 'The full terminal for active traders: chart with entry and liquidation ghost lines, order ticket, order book and positions, in layouts you can drag, resize and save.', go: 'trade:pro', note: 'Live below: chart, ticket and positions from the Pro terminal.' });
 const GUIDE_SHOW = ['p-terminal', 'p-ticket', 'p-positions', 'simple', 'p-pro', 'p-multi', 'pf-overview', 'soon', 'ds', 'onb', 'soon',
   'p-adv', 'rules', 'p-news', 'p-news', 'p-ticket', 'wallets', 'p-pulse', 'tg', 'deposit',
-  'withdraw', 'p-ticket', 'na', 'wallets', 'na', 'fonts',
+  'hold', 'p-ticket', 'na', 'wallets', 'na', 'fonts',
   'pf-tax', 'pf-journal', 'wfeed', 'copilot', 'analogue', 'digest', 'pressure', 'alerts', 'savestop', 'basket', 'funding', 'predict', 'thesis', 'p-chart', 'events', 'playbooks', 'rules', 'markets', 'markets'];
 GUIDE.forEach((g, i) => { g.show = GUIDE_SHOW[i]; });
 const SHORT = {
@@ -2381,7 +2476,7 @@ const SHORT = {
   copilot: 'Type a market view and get ready-made trades with a short research note.', digest: 'A short summary of the news that moved markets.', analogue: 'See how markets reacted the last time a similar headline hit.', ideas: 'Trade ideas made from headlines, kept so you can review them later.', savestop: 'Warns when a position gets close to liquidation and offers one-tap fixes.', ask: 'Ask why a market moved or what a term means.', nl: 'Type an order in plain words, then confirm it.', brief: 'The three biggest overnight moves on your watchlist, every morning.', habits: 'Shows when you tend to lose, with an optional night limit.', scenarios: 'Likely price ranges around big events. Not tips.',
   funding: 'Funding rates across markets, and when carry looks attractive.', pressure: 'Order-book pressure, market regime and liquidation levels at a glance.', events: 'Upcoming events with countdowns and live prediction odds.', predict: 'Yes/No markets that pay ₹1 a share if you’re right. Practice money only.',
   wallets: 'Top wallets ranked by trust score, returns and win rate.', wfeed: 'Follow what top wallets do, and copy or counter them in one tap.', thesis: 'Short trade ideas from other traders that you can act on.',
-  money: 'How your rupees move from your bank to your trades and back.', deposit: 'Add rupees by UPI, or bridge crypto in from another chain.', withdraw: 'Send money back to your verified bank and track it until it’s paid.', hold: 'Everything you hold: cash, positions, margin and leverage.', risks: 'The main risks, in plain words.', compliance: 'What’s done and what’s still in progress on compliance.', onb: 'Log in, or create an account with KYC in about a minute.',
+  money: 'How your rupees move from your bank to your trades and back.', deposit: 'Add rupees by UPI or bank transfer, or bridge crypto in from another chain.', withdraw: 'Send money back to your verified bank and track it until it’s paid.', hold: 'Everything you hold: cash, positions, margin and leverage.', risks: 'The main risks, in plain words.', compliance: 'What’s done and what’s still in progress on compliance.', onb: 'Log in, or create an account with KYC in about a minute.',
   share: 'A card to share your P&L, with your referral code.', referral: 'You and a friend both get ₹100 after their first trade.', practice: 'Milestones that unlock trading with real money.', 'events-r': 'Pick a side on upcoming events with practice money.', league: 'A practice-money leaderboard with prizes.',
   simple: 'The beginner trade screen: Up or Down, an amount, and your worst case in rupees.', 'p-pro': 'The full trading terminal: chart, order ticket and positions.', 'p-terminal': 'Chart, order book and order ticket working together.', 'p-ticket': 'Every order type, with TP/SL and a preview before you place.', 'p-chart': 'Preview lines for your order, and news markers on the chart.', 'p-positions': 'Your open positions, with TP and SL you can edit in place.', 'p-multi': 'Up to four charts side by side.', 'p-adv': 'TWAP, scale and other advanced order types.', 'p-news': 'News with sentiment, and one-click trades from a headline.', 'p-pulse': 'A news-first trading layout.',
   ds: 'The shared colours, type, numbers and components.', fonts: 'Compare the brand fonts live.', markets: 'Every market, what you can trade on it, and whether it’s available.', na: 'Back-end work with nothing to show yet.', conventions: 'Rules that every screen follows.', questions: 'Decisions that are still open.', merged: 'How overlapping ideas were combined into one row.',
@@ -2402,7 +2497,7 @@ function fmEntries() {
 }
 const FXQ = { q: '' };
 if (!S.fx) S.fx = {};
-const ACC_ORDER = ['onb', 'deposit', 'money', 'hold', 'withdraw', 'risks', 'compliance', 'share', 'referral', 'practice', 'events-r', 'league'];
+const ACC_ORDER = ['onb', 'deposit', 'money', 'hold', 'risks', 'compliance', 'share', 'referral', 'practice', 'events-r', 'league'];
 const pageCards = g => { const ks = Object.keys(CARDS).filter(k => FXPAGES[CARDS[k].v] === g); return g === 'account' ? ks.sort((a, b) => ACC_ORDER.indexOf(a) - ACC_ORDER.indexOf(b)) : ks; };
 function fxCurrent(g) {
   if (g === 'overview') { const list = fmEntries(); return list.find(e => e.id === S.fx.overview) || list[0]; }

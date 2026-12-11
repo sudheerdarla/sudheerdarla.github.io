@@ -762,3 +762,49 @@ body:not([data-view="trade"]) main { max-width: 1440px; }
 .auth { max-width: 420px; margin: 0 auto; padding: 32px 24px !important; text-align: left; }
 .auth h2 { margin: 0; font-size: 22px; letter-spacing: -.5px; }
 .auth p { margin: 0; }
+
+/* v6 */
+.onb { display: grid; grid-template-columns: 180px minmax(0, 1fr); column-gap: 28px; align-items: start; }
+.onb > .row:first-child { grid-column: 1 / -1; }
+.onb #onbSteps { grid-column: 1; display: grid; gap: 2px; margin: 0; }
+.onb #onbCard { grid-column: 2; }
+.onb .onb__nav { grid-column: 2; display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 14px; }
+.onb .onb__nav:empty { display: none; }
+.onb:has(#onbSteps:empty) #onbCard, .onb:has(#onbSteps:empty) .onb__nav { grid-column: 1 / -1; }
+.onb #onbSteps .step { display: flex; align-items: center; gap: 10px; margin: 0; padding: 9px 10px; border: 0; background: none; border-radius: 8px; cursor: pointer; text-align: left; font: inherit; font-size: 13px; color: var(--gray-900); flex: none; }
+.onb #onbSteps .step:hover { background: var(--gray-100); }
+.onb #onbSteps .step i { width: 20px; height: 20px; flex: none; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--gray-500); background: none; display: grid; place-items: center; font-style: normal; font-size: 11px; color: var(--bg); }
+.onb #onbSteps .step.done i { background: var(--fg); box-shadow: none; }
+.onb #onbSteps .step.active { color: var(--fg); font-weight: 600; background: var(--gray-100); }
+.onb #onbSteps .step.active i { box-shadow: inset 0 0 0 5px var(--fg); }
+.fstage .onb { max-width: 860px; }
+@media (max-width: 760px) { .onb { grid-template-columns: 1fr; } .onb #onbSteps { grid-column: 1; display: flex; overflow-x: auto; } .onb #onbCard, .onb .onb__nav { grid-column: 1; } }
+.dep-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.dep { align-content: start; gap: 4px; padding: 16px; }
+.dep__ic { width: 32px; height: 32px; border-radius: 8px; display: grid; place-items: center; background: var(--gray-100); font-weight: 600; margin-bottom: 4px; }
+@media (max-width: 640px) { .dep-row { grid-template-columns: 1fr; } }
+.paybox { padding: 14px 16px; border-radius: var(--r-md); background: var(--bg-2); box-shadow: var(--shadow-border); display: grid; gap: 4px; }
+.paybox .kv dd { font-family: var(--mono); }
+.qr { width: 88px; height: 88px; flex: none; border-radius: 8px; background: conic-gradient(from 90deg at 25% 25%, var(--fg) 25%, transparent 0) 0 0 / 12px 12px, conic-gradient(from 0deg at 75% 75%, var(--fg) 25%, transparent 0) 6px 6px / 12px 12px, var(--bg); box-shadow: var(--shadow-border); }
+.fstage > [data-f="tg"], .fstage > [data-f="playbooks"], .fstage > [data-f="basket"] { width: 50%; min-width: 420px; }
+@media (max-width: 960px) { .fstage > [data-f="tg"], .fstage > [data-f="playbooks"], .fstage > [data-f="basket"] { width: 100%; min-width: 0; } }
+.pro-bar .pro-level { order: 99; }
+.avatar { background: none; padding: 0; overflow: hidden; }
+.avatar img { width: 32px; height: 32px; display: block; border-radius: 50%; }
+.bell { position: relative; width: 34px; height: 34px; border-radius: 50%; border: 0; background: none; color: var(--fg); display: grid; place-items: center; cursor: pointer; flex: none; }
+.bell:hover { background: var(--gray-100); }
+.bell__n { position: absolute; top: 2px; right: 1px; min-width: 16px; height: 16px; padding: 0 4px; border-radius: 999px; background: var(--red); color: #fff; font-size: 10px; font-weight: 600; display: grid; place-items: center; box-shadow: 0 0 0 2px var(--bg); }
+.bell__n[hidden] { display: none; }
+.menu__prof { display: flex; gap: 12px; align-items: center; padding: 10px; }
+.menu__prof img { border-radius: 50%; flex: none; }
+.menu__prof div { display: grid; font-size: 13px; min-width: 0; }
+.menu__prof .muted { font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.menu--notif { width: 340px; max-height: 70vh; overflow: auto; right: 60px; }
+.menu__hdr { padding: 8px 10px; }
+.notif { display: grid; grid-template-columns: 10px 1fr; gap: 10px; padding: 10px; border-radius: 6px; font-size: 13px; }
+.notif .dot { margin-top: 6px; }
+.notif:hover { background: var(--gray-100); }
+.faq { border-radius: var(--r-md); box-shadow: var(--shadow-border); padding: 0 14px; }
+.faq summary { cursor: pointer; padding: 12px 0; font-weight: 500; font-size: 14px; }
+.faq p { margin: 0 0 12px; color: var(--gray-900); font-size: 13px; }
+@media (max-width: 640px) { .menu--notif { right: 8px; left: 8px; width: auto; } }
