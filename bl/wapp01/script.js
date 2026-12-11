@@ -38,15 +38,16 @@ const execFee = (size, sym, prod) => { const fee = size * feeBp(sym, prod) / 1e4
 /* ------------------------------------------------------------------ markets */
 const MK = [
   { s: 'BTC', n: 'Bitcoin', px: 7950000, vol: .03, logo: 'bitcoin.svg', y: 2.4, today: 1.1, k: 'Crypto', al: ['btc', 'bitcoin'] },
-  { s: 'ETH', n: 'Ethereum', px: 295000, vol: .04, logo: 'ethereum.png', y: 3.1, today: 2.2, k: 'Crypto', al: ['eth', 'ethereum', 'ether'] },
+  { s: 'ETH', n: 'Ethereum', px: 295000, vol: .04, logo: 'assets/logos/ethereum.svg', y: 3.1, today: 2.2, k: 'Crypto', al: ['eth', 'ethereum', 'ether'] },
+  { s: 'HYPE', n: 'Hyperliquid', px: 3420, vol: .06, logo: 'assets/logos/hyperliquid.svg', y: 4.2, today: 2.8, k: 'Crypto', al: ['hype', 'hyperliquid'] },
   { s: 'SOL', n: 'Solana', px: 15200, vol: .05, logo: 'solana.svg', y: -2.2, today: -1.6, k: 'Crypto', al: ['sol', 'solana'] },
   { s: 'NVDA', n: 'NVIDIA', px: 15840, vol: .03, logo: 'nvidia.svg', y: 6.1, today: 1.4, k: 'US stock', al: ['nvda', 'nvidia'] },
-  { s: 'TSLA', n: 'Tesla', px: 29900, vol: .04, y: -2.6, today: -3.8, k: 'US stock', al: ['tsla', 'tesla'] },
+  { s: 'TSLA', n: 'Tesla', px: 29900, vol: .04, logo: 'assets/logos/tesla.svg', y: -2.6, today: -3.8, k: 'US stock', al: ['tsla', 'tesla'] },
   { s: 'AAPL', n: 'Apple', px: 19650, vol: .015, logo: 'apple.svg', y: -0.8, today: 0.5, k: 'US stock', al: ['aapl', 'apple'] },
-  { s: 'US100', n: 'US Tech 100', px: 2015000, vol: .012, y: 1.1, today: 0.7, k: 'Index', al: ['us100', 'us tech', 'nasdaq', 'tech 100'] },
-  { s: 'US500', n: 'US 500', px: 578000, vol: .009, y: 0.6, today: 0.4, k: 'Index', al: ['us500', 'us 500', 's&p', 'spx'] },
-  { s: 'GOLD', n: 'Gold', px: 7850, vol: .01, y: 0.6, today: 0.9, k: 'Commodity', unit: 'per gram', al: ['gold', 'xau'] },
-  { s: 'SILVER', n: 'Silver', px: 96.4, vol: .018, y: 1.2, today: -0.4, k: 'Commodity', unit: 'per gram', al: ['silver', 'xag'] },
+  { s: 'US100', n: 'US Tech 100', px: 2015000, vol: .012, logo: 'assets/logos/us100.svg', y: 1.1, today: 0.7, k: 'Index', al: ['us100', 'us tech', 'nasdaq', 'tech 100'] },
+  { s: 'US500', n: 'US 500', px: 578000, vol: .009, logo: 'assets/logos/us500.svg', y: 0.6, today: 0.4, k: 'Index', al: ['us500', 'us 500', 's&p', 'spx'] },
+  { s: 'GOLD', n: 'Gold', px: 7850, vol: .01, logo: 'assets/logos/gold.svg', y: 0.6, today: 0.9, k: 'Commodity', unit: 'per gram', al: ['gold', 'xau'] },
+  { s: 'SILVER', n: 'Silver', px: 96.4, vol: .018, logo: 'assets/logos/silver.svg', y: 1.2, today: -0.4, k: 'Commodity', unit: 'per gram', al: ['silver', 'xag'] },
 ];
 const MAP = Object.fromEntries(MK.map(m => [m.s, m]));
 const KIND_LABEL = { 'Crypto': 'Crypto', 'US stock': 'US stock', 'Index': 'Index', 'Commodity': 'Commodity' };
@@ -64,9 +65,9 @@ MK.forEach(m => {
   m.open = m.px / (1 + m.today / 100);
 });
 const chg = m => (m.px / m.open - 1) * 100;
-const FR = { BTC: .0012, ETH: .0015, SOL: .0025, NVDA: .001, TSLA: .0018, AAPL: .0008, US100: .0007, US500: .0006, GOLD: .0004, SILVER: .0006 };
+const FR = { BTC: .0012, ETH: .0015, HYPE: .003, SOL: .0025, NVDA: .001, TSLA: .0018, AAPL: .0008, US100: .0007, US500: .0006, GOLD: .0004, SILVER: .0006 };
 MK.forEach((m, i) => { m.fr = FR[m.s]; m.frNow = m.fr * (i % 3 === 2 ? -0.6 : 1); m.oi = (40 - i * 3) * 1e8; m.volx = 1; });
-const logoHTML = (m, lg) => `<span class="logo${lg ? ' logo--lg' : ''}" aria-hidden="true">${m.logo ? `<img src="../assets/logos/${m.logo}" alt="">` : esc(m.s.slice(0, 2))}</span>`;
+const logoHTML = (m, lg) => `<span class="logo${lg ? ' logo--lg' : ''}" aria-hidden="true">${m.logo ? `<img src="${m.logo.includes('/') ? m.logo : '../assets/logos/' + m.logo}" alt="">` : esc(m.s.slice(0, 2))}</span>`;
 
 /* ------------------------------------------------------------------ glossary (#8) */
 const TIPS = {
@@ -125,7 +126,7 @@ let S;
 try { S = Object.assign(DEF(), JSON.parse(localStorage.getItem(KEY) || 'null') || {}); } catch (e) { S = DEF(); }
 if (!MAP[S.sym]) S.sym = 'BTC';
 if (!S.withdrawals) S.withdrawals = [];
-if (S.layoutV !== 4) { S.layoutV = 4; S.cur = null; if (PRESETS_NAMES.indexOf(S.layout) < 0 && !S.layouts[S.layout]) S.layout = 'US open 7 PM'; }
+if (S.layoutV !== 5) { S.layoutV = 5; S.cur = null; if (PRESETS_NAMES.indexOf(S.layout) < 0 && !S.layouts[S.layout]) S.layout = 'US open 7 PM'; }
 let saveT;
 const save = () => { clearTimeout(saveT); saveT = setTimeout(() => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }, 150); };
 
@@ -281,7 +282,7 @@ $$('.tab').forEach(t => t.addEventListener('click', () => go(t.dataset.view)));
 document.addEventListener('click', e => { const g = e.target.closest('[data-goto]'); if (g) { const [v, s] = g.dataset.goto.split(':'); if (v === 'cmd') openCmd(); else go(v, s); } });
 
 function setMoney(m) {
-  if (m === 'real' && !S.user) {
+  if (false) {
     modal(`<div class="modal__bd"><h2>Set up your real account first</h2><p class="muted">Takes about a minute: PAN, e-KYC and ₹ via UPI. Until then, keep going with play money.</p></div><div class="modal__ft"><button class="btn btn--secondary" data-close>Stay in practice</button><button class="btn" id="mGo">Get started</button></div>`, b => { $('#mGo', b).onclick = () => { closeModal(); go('onboard'); }; });
     return;
   }
@@ -407,16 +408,18 @@ function selectSym(s) {
   save();
   if (S.view === 'trade' && S.level === 'pro') { buildPro(); renderHeader(); } else renderView(true);
 }
+const MKF = { all: () => true, crypto: m => m.k === 'Crypto', stocks: m => m.k === 'US stock' || m.k === 'Index', commodities: m => m.k === 'Commodity' };
+const mktFilterHTML = () => `<div class="seg seg--sm mkt-filter" role="group" aria-label="Filter markets">${[['all', 'All'], ['crypto', 'Crypto'], ['stocks', 'Stocks'], ['commodities', 'Commodities']].map(([k, l]) => `<button type="button" data-mktf="${k}" aria-pressed="${(S.mktf || 'all') === k}">${l}</button>`).join('')}</div>`;
 function mktListHTML() {
   const us = usSessionOpen();
-  return MK.map(m => { const c = chg(m); return `<button type="button" class="mkt" data-sym="${m.s}" aria-pressed="${m.s === S.sym}">${logoHTML(m)}<span><span class="mkt__name">${m.n}</span>${isUS(m) ? ` <span class="badge ${us ? 'badge--green' : 'badge--outline'}" style="height:18px;font-size:11px">${us ? 'US open' : 'US closed'}</span>` : ''}<br><span class="mkt__sym">${m.s} · ${m.k === 'Crypto' ? 'Crypto · perp & spot' : m.k === 'US stock' ? 'US stock perp · legal review' : m.k + ' perp'}${m.unit ? ' · ' + m.unit : ''}</span></span><svg class="mkt__spark" viewBox="0 0 64 24" aria-hidden="true">${spark(m)}</svg><span class="mkt__px"><span data-px="${m.s}">${fpx(m.px)}</span><br><span class="${cls(c)}" data-chg="${m.s}">${pct(c, 2)}</span></span></button>`; }).join('');
+  return MK.filter(MKF[S.mktf || 'all']).map(m => { const c = chg(m); return `<button type="button" class="mkt" data-sym="${m.s}" aria-pressed="${m.s === S.sym}">${logoHTML(m)}<span><span class="mkt__name">${m.n}</span>${isUS(m) ? ` <span class="badge ${us ? 'badge--green' : 'badge--outline'}" style="height:18px;font-size:11px">${us ? 'US open' : 'US closed'}</span>` : ''}<br><span class="mkt__sym">${m.s} · ${m.k === 'Crypto' ? 'Crypto · perp & spot' : m.k === 'US stock' ? 'US stock perp · legal review' : m.k + ' perp'}${m.unit ? ' · ' + m.unit : ''}</span></span><svg class="mkt__spark" viewBox="0 0 64 24" aria-hidden="true">${spark(m)}</svg><span class="mkt__px"><span data-px="${m.s}">${fpx(m.px)}</span><br><span class="${cls(c)}" data-chg="${m.s}">${pct(c, 2)}</span></span></button>`; }).join('');
 }
 function spark(m) {
   const d = m.hist.slice(-120); const lo = Math.min(...d), hi = Math.max(...d);
   const pts = d.map((v, i) => `${(i / (d.length - 1) * 64).toFixed(1)},${(22 - (v - lo) / ((hi - lo) || 1) * 20).toFixed(1)}`).join(' ');
   return `<polyline fill="none" stroke="${d[d.length - 1] >= d[0] ? 'var(--green)' : 'var(--red)'}" stroke-width="1.5" points="${pts}"/>`;
 }
-document.addEventListener('click', e => { const b = e.target.closest('.mkt[data-sym]'); if (b) selectSym(b.dataset.sym); });
+document.addEventListener('click', e => { const b = e.target.closest('.mkt[data-sym]'); if (b) selectSym(b.dataset.sym); const f = e.target.closest('[data-mktf]'); if (f) { S.mktf = f.dataset.mktf; save(); $$('[data-mktf]').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.mktf === S.mktf))); if ($('#mktList')) $('#mktList').innerHTML = mktListHTML(); if ($('#watchList')) $('#watchList').innerHTML = mktListHTML(); } });
 
 function renderSimple(full) {
   const m = MAP[S.sym]; const c = chg(m);
@@ -424,7 +427,7 @@ function renderSimple(full) {
   $('#sChg').textContent = pct(c, 2) + ' today'; $('#sChg').className = 'num ' + cls(c);
   if (full) {
     $('#sLogo').outerHTML = logoHTML(m, true).replace('class="logo', 'id="sLogo" class="logo');
-    $('#mktList').innerHTML = mktListHTML();
+    $('#mktList').innerHTML = mktListHTML(); $('#mktFilterS').innerHTML = mktFilterHTML();
     const sp = prodNow() === 'spot';
     $('#prodBox').innerHTML = (canSpot(S.sym) ? `<div class="seg seg--full" role="group" aria-label="Product"><button type="button" data-prod="perp" aria-pressed="${!sp}">Perpetual · ₹ contract</button><button type="button" data-prod="spot" aria-pressed="${sp}">Spot · you own it</button></div>` : '') +
       `<div class="muted" style="font-size:12px;margin-top:8px">${sp ? tip('spot', 'What you hold') : tip('perp', 'What you hold')}: ${sp ? HOLD.spot(m) : HOLD.perp(m)}</div>`;
@@ -441,7 +444,7 @@ function renderSimple(full) {
     renderAICheckSimple();
   } else {
     MK.forEach(x => { const p = $(`[data-px="${x.s}"]`); if (p) { p.textContent = fpx(x.px); const cc = chg(x); const ce = $(`[data-chg="${x.s}"]`); ce.textContent = pct(cc, 2); ce.className = cls(cc); } });
-    if (Math.random() < .2) $$('.mkt__spark').forEach((s, i) => { s.innerHTML = spark(MK[i]); });
+    if (Math.random() < .2) $$('.mkt__spark').forEach(s => { const b = s.closest('[data-sym]'); if (b) s.innerHTML = spark(MAP[b.dataset.sym]); });
   }
   renderWorst(); renderFees(); drawChart($('#sChart'));
   renderPositions($('#posSimple'), false);
@@ -568,14 +571,15 @@ document.addEventListener('click', e => {
 
 /* ------------------------------------------------------------------ TRADE: Pro terminal (#10–15) */
 const PRESETS = {
-  'US open 7 PM': [['chart', 6, 7], ['book', 3, 7], ['ticket', 3, 12], ['positions', 5, 5], ['news', 2, 5], ['pressure', 2, 5]],
+  'US open 7 PM': [['watch', 2, 12], ['chart', 4, 7], ['book', 3, 7], ['ticket', 3, 12], ['positions', 4, 5], ['news', 3, 5]],
   'Pulse (news-first)': [['news', 5, 12], ['chart', 4, 6], ['ticket', 3, 12], ['positions', 4, 6]],
   'Multi-chart': [['multi', 9, 7], ['ticket', 3, 12], ['positions', 5, 5], ['book', 2, 5], ['wfeed', 2, 5]],
   'Scalper': [['chart', 6, 8], ['book', 3, 12], ['ticket', 3, 12], ['positions', 6, 4]],
   'Volatility': [['chart', 6, 7], ['news', 3, 7], ['ticket', 3, 12], ['positions', 4, 5], ['pnl', 2, 5], ['book', 3, 5]],
 };
 let PTAB = 'pos';
-const PANEL_T = { chart: 'Chart', ticket: 'Order ticket', book: 'Order book', news: 'News feed', positions: 'Positions', pnl: 'Today’s P&L', watch: 'Watchlist', multi: 'Multi-chart', pressure: 'Market pressure', wfeed: 'Smart money' };
+const PANEL_T = { watch: 'Markets', chart: 'Chart', ticket: 'Order ticket', book: 'Order book', news: 'Market feed', positions: 'Positions', pnl: 'Today’s P&L', multi: 'Multi-chart', wfeed: 'Smart money' };
+let NEWSV = 'news';
 const COLS = [2, 3, 4, 5, 6, 8, 9, 12], ROWS = [3, 4, 5, 6, 7, 8, 12];
 const OLD = { s: 3, m: 4, h: 6, l: 8, xl: 12 };
 const normLayout = L => L.filter(([id]) => PANEL_T[id]).map(([id, c, r]) => [id, typeof c === 'number' ? c : (OLD[c] || 4), r || (id === 'ticket' ? 12 : 6)]);
@@ -617,7 +621,7 @@ function fitPro() {
 function panelHd(id) {
   if (id === 'chart') return `<select class="select" data-pro-sym aria-label="Market" style="width:auto;height:28px">${MK.map(m => `<option value="${m.s}" ${m.s === S.sym ? 'selected' : ''}>${m.n} · ${m.s}</option>`).join('')}</select><span class="num" id="proPx"></span>`;
   if (id === 'book') return `<span class="badge">${MAP[S.sym].s}</span>`;
-  if (id === 'news') return `<span class="badge badge--outline">X · Telegram · RSS</span>`;
+  if (id === 'news') return `<div class="seg seg--sm" role="group" aria-label="Feed view"><button type="button" data-nv="news" aria-pressed="${NEWSV === 'news'}">News</button><button type="button" data-nv="press" aria-pressed="${NEWSV === 'press'}">Pressure</button></div>`;
   if (id === 'multi') return `<div class="seg seg--sm" role="group" aria-label="Split">${[1, 2, 4].map(n => `<button type="button" data-msplit="${n}" aria-pressed="${S.multi.n === n}">${n}</button>`).join('')}</div>`;
   if (id === 'pressure') return `<span class="badge">${MAP[S.sym].s}</span>`;
   if (id === 'wfeed') return `<button type="button" class="tip" data-goto="whales">All wallets</button>`;
@@ -628,10 +632,10 @@ function panelBody(id) {
     case 'chart': return `<div class="chart-wrap chart-wrap--fill" title="Drag the red/green lines to move stop-loss and take-profit. Click the chart to place a limit order."><canvas id="proChart" tabindex="0" aria-label="Chart. Drag stop-loss and take-profit lines; click to place a limit order."></canvas></div>`;
     case 'pnl': return `<div class="row row--between"><span class="label">Realised + open</span><span class="num" id="pnlNow"></span></div><div class="chart-wrap" style="height:150px"><canvas id="pnlChart" aria-label="Live P&L"></canvas></div>`;
     case 'book': return `<div class="book" id="book"></div><div class="muted" style="font-size:12px;margin-top:6px">${tip('book', 'What the order book shows')}</div>`;
-    case 'news': return `<div class="news" id="newsList"></div>`;
+    case 'news': return `<div class="news" id="newsList" ${NEWSV === 'news' ? '' : 'hidden'}></div><div id="pressPanel" ${NEWSV === 'press' ? '' : 'hidden'}></div>`;
     case 'positions': return `<div class="seg seg--sm" role="group" aria-label="Positions, orders and algos" id="posTabs" style="margin-bottom:8px">${['pos', 'ord', 'algo'].map(t => `<button type="button" data-ptab="${t}" aria-pressed="${PTAB === t}">${{ pos: 'Open', ord: 'Waiting orders', algo: 'Algos' }[t]} <span class="num muted" data-pcount="${t}"></span></button>`).join('')}</div>
       <div class="table-wrap" id="posPro" ${PTAB === 'pos' ? '' : 'hidden'}></div><div class="table-wrap" id="ordPro" ${PTAB === 'ord' ? '' : 'hidden'}></div><div id="algoList" ${PTAB === 'algo' ? '' : 'hidden'}></div>`;
-    case 'watch': return `<div class="mkt-list" id="watchList"></div>`;
+    case 'watch': return `${mktFilterHTML()}<div class="mkt-list" id="watchList"></div>`;
     case 'ticket': return ticketHTML();
     case 'multi': return multiHTML();
     case 'pressure': return `<div id="pressPanel"></div>`;
@@ -914,7 +918,7 @@ function renderOnb() {
   }
   if (S.user && O.step === 0) {
     $('#onbSteps').innerHTML = ''; $('#onbTimer').innerHTML = '';
-    c.innerHTML = `<div class="card__bd stack"><div class="row"><span class="trust-badge__ic">✓</span><div><b>${esc(S.user.name)}, you’re set up</b><div class="muted" style="font-size:13px">PAN ${esc(S.user.pan)} · bank ${esc(S.user.bank)} · real balance ${rs(S.bal.real)}</div></div></div>
+    c.innerHTML = `<div class="card__bd stack"><div class="row"><span class="trust-badge__ic">✓</span><div><b>${esc(S.user.name)}, you’re set up</b><div class="muted" style="font-size:13px">PAN ${esc(S.user.pan)} · bank ${esc(myBank())} · real balance ${rs(S.bal.real)}</div></div></div>
       <div class="row"><button class="btn" data-dep="inr">Add funds</button><button class="btn btn--secondary" data-goto="trade">Go to Trade</button><button class="btn btn--ghost" data-onb="restart">Run the flow again</button><button class="btn btn--ghost" data-onb="logout">Log out</button></div></div>`;
     return;
   }
@@ -1189,7 +1193,7 @@ function renderTrust(full) {
   $('#tbTitle').textContent = S.user ? 'Verified account' : 'Not verified yet';
   $('#tbSub').textContent = S.user ? 'KYC done · bank linked' : 'Finish setup to trade real money';
   $('#flow').innerHTML = [
-    ['1 · Your bank', S.user ? `${esc(S.user.bank)} · KYC-verified` : 'Linked during sign-up', S.user ? rs(dep) + ' added' : '—', 'Money comes in by UPI, in rupees'],
+    ['1 · Your bank', S.user ? `${esc(myBank())} · KYC-verified` : 'Linked during sign-up', S.user ? rs(dep) + ' added' : '—', 'Money comes in by UPI, in rupees'],
     ['2 · Your INR balance', 'Held with BL’s banking partner in India and recorded in your own ledger', rs(S.bal.real) + ' free', 'Available to trade or withdraw'],
     ['3 · Perpetuals', 'An INR claim against Bharat Liquid Private Limited', rs(inPerp), `${realPos.filter(p => p.prod !== 'spot').length} open · settled in ₹`],
     ['4 · Crypto you own', 'Spot coins in pooled custody, recorded in your name', rs(inSpot), 'Sell any time to get ₹ back'],
@@ -1214,7 +1218,7 @@ function renderTrust(full) {
   ].map(t => `<div class="check"><span class="check__i" style="background:var(--amber-bg);color:var(--amber)">!</span><div>${t}</div></div>`).join('');
   $('#compliance').innerHTML = [
     [!!S.user, 'KYC complete (PAN + Aadhaar e-KYC)', S.user ? `PAN ${esc(S.user.pan)}` : 'Finish onboarding to verify'],
-    [!!S.user, 'Bank account verified', S.user ? `${esc(S.user.bank)} via UPI · withdrawals only go here` : '—'],
+    [!!S.user, 'Bank account verified', S.user ? `${esc(myBank())} via UPI · withdrawals only go here` : '—'],
     [false, 'FIU-IND registration', 'In progress (pre-launch)'],
     [true, 'Every fee shown before you trade, with 18% GST', 'Crypto perps 5.5 bp, US stock perps 2.9 bp, index and commodity perps 1.9 bp per trade'],
     [true, 'Separate records for your INR balance and the crypto you own', 'BL’s own hedge is kept apart from both'],
@@ -1258,7 +1262,7 @@ function renderHold() {
 const WD = { amt: '' };
 function renderWithdraw() {
   const box = $('#wdBox'); if (!box) return;
-  $('#wdBank').textContent = S.user ? S.user.bank : 'No bank linked';
+  $('#wdBank').textContent = myBank();
   const key = S.withdrawals.map(w => w.id + w.status).join() + (S.user ? 1 : 0) + Math.round(S.bal.real);
   if (box._k === key) return; box._k = key;
   if (!S.user) { box.innerHTML = `<div class="empty"><b>Link your bank first</b>Withdrawals go only to the bank account that passes KYC.<div style="margin-top:12px"><button class="btn btn--sm" data-goto="onboard">Get started</button></div></div>`; return; }
@@ -1266,7 +1270,7 @@ function renderWithdraw() {
   box.innerHTML = `<div class="row row--between"><span class="label">Available to withdraw</span><b class="num">${rs(S.bal.real)}</b></div>
     <form class="row" id="wdForm"><div class="input-group" style="flex:1"><span class="prefix">₹</span><input class="input num" id="wdAmt" inputmode="numeric" placeholder="Amount" value="${esc(WD.amt)}"></div><button class="btn" type="submit">Withdraw</button></form>
     <div class="chips"><button type="button" class="chip" data-wd="500">₹500</button><button type="button" class="chip" data-wd="1000">₹1,000</button><button type="button" class="chip" data-wd="all">All</button></div>
-    <div class="muted" style="font-size:12px">Paid to ${esc(S.user.bank)} over IMPS. Money in open trades has to be closed first. Timings here are simulated.</div>
+    <div class="muted" style="font-size:12px">Paid to ${esc(myBank())} over IMPS. Money in open trades has to be closed first. Timings here are simulated.</div>
     ${hist.length ? `<div class="label">Recent withdrawals</div>` + hist.map(w => `<div class="algo"><div class="row row--between"><span class="num">${rs(w.amt)} · ${fmtTime(w.t)}</span><span class="badge ${w.status === 'Paid' ? 'badge--green' : 'badge--blue'}">${w.status}</span></div>
       <div class="row" style="gap:6px;font-size:12px">${['Requested', 'Processing', 'Paid'].map((st, i) => `<span class="${['Requested', 'Processing', 'Paid'].indexOf(w.status) >= i ? '' : 'muted'}">${['Requested', 'Processing', 'Paid'].indexOf(w.status) >= i ? '●' : '○'} ${st}</span>`).join('<span class="muted">—</span>')}${w.ref ? `<span class="muted" style="margin-left:auto">UTR ${w.ref}</span>` : ''}</div></div>`).join('') : ''}`;
   $('#wdAmt').oninput = e => { WD.amt = e.target.value; };
@@ -1277,9 +1281,9 @@ function requestWithdraw(amt) {
   if (!(amt >= 100)) return toast('Minimum withdrawal is ₹100.', { tone: 'red' });
   if (amt > S.bal.real) return toast(`You can withdraw up to ${rs(S.bal.real)}. Close trades to free up more.`, { tone: 'red' });
   S.bal.real -= amt; const w = { id: uid(), amt, t: now(), status: 'Requested' }; S.withdrawals.push(w); WD.amt = ''; save();
-  toast(`Withdrawal of ${rs(amt)} requested to ${esc(S.user.bank)}.`, { tone: 'blue' }); renderView(true);
+  toast(`Withdrawal of ${rs(amt)} requested to ${esc(myBank())}.`, { tone: 'blue' }); renderView(true);
   setTimeout(() => { w.status = 'Processing'; save(); if (S.view === 'trust') renderWithdraw(); }, 1500);
-  setTimeout(() => { w.status = 'Paid'; w.ref = String(Math.floor(1e11 + Math.random() * 9e11)); save(); notify(`${rs(amt)} paid to ${esc(S.user.bank)}.`, { tone: 'green', ch: 'App' }); if (S.view === 'trust') renderView(true); renderHeader(); }, 5000);
+  setTimeout(() => { w.status = 'Paid'; w.ref = String(Math.floor(1e11 + Math.random() * 9e11)); save(); notify(`${rs(amt)} paid to ${esc(myBank())}.`, { tone: 'green', ch: 'App' }); if (S.view === 'trust') renderView(true); renderHeader(); }, 5000);
 }
 document.addEventListener('click', e => { const c = e.target.closest('[data-wd]'); if (!c) return; const v = c.dataset.wd === 'all' ? Math.floor(S.bal.real) : +c.dataset.wd; WD.amt = F0.format(v); const i = $('#wdAmt'); if (i) i.value = WD.amt; });
 
@@ -1599,6 +1603,7 @@ function tickMulti() {
   $$('[data-mcv]').forEach(cv => { const i = +cv.dataset.mcv; const m = MAP[S.multi.syms[i]]; const e = $(`[data-mpx="${i}"]`); if (e) e.innerHTML = `${fpx(m.px)} <span class="${cls(chg(m))}">${pct(chg(m), 2)}</span>`; drawChart(cv); });
 }
 document.addEventListener('change', e => { const s = e.target.closest('[data-mpane]'); if (s) { S.multi.syms[+s.dataset.mpane] = s.value; save(); S.view === 'trade' ? buildPro() : showFx(S.view); } });
+document.addEventListener('click', e => { const v = e.target.closest('[data-nv]'); if (!v) return; NEWSV = v.dataset.nv; $$('[data-nv]').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.nv === NEWSV))); const nl = $('#newsList'), pp = $('#pressPanel'); if (nl) nl.hidden = NEWSV !== 'news'; if (pp) { pp.hidden = NEWSV !== 'press'; pp.innerHTML = pressureHTML(S.sym, false); } });
 document.addEventListener('click', e => { const b = e.target.closest('[data-msplit]'); if (b) { S.multi.n = +b.dataset.msplit; save(); S.view === 'trade' ? buildPro() : showFx(S.view); } });
 
 /* ---------- market pressure: dial, liquidation walls, regime and price-action gauges */
@@ -1754,7 +1759,7 @@ function pfSeries() {
 }
 function renderPortfolio(full) {
   if ($('#pfScope')) $('#pfScope').textContent = S.money === 'practice' ? 'Practice money' : 'Real money';
-  if (S.money === 'real' && !S.user) {
+  if (false) {
     $('#kpis').innerHTML = `<div class="card empty" style="grid-column:1/-1"><b>You’re not signed in to a real account</b>Your real-money portfolio appears here once you finish KYC and add rupees.<div style="margin-top:12px"><button class="btn btn--sm" data-goto="onboard">Get started</button> <button class="btn btn--secondary btn--sm" data-money-go="practice">View practice portfolio</button></div></div>`;
     $('#pfTable').innerHTML = ''; $('#ajournal').innerHTML = ''; drawChart($('#pfChart')); renderTdsCenter(); return;
   }
@@ -2042,7 +2047,7 @@ const THESES = [
   { k: /ev|tesla|short tsla/, name: 'Short EV momentum', legs: [['TSLA', -1, .7], ['US100', 1, .3]] },
   { k: /rate|cut|fed|dovish|soft landing/, name: 'Rate-cut beneficiaries', legs: [['US500', 1, .4], ['GOLD', 1, .3], ['BTC', 1, .3]] },
 ];
-const FUND = { BTC: 'Fixed supply; ETF inflows have become the main marginal buyer. Moves with global liquidity and the dollar.', ETH: 'Settlement layer for most DeFi; fee burn ties supply to usage. Higher beta to BTC.', SOL: 'Fast, cheap chain with heavy consumer and memecoin activity; most volatile of the three.', NVDA: 'Dominant AI accelerator supplier; data-centre revenue drives the stock. Earnings are the big event risk.', TSLA: 'EV maker valued on autonomy and energy as much as cars; delivery numbers move it sharply.', AAPL: 'Cash-rich consumer hardware and services; slower, steadier, iPhone cycle matters.', US100: 'Top 100 non-financial US stocks; tech-heavy, sensitive to rates and AI spending.', US500: 'Broad US large-cap index; reacts to rates, earnings and jobs data.', GOLD: 'Classic hedge; tends to rise when real rates and the dollar fall.', SILVER: 'Half precious, half industrial metal; follows gold with more swing.' };
+const FUND = { HYPE: 'Native token of Hyperliquid, the on-chain venue BL hedges on. High beta, tied to exchange volume and buybacks.', BTC: 'Fixed supply; ETF inflows have become the main marginal buyer. Moves with global liquidity and the dollar.', ETH: 'Settlement layer for most DeFi; fee burn ties supply to usage. Higher beta to BTC.', SOL: 'Fast, cheap chain with heavy consumer and memecoin activity; most volatile of the three.', NVDA: 'Dominant AI accelerator supplier; data-centre revenue drives the stock. Earnings are the big event risk.', TSLA: 'EV maker valued on autonomy and energy as much as cars; delivery numbers move it sharply.', AAPL: 'Cash-rich consumer hardware and services; slower, steadier, iPhone cycle matters.', US100: 'Top 100 non-financial US stocks; tech-heavy, sensitive to rates and AI spending.', US500: 'Broad US large-cap index; reacts to rates, earnings and jobs data.', GOLD: 'Classic hedge; tends to rise when real rates and the dollar fall.', SILVER: 'Half precious, half industrial metal; follows gold with more swing.' };
 function techOf(sym) { const m = MAP[sym]; const h = m.hist.slice(-900); const hi = Math.max(...h), lo = Math.min(...h); const tr = (m.px / h[0] - 1) * 100; return { tr, rsi: rsiOf(sym), pos: (m.px - lo) / ((hi - lo) || 1) * 100, vol: m.vol * 100 }; }
 const CP = { budget: 10000, out: null };
 function buildThesis(text) {
@@ -2137,25 +2142,24 @@ function renderSubnav() {
   $$('.subnav').forEach(n => { n.innerHTML = [['trust', 'Wallet & withdrawals'], ['onboard', 'Get started'], ['rewards', 'Rewards']].map(([v, l]) => `<button type="button" data-goto="${v}" aria-current="${S.view === v ? 'page' : 'false'}">${l}</button>`).join(''); });
 }
 function renderDeposit() {
-  $('#depositBox').innerHTML = `<div class="dep-row"><button type="button" class="dep" data-dep="inr"><span class="dep__ic">₹</span><b>Add rupees</b><span class="muted">UPI or bank transfer from your KYC-verified bank.</span></button>
-    <button type="button" class="dep" data-dep="bridge"><span class="dep__ic">⇄</span><b>Bridge crypto</b><span class="muted">USDC or ETH from another chain via LI.FI (USDC mode).</span></button></div>
+  $('#depositBox').innerHTML = `<div class="dep-row"><button type="button" class="btn btn--lg" data-dep="inr">Add rupees</button><button type="button" class="btn btn--secondary btn--lg" data-dep="bridge">Add crypto</button></div>
     ${(S.deposits || []).length ? `<div class="label" style="margin-top:6px">Recent deposits</div>${S.deposits.slice(-4).reverse().map(d => `<div class="kv"><dt>${fmtTime(d.t)} · ${esc(d.method || 'UPI')}${d.ref ? ' · ' + esc(d.ref) : ''}</dt><dd>${rs(d.amt)}</dd></div>`).join('')}` : ''}
     ${S.usdc ? `<div class="kv"><dt>USDC wallet</dt><dd>${S.usdc.toFixed(2)} USDC</dd></div>` : ''}`;
 }
 const BL_BANK = { name: 'Bharat Liquid Private Limited', bank: 'Sample Bank', acct: 'BLCLIENT 4821 0093', ifsc: 'SMPL0000482', upi: 'bharatliquid@samplebank' };
+const myBank = () => (S.user && S.user.bank) || 'HDFC ••4821';
 function needAccount(what) {
   modal(`<div class="modal__bd"><h2>Log in to ${what}</h2><p class="muted">Money moves only between BL and your own KYC-verified bank account, so you need an account first.</p></div><div class="modal__ft"><button class="btn btn--secondary" data-close>Not now</button><button class="btn" id="naGo">Log in or create account</button></div>`, b => { $('#naGo', b).onclick = () => { closeModal(); S.fx.account = 'onb'; go('onboard'); }; });
 }
 function depositModal() {
-  if (!S.user) return needAccount('add funds');
   const D = { m: 'upi', amt: 5000, ref: '' };
   const body = () => `<div class="modal__bd stack"><h2>Add rupees</h2>
     <div class="seg seg--full" role="group" aria-label="Method"><button type="button" data-dm="upi" aria-pressed="${D.m === 'upi'}">UPI</button><button type="button" data-dm="bank" aria-pressed="${D.m === 'bank'}">Bank transfer</button></div>
     <div class="field"><label class="label" for="dAmt">Amount</label><div class="input-group"><span class="prefix">₹</span><input class="input input--lg num" id="dAmt" inputmode="numeric" value="${F0.format(D.amt)}"></div>
       <div class="chips">${[1000, 5000, 25000, 100000].map(v => `<button type="button" class="chip" data-damt="${v}" aria-pressed="${D.amt === v}">₹${F0.format(v)}</button>`).join('')}</div></div>
     <div class="paybox">${D.m === 'upi'
-      ? `<div class="row" style="gap:14px;align-items:center"><div class="qr" aria-hidden="true"></div><div><div class="label">Pay to UPI ID</div><b class="num">${BL_BANK.upi}</b><div class="muted" style="font-size:12px;margin-top:4px">Scan or pay from any UPI app. Use your own bank account (${esc(S.user.bank)}).</div></div></div>`
-      : `<div class="label">Transfer to BL’s client account by IMPS, NEFT or RTGS</div><dl style="margin:6px 0 0">${[['Account name', BL_BANK.name], ['Bank', BL_BANK.bank], ['Account number', BL_BANK.acct], ['IFSC', BL_BANK.ifsc]].map(([k, v]) => `<div class="kv"><dt>${k}</dt><dd>${v} <button type="button" class="tip" data-copytxt="${v}">Copy</button></dd></div>`).join('')}</dl><div class="muted" style="font-size:12px">Send only from ${esc(S.user.bank)}. Transfers from other accounts are returned.</div>`}</div>
+      ? `<div class="row" style="gap:14px;align-items:center"><div class="qr" aria-hidden="true"></div><div><div class="label">Pay to UPI ID</div><b class="num">${BL_BANK.upi}</b><div class="muted" style="font-size:12px;margin-top:4px">Scan or pay from any UPI app. Use your own bank account (${esc(myBank())}).</div></div></div>`
+      : `<div class="label">Transfer to BL’s client account by IMPS, NEFT or RTGS</div><dl style="margin:6px 0 0">${[['Account name', BL_BANK.name], ['Bank', BL_BANK.bank], ['Account number', BL_BANK.acct], ['IFSC', BL_BANK.ifsc]].map(([k, v]) => `<div class="kv"><dt>${k}</dt><dd>${v} <button type="button" class="tip" data-copytxt="${v}">Copy</button></dd></div>`).join('')}</dl><div class="muted" style="font-size:12px">Send only from ${esc(myBank())}. Transfers from other accounts are returned.</div>`}</div>
     <div class="field"><label class="label" for="dRef">${D.m === 'upi' ? 'UPI reference number (12 digits)' : 'Bank reference (UTR)'}</label><input class="input num" id="dRef" value="${esc(D.ref)}" placeholder="${D.m === 'upi' ? 'e.g. 412345678901' : 'e.g. SMPLN52026121100123'}" autocomplete="off">
       <span class="muted" style="font-size:12px">Find it in your ${D.m === 'upi' ? 'UPI app' : 'bank app'} after you pay. We use it to match your transfer.</span></div>
     <div id="dProg"></div>
@@ -2180,13 +2184,12 @@ function depositModal() {
   modal(body(), mount);
 }
 function withdrawModal() {
-  if (!S.user) return needAccount('withdraw');
   const W = { amt: Math.floor(Math.min(S.bal.real, 1000)) };
   const body = () => `<div class="modal__bd stack"><h2>Withdraw funds</h2>
     <div class="kv"><dt>Available to withdraw</dt><dd><b>${rs(S.bal.real)}</b></dd></div>
     <div class="field"><label class="label" for="wAmt">Amount</label><div class="input-group"><span class="prefix">₹</span><input class="input input--lg num" id="wAmt" inputmode="numeric" value="${F0.format(W.amt)}"></div>
       <div class="chips">${[[25, '25%'], [50, '50%'], [100, 'All']].map(([p, l]) => `<button type="button" class="chip" data-wp="${p}">${l}</button>`).join('')}</div></div>
-    <div class="paybox"><div class="label">Paid to</div><b>${esc(S.user.bank)}</b><div class="muted" style="font-size:12px">Your KYC-verified bank, over IMPS. Money in open trades has to be closed first.</div></div>
+    <div class="paybox"><div class="label">Paid to</div><b>${esc(myBank())}</b><div class="muted" style="font-size:12px">Your KYC-verified bank, over IMPS. Money in open trades has to be closed first.</div></div>
     ${S.withdrawals.length ? `<div class="label">Recent</div>${S.withdrawals.slice(-3).reverse().map(w => `<div class="kv"><dt>${fmtTime(w.t)} · ${w.status}</dt><dd>${rs(w.amt)}</dd></div>`).join('')}` : ''}</div>
     <div class="modal__ft"><button class="btn btn--secondary" data-close>Cancel</button><button class="btn" id="wGo">Withdraw</button></div>`;
   const mount = b => {
@@ -2435,7 +2438,7 @@ const CARDS = {
   wfeed: { v: 'whales', t: 'Copy & counter', cols: 2, w: 'A live feed of what tracked wallets open, close and flip. Copy mirrors the trade at your size and leverage cap; Counter takes the other side. Followed wallets can alert you or auto-copy with practice money.', how: 'Set your size and max leverage, then tap Copy or Counter on a fresh event.' },
   thesis: { v: 'whales', t: 'Thesis feed', w: 'Traders post a short thesis with a direction. Read it, like it, and trade the idea in one tap.', how: 'Tap “Trade this thesis” to load the ticket.' },
   money: { v: 'trust', t: 'Where is my money', w: 'How rupees flow from your bank into your INR balance, perpetuals and crypto you own, and back to the same bank. BL’s own hedge is kept separate from your money.', how: 'Add money in Get started and the figures fill in.' },
-  deposit: { v: 'trust', t: 'Add funds', w: 'Add rupees by UPI or bank transfer, or bridge USDC or ETH from another chain through LI.FI (USDC mode, under legal review).', how: 'Log in, choose Add rupees, pick UPI or Bank transfer, and enter any 12-digit reference to confirm.' },
+  deposit: { v: 'trust', t: 'Add funds', w: 'Add rupees by UPI or bank transfer, or bridge USDC or ETH from another chain through LI.FI (USDC mode, under legal review).', how: 'Click Add rupees, pick UPI or Bank transfer, and enter any 12-digit reference to confirm.' },
   hold: { v: 'trust', t: 'What you hold', w: 'Your whole account in one view: equity, free balance, margin in use and effective leverage; how your money splits across cash, each kind of perpetual, spot crypto and USDC; and every open position with its margin, exposure and distance to liquidation. Below it, what each product actually gives you.', how: 'Place a sample trade or two, then watch margin, allocation and P&L update live. Switch Practice / Real in the header to see each book.' },
   risks: { v: 'trust', t: 'Know the risks', w: 'Counterparty, exchange-protection, insolvency, custody, leverage and after-hours price risks, in plain words.', how: '' },
   compliance: { v: 'trust', t: 'Compliance checklist', w: 'What is done and what is still in progress: KYC, bank verification, FIU-IND registration, fee disclosure, records and customer terms.', how: '' },
@@ -2558,7 +2561,7 @@ function showFx(view, id) {
   }
   // header, write-up, pager
   const where = cs.v === 'trade-simple' ? ['Trade', 'trade:simple'] : cs.panels ? ['Pro terminal', 'trade:pro'] : cs.v !== 'overview' && g === 'overview' ? [GROUP_T[FXPAGES[cs.v]][0], 'fx:' + cur.show] : null;
-  $('.fhead', sec).innerHTML = `<div class="row" style="gap:8px;flex-wrap:wrap">${cur.badge ? `<span class="badge ${cur.badge[1]}">${cur.badge[0]}</span>` : `<span class="badge">${GROUP_T[g][0]}</span>`}${cs.panels ? '<span class="badge badge--outline"><span class="dot dot--live"></span> Live</span>' : ''}${cur.show === 'soon' ? '<span class="badge badge--blue">Coming soon</span>' : ''}</div><h1>${esc(cur.t)}</h1>`;
+  $('.fhead', sec).innerHTML = `<h1>${esc(cur.t)}</h1>`;
   const sum = (cur.grp && GUIDE_SHORT[cur.t]) || SHORT[cur.show] || ''; const how = cur.show === 'soon' || cur.show === 'na' ? '' : cs.how;
   $('.fwrite', sec).innerHTML = `<p class="fsum">${esc(sum)}</p>${how ? `<p class="ftry"><b>Try:</b> ${esc(how)}</p>` : ''}
     <div class="row frow" style="flex-wrap:wrap">${cs.act ? `<button type="button" class="btn btn--sm" data-fxact="${cs.act[1]}">${cs.act[0]}</button>` : ''}${where ? `<button type="button" class="btn btn--secondary btn--sm" data-fxopen="${where[1]}">Open in ${where[0]} →</button>` : ''}</div>`;

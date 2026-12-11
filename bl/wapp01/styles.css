@@ -416,7 +416,7 @@ main { max-width: 1240px; margin: 0 auto; padding: 32px 24px 96px; }
   .g-trade > .stack:first-child > .card:last-child { order: 3; }
 }
 .mode-banner { height: auto; min-height: 32px; padding: 6px 16px; text-align: center; }
-[data-theme="dark"] .logo img[src$="apple.svg"], [data-theme="dark"] .logo img[src$="ethereum.png"] { filter: invert(1); }
+[data-theme="dark"] .logo img[src$="apple.svg"] { filter: invert(1); }
 
 /* ---------- Pro: chart, order book and ticket side by side above the fold ---------- */
 body.is-pro[data-view="trade"] main { max-width: 1680px; padding-top: 20px; }
@@ -819,3 +819,18 @@ button.brand { border: 0; background: none; padding: 0; cursor: pointer; }
 .menu__it { display: flex; align-items: center; gap: 10px; }
 .menu__ic { flex: none; color: var(--gray-900); }
 .menu__it:hover .menu__ic { color: var(--fg); }
+
+/* v8 */
+.dep-row .btn { width: 100%; }
+.mkt-filter button { padding: 0 8px; }
+.panel[data-panel="watch"] .mkt { grid-template-columns: 28px minmax(0, 1fr) auto; gap: 8px; padding: 8px 6px; }
+.panel[data-panel="watch"] .mkt__spark { display: none; }
+.panel[data-panel="watch"] .logo { width: 28px; height: 28px; }
+.panel[data-panel="watch"] .mkt__name { font-size: 13px; }
+.panel[data-panel="watch"] .mkt__sym { display: none; }
+.panel[data-panel="watch"] .mkt .badge { display: none; }
+.panel[data-panel="watch"] .card__hd { flex-wrap: wrap; gap: 6px; }
+.panel[data-panel="watch"] .card__hd > .row { flex-wrap: wrap; }
+.panel[data-panel="news"] .card__hd > .row { gap: 8px; }
+.panel[data-panel="watch"] .mkt-filter { display: flex; width: 100%; margin-bottom: 6px; }
+.panel[data-panel="watch"] .mkt-filter button { flex: 1 1 auto; padding: 0 4px; font-size: 12px; min-width: 0; }
