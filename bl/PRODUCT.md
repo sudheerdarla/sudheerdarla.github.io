@@ -25,7 +25,7 @@ Success means a newcomer understands what they are doing before risking money. T
 - **Rupees end to end:** deposits, margin, P&L, fees, funding and tax are all in INR, with no dollar conversion visible to the user.
 - **Global markets in one account:** crypto, US stocks, indices, gold and silver, and pre-IPO names on the landing page.
 - **Priced from Hyperliquid's order books.** Bharat Liquid Private Limited is the user's counterparty and may hedge with company-owned USDC on Hyperliquid. That hedge is separate: user deposits don't fund it, and users have no claim on it.
-- **Safety by default:** a safety stop is on for every trade, the worst case is shown in rupees before confirming, and the liquidation price is always visible.
+- **Safety by default:** a stop loss is on for every trade, the worst case is shown in rupees before confirming, and the liquidation price is always visible.
 
 ## Operating Context
 
@@ -37,7 +37,7 @@ Success means a newcomer understands what they are doing before risking money. T
 
 ## Capabilities and Constraints
 
-- The core trade is Long or Short. The user sets an amount, leverage (1× to 20× on every market), a safety stop (stop-loss) and an optional take profit, and sees the liquidation price before confirming. Pro adds limit orders.
+- The core trade is Long or Short. The user sets an amount, leverage (1× to 20× on every market, chips or typed), an optional take profit and a stop loss (on by default), and sees the liquidation price before confirming. Pro adds limit orders.
 - Hourly funding applies to positions and must be explained in plain words.
 - The web app (wapp01) also covers:
   - Portfolio with trade and funding history, an auto-tagged trade journal and a tax engine.
@@ -48,7 +48,7 @@ Success means a newcomer understands what they are doing before risking money. T
   - Sharing: P&L cards, ₹100 two-way referral credit, and Liquid Run play-money leagues.
   - Money flow and compliance pages.
 - Many advanced features are planned to be forked from Reflex rather than designed from scratch, per the Feature Guide in wapp01.
-- Terminology: "Long/Short" (each with a plain line: "Profit if it rises/falls"), "leverage", "liquidation price", "safety stop" (not stop-loss). There is no practice mode.
+- Terminology: "Long/Short" (each with a plain line: "Profit if it rises/falls"), "leverage", "liquidation price", "take profit", "stop loss", "Market/Limit" order types. Long always comes first and is green; Short is second and red. There is no practice mode; demo inputs accept anything.
 - Undecided: the production stack for the native app, real data providers (Hydromancer is planned for wallet data), and a launch date.
 
 ## Brand Commitments

@@ -96,6 +96,9 @@ MK.forEach(m => { m.open = m.px / (1 + m.today); });
 const KIND = { crypto: 'Crypto', stocks: 'US stock', index: 'Index', metal: 'Metal' };
 const HOURS = { crypto: 'Open 24/7', stocks: 'Open 24/7 · US hours 7 PM–1:30 AM', index: 'Open 24/7 · US hours 7 PM–1:30 AM', metal: 'Open 24/7' };
 const dayChg = m => m.px / m.open - 1;
+MK.forEach(m => { const r = rng('oi' + m.s); m.oi = ({ crypto: 9e3, stocks: 2.2e4, index: 1.1e3, metal: 6e6 }[m.k]) * (.4 + r() * 1.2) * (m.s === 'BTC' ? 6 : 1) / (m.k === 'crypto' && m.s !== 'BTC' ? 1 : 1); m.turn = 2.2 + r() * 3; });
+const rsC = v => v >= 1e7 ? `₹${(v / 1e7).toLocaleString('en-IN', { maximumFractionDigits: v >= 1e10 ? 0 : 1 })} Cr` : v >= 1e5 ? `₹${(v / 1e5).toFixed(1)} L` : rs(v, 0);
+const oracle = m => m.px * (1 + Math.sin(now() / 7e3 + m.px) * .00025);
 /* Asset logos: brand marks from simple-icons (CC0) and web3icons (MIT); flag and metal coins drawn here. */
 const LOGOS = {
   BTC: '<path fill="#F7931A" d="M23.638 14.904c-1.602 6.43-8.113 10.34-14.542 8.736C2.67 22.05-1.244 15.525.362 9.105 1.962 2.67 8.475-1.243 14.9.358c6.43 1.605 10.342 8.115 8.738 14.548v-.002zm-6.35-4.613c.24-1.59-.974-2.45-2.64-3.03l.54-2.153-1.315-.33-.525 2.107c-.345-.087-.705-.167-1.064-.25l.526-2.127-1.32-.33-.54 2.165c-.285-.067-.565-.132-.84-.2l-1.815-.45-.35 1.407s.975.225.955.236c.535.136.63.486.615.766l-1.477 5.92c-.075.166-.24.406-.614.314.015.02-.96-.24-.96-.24l-.66 1.51 1.71.426.93.242-.54 2.19 1.32.327.54-2.17c.36.1.705.19 1.05.273l-.51 2.154 1.32.33.545-2.19c2.24.427 3.93.257 4.64-1.774.57-1.637-.03-2.58-1.217-3.196.854-.193 1.5-.76 1.68-1.93h.01zm-3.01 4.22c-.404 1.64-3.157.75-4.05.53l.72-2.9c.896.23 3.757.67 3.33 2.37zm.41-4.24c-.37 1.49-2.662.735-3.405.55l.654-2.64c.744.18 3.137.524 2.75 2.084v.006z"/><circle cx="12" cy="12" r="12" fill="none"/>',
@@ -120,10 +123,13 @@ const fresh = () => ({
   auth: null, name: '', phone: '', email: '', level: 'simple', exp: 'new', interests: ['crypto', 'stocks'],
   bal: 0, kyc: false, pan: '', bank: null, pos: [], orders: [], hist: [], deposits: [],
   watch: ['BTC', 'NVDA', 'GOLD', 'US500'], hide: false, follows: [], alerts: [], rules: {},
-  invited: 0, credit: 0, theme: 'system', chart: 'candle', seq: 1,
+  invited: 0, credit: 0, theme: 'light', themeV: 1, chart: 'candle', seq: 1,
 });
 let S;
 try { S = Object.assign(fresh(), JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { S = fresh(); }
+if (!S.themeV) { if (S.theme === 'system') S.theme = 'light'; S.themeV = 1; }
+const loader = (size = 48) => `<svg class="bl-loader" width="${size}" height="${size}" viewBox="0 0 51 51" role="img" aria-label="Loading"><use href="#i-mark"/></svg>`;
+const loadingHTML = (h, p) => `<div class="done loading">${loader(56)}<h3>${h}</h3><p>${p}</p></div>`;
 let saveT;
 const save = () => { clearTimeout(saveT); saveT = setTimeout(() => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }, 120); };
 
@@ -344,14 +350,14 @@ const EVENTS = [
 const TRADERS = [
   { id: 'owl', n: 'Quiet Owl', r: .184, trust: 92, win: 68, style: 'Bitcoin and gold, holds for days', seed: 3 },
   { id: 'macro', n: 'Mumbai Macro', r: .112, trust: 88, win: 61, style: 'US indices around big news', seed: 7 },
-  { id: 'steady', n: 'Slow & Steady', r: .069, trust: 95, win: 74, style: 'Low leverage, tight safety stops', seed: 11 },
+  { id: 'steady', n: 'Slow & Steady', r: .069, trust: 95, win: 74, style: 'Low leverage, tight stop losses', seed: 11 },
   { id: 'night', n: 'Night Shift', r: .241, trust: 71, win: 55, style: 'US stocks after 7 PM, fast trades', seed: 5 },
 ];
 const traderAv = t => { const r = rng(t.id); const c = [0, 1, 2].map(() => [10 + r() * 22, 10 + r() * 22, 6 + r() * 10]); return `<span class="trader-av" aria-hidden="true"><svg viewBox="0 0 42 42">${c.map(([x, y, rr], i) => `<circle cx="${x}" cy="${y}" r="${rr}" fill="currentColor" opacity="${[.9, .45, .2][i]}"/>`).join('')}</svg></span>`; };
 const LEARN = [
   { id: 'updown', ico: 'swap', t: 'Long or Short', s: 'How a trade works' },
   { id: 'mult', ico: 'bolt', t: 'Leverage', s: 'Bigger moves, both ways' },
-  { id: 'stop', ico: 'shield', t: 'Safety stop', s: 'Cap what you can lose' },
+  { id: 'stop', ico: 'shield', t: 'Stop loss', s: 'Cap what you can lose' },
   { id: 'funding', ico: 'clock', t: 'Hourly funding', s: 'The small holding fee' },
 ];
 
@@ -385,7 +391,7 @@ function viewHome() {
       <div class="first-trade">
         <span class="first-trade__art">${ic('markets')}</span>
         <h3>Open your first position</h3>
-        <p>${S.kyc ? 'Pick a market and go Long or Short. A safety stop is on for every position, so you always know your worst case.' : 'Look around freely. We’ll verify your ID and bank once, right before your first position.'}</p>
+        <p>${S.kyc ? 'Pick a market and go Long or Short. A stop loss is on for every position, so you always know your worst case.' : 'Look around freely. We’ll verify your ID and bank once, right before your first position.'}</p>
         <button type="button" class="btn" data-act="open-mk" data-arg="BTC">Try Bitcoin ${ic('chev')}</button>
       </div>
     </div>`}
@@ -401,7 +407,7 @@ const eventCard = e => { const m = MAP[e.sym]; return `
     <div class="event-card__top">${logo(m)}<div><h4>${e.h}</h4><div class="row__s">${e.when} · ${e.note}</div></div></div>
     <div class="odds"><span style="width:${e.up}%"></span></div>
     <div class="odds-l"><span>${e.up}% Long</span><span>${100 - e.up}% Short</span></div>
-    <div class="duo"><button type="button" class="btn btn--line" data-act="trade" data-arg="${e.sym}" data-dir="-1">${ic('down')}Short</button><button type="button" class="btn btn--ink" data-act="trade" data-arg="${e.sym}" data-dir="1">${ic('up')}Long</button></div>
+    <div class="duo"><button type="button" class="btn btn--long" data-act="trade" data-arg="${e.sym}" data-dir="1">${ic('up')}Long</button><button type="button" class="btn btn--short" data-act="trade" data-arg="${e.sym}" data-dir="-1">${ic('down')}Short</button></div>
   </div>`; };
 
 function viewMarkets() {
@@ -471,7 +477,7 @@ function viewDiscover() {
           <span class="row__main"><span class="row__t">${t.n}</span><span class="row__s"><span class="score">${ic('shield')}Trust ${t.trust}</span> · ${S.follows.includes(t.id) ? 'Copying' : t.style}</span></span>
           <span class="row__end"><span class="row__t up">+${(t.r * 100).toFixed(1)}%</span><span class="row__s">30 days</span></span>
         </button>`).join('')}</div>
-      <p class="group-note">Ranked by steady results, not just the biggest wins. Copying always uses your own safety stop.</p>
+      <p class="group-note">Ranked by steady results, not just the biggest wins. Copying always uses your own stop loss.</p>
     </div>
     <div class="section">
       <div class="section__head"><h2 class="section__title">Learn in a minute</h2></div>
@@ -557,16 +563,19 @@ function viewMarket(sym) {
       <div class="odds"><span style="width:${m.mood}%"></span></div>
       <p>Based on open positions on BharatLiquid in the past 24 hours. Not a prediction.</p>
     </div>
-    <div class="group-label">About ${esc(m.n)}</div>
-    <div class="section"><ul class="about">${m.about.map(l => `<li>${esc(l)}</li>`).join('')}</ul></div>
+    <div class="group-label">About</div>
+    <div class="section"><p class="about">${esc(m.about.join(' '))} <button type="button" class="link-more" data-act="noop">Learn more</button></p></div>
     <div class="group-label">Market details</div>
     <div class="section"><div class="list">
-      ${row({ tag: 'div', t: 'Today’s range', end: `<span class="row__val num">${rs(lo)} – ${rs(hi)}</span>`, chev: false })}
+      ${row({ tag: 'div', t: 'Day range', end: `<span class="row__val num">${rs(lo)} – ${rs(hi)}</span>`, chev: false })}
       ${row({ tag: 'div', t: 'Trading hours', end: `<span class="row__val">${HOURS[m.k].split(' · ')[0]}</span>`, chev: false })}
       ${row({ act: 'sheet', t: 'Hourly funding', end: `<span class="row__val num">${(fund * 100).toFixed(4)}%</span>`, extra: 'data-arg="learn" data-id="funding"' })}
       ${row({ tag: 'div', t: 'Max leverage', end: `<span class="row__val">${MAX_LEV}×</span>`, chev: false })}
+      ${row({ tag: 'div', t: 'Open interest', end: `<span class="row__val num">${rsC(m.px * m.oi)}</span>`, chev: false })}
+      ${row({ tag: 'div', t: 'Volume 24H', end: `<span class="row__val num">${rsC(m.px * m.oi * m.turn)}</span>`, chev: false })}
+      ${row({ tag: 'div', t: 'Oracle price', end: `<span class="row__val num" data-oracle="${sym}">${rs(oracle(m))}</span>`, chev: false })}
     </div></div>`,
-    foot: `<div class="duo"><button type="button" class="btn btn--line" data-act="trade" data-arg="${sym}" data-dir="-1">${ic('down')}Short</button><button type="button" class="btn btn--ink" data-act="trade" data-arg="${sym}" data-dir="1">${ic('up')}Long</button></div>`,
+    foot: `<div class="duo"><button type="button" class="btn btn--long" data-act="trade" data-arg="${sym}" data-dir="1">${ic('up')}Long</button><button type="button" class="btn btn--short" data-act="trade" data-arg="${sym}" data-dir="-1">${ic('down')}Short</button></div>`,
   };
 }
 
@@ -693,9 +702,9 @@ function sheetTrade() {
   const k = tkMath(), m = k.m, pro = S.level === 'pro';
   const bad = T.amt > k.avail || T.amt < 100;
   let cta;
-  if (!S.kyc) cta = `<button type="button" class="btn btn--ink" data-act="sheet" data-arg="kyc" data-then="trade">${ic('shield')}Verify ID &amp; bank to trade</button><p class="tk-legal">One-time check: PAN, Aadhaar and your bank account. About 2 minutes.</p>`;
+  if (!S.kyc) cta = `<p class="tk-legal">One-time check: PAN, Aadhaar, your bank account and two OTPs. About 2 minutes.</p><button type="button" class="btn btn--ink" data-act="sheet" data-arg="kyc" data-then="trade">${ic('shield')}Verify ID &amp; bank to trade</button>`;
   else if (k.avail < 100) cta = `<button type="button" class="btn btn--ink" data-act="sheet" data-arg="add">${ic('plus')}Add money to trade</button>`;
-  else cta = `<div class="slider" id="slider" style="${bad ? 'opacity:.35;pointer-events:none' : ''}"><div class="slider__label"><span>Slide to open ${dirWord(T.dir)}</span></div><div class="slider__knob" role="button" aria-label="Confirm: open ${dirWord(T.dir)} position" tabindex="0">${ic('right')}</div></div>`;
+  else cta = `<div class="slider slider--${T.dir > 0 ? 'long' : 'short'}" id="slider" style="${bad ? 'opacity:.35;pointer-events:none' : ''}"><div class="slider__trail"></div><div class="slider__label"><span>Slide to open ${dirWord(T.dir)}</span><span class="slider__chev" aria-hidden="true">${ic('chev')}${ic('chev')}${ic('chev')}</span></div><div class="slider__knob" role="button" aria-label="Confirm: open ${dirWord(T.dir)} position" tabindex="0">${ic('right')}</div></div>`;
   return `${sheetHead(`<span class="dir">${logoSm(m)}${m.n} · <span data-px="${m.s}">${rs(m.px)}</span></span>`)}
   <div class="tk-q">${m.n}: Long or Short?</div>
   <div class="tk-dir">
@@ -708,32 +717,34 @@ function sheetTrade() {
     <div class="tk-amt__avail" data-tk="avail">${availNote(k)}</div>
   </div>
   <div class="tk-chips">${[500, 1000, 2500, 5000].map(v => `<button type="button" class="chip" data-act="tk-amt" data-arg="${v}" aria-pressed="${T.amt === v}">₹${inr0.format(v)}</button>`).join('')}<button type="button" class="chip" data-act="tk-amt" data-arg="max">Max</button></div>
-  ${pro ? `<div class="tk-card"><div class="row"><span class="row__main"><span class="row__t">Order type</span></span>${segHTML('tk-type', [['market', 'Now'], ['limit', 'At a price']], T.type)}</div>${T.type === 'limit' ? `<div class="row"><span class="row__main"><span class="row__t">Open when price hits</span><span class="row__s">Now ${rs(m.px)}</span></span><label class="limit-in">₹<input id="tkLimit" inputmode="decimal" value="${T.limit}" aria-label="Limit price"></label></div>` : ''}</div>` : ''}
+  ${pro ? `<div class="tk-card"><div class="row"><span class="row__main"><span class="row__t">Order type</span></span>${segHTML('tk-type', [['market', 'Market'], ['limit', 'Limit']], T.type)}</div>${T.type === 'limit' ? `<div class="row"><span class="row__main"><span class="row__t">Open when price hits</span><span class="row__s">Market price ${rs(m.px)}</span></span><label class="limit-in">₹<input id="tkLimit" inputmode="decimal" value="${T.limit}" aria-label="Limit price"></label></div>` : ''}</div>` : ''}
   <div class="tk-card">
     <div class="tk-lev">
-      <div class="tk-lev__h"><strong>Leverage</strong><span data-tk="exp">Position size ${rs(k.exp, 0)}</span></div>
+      <div class="tk-lev__h"><strong>Leverage</strong><label class="lev-in" title="Type any leverage from 1× to ${MAX_LEV}×"><input id="tkLev" inputmode="numeric" value="${T.lev}" aria-label="Leverage, 1 to ${MAX_LEV}"><span>×</span></label></div>
       ${segHTML('tk-lev', LEVS.map(x => [String(x), x + '×']), String(T.lev))}
+      <div class="tk-lev__size" data-tk="exp">Position size ${rs(k.exp, 0)}</div>
       <p data-tk="levnote">${levNote(k)}</p>
     </div>
   </div>
   <div class="tk-card">
-    <div class="row"><span class="row__main"><span class="row__t">Safety stop</span><span class="row__s" data-tk="slnote">${T.slOn ? `Closes if you lose ${rs(k.sl, 0)}` : `Off · you could lose the full ${rs(T.amt, 0)}`}</span></span>
-      ${T.slOn ? `<span class="step-in"><button type="button" data-act="tk-sl" data-arg="-1" aria-label="Less">${ic('down')}</button><output data-tk="sl">${Math.round(T.slPct * 100)}%</output><button type="button" data-act="tk-sl" data-arg="1" aria-label="More">${ic('up')}</button></span>` : ''}
-      <input type="checkbox" class="switch" data-act="tk-slon" ${T.slOn ? 'checked' : ''} aria-label="Safety stop"></div>
     <div class="row"><span class="row__main"><span class="row__t">Take profit</span><span class="row__s" data-tk="tpnote">${T.tpOn ? `Closes when you're up ${rs(k.tp, 0)}` : 'Off · you decide when to close'}</span></span>
       ${T.tpOn ? `<span class="step-in"><button type="button" data-act="tk-tp" data-arg="-1" aria-label="Less">${ic('down')}</button><output data-tk="tp">${Math.round(T.tpPct * 100)}%</output><button type="button" data-act="tk-tp" data-arg="1" aria-label="More">${ic('up')}</button></span>` : ''}
       <input type="checkbox" class="switch" data-act="tk-tpon" ${T.tpOn ? 'checked' : ''} aria-label="Take profit"></div>
+    <div class="row"><span class="row__main"><span class="row__t">Stop loss</span><span class="row__s" data-tk="slnote">${T.slOn ? `Closes if you lose ${rs(k.sl, 0)}` : `Off · you could lose the full ${rs(T.amt, 0)}`}</span></span>
+      ${T.slOn ? `<span class="step-in"><button type="button" data-act="tk-sl" data-arg="-1" aria-label="Less">${ic('down')}</button><output data-tk="sl">${Math.round(T.slPct * 100)}%</output><button type="button" data-act="tk-sl" data-arg="1" aria-label="More">${ic('up')}</button></span>` : ''}
+      <input type="checkbox" class="switch" data-act="tk-slon" ${T.slOn ? 'checked' : ''} aria-label="Stop loss"></div>
   </div>
   <div class="tk-summary" data-tk="sum">${tkSummary(k)}</div>
-  <div class="sheet__cta">${cta}
+  <div class="sheet__cta">
     <p class="tk-legal">Perpetuals are INR-settled contracts with Bharat Liquid Pvt Ltd. Leverage can lose your full amount.</p>
+    ${cta}
   </div>`;
 }
 function tkSummary(k) {
   return `<div><span>Worst case</span><strong class="down">−${rs(T.slOn ? Math.min(k.sl, T.amt) : T.amt, 0)}</strong></div>
     <div><span>Liquidation price</span><strong>${rs(k.liq)}</strong></div>
-    ${T.slOn ? `<div><span>Safety stop at</span><strong>${rs(k.stopPx)}</strong></div>` : ''}
     ${T.tpOn ? `<div><span>Take profit at</span><strong>${rs(k.tpPx)}</strong></div>` : ''}
+    ${T.slOn ? `<div><span>Stop loss at</span><strong>${rs(k.stopPx)}</strong></div>` : ''}
     <div><span>If ${k.m.n} moves 1% your way</span><strong class="up">+${rs(k.move1)}</strong></div>
     <div><span>Fee</span><strong>${rs(k.fee)}</strong></div>`;
 }
@@ -741,7 +752,7 @@ function tkUpdate() {
   const k = tkMath(); const bad = T.amt > k.avail || T.amt < 100;
   const set = (n, h) => { const e = $(`[data-tk="${n}"]`); if (e) e.innerHTML = h; };
   set('avail', availNote(k));
-  set('exp', `Position size ${rs(k.exp, 0)}`);
+  set('exp', `Position size ${rs(k.exp, 0)}`); const li = $('#tkLev'); if (li && document.activeElement !== li) li.value = T.lev;
   set('levnote', levNote(k));
   set('slnote', T.slOn ? `Closes if you lose ${rs(k.sl, 0)}` : `Off · you could lose the full ${rs(T.amt, 0)}`);
   set('tpnote', T.tpOn ? `Closes when you're up ${rs(k.tp, 0)}` : 'Off · you decide when to close');
@@ -771,7 +782,8 @@ function tradeDone() {
     <div class="list">
       ${row({ tag: 'div', t: 'Entry price', end: `<span class="row__val num">${rs(T.done.order ? T.limit : k.at)}</span>`, chev: false })}
       ${row({ tag: 'div', t: 'Liquidation price', end: `<span class="row__val num">${rs(k.liq)}</span>`, chev: false })}
-      ${row({ tag: 'div', t: 'Safety stop', end: `<span class="row__val num">${T.slOn ? rs(k.stopPx) : 'Off'}</span>`, chev: false })}
+      ${row({ tag: 'div', t: 'Take profit', end: `<span class="row__val num">${T.tpOn ? rs(k.tpPx) : 'Off'}</span>`, chev: false })}
+      ${row({ tag: 'div', t: 'Stop loss', end: `<span class="row__val num">${T.slOn ? rs(k.stopPx) : 'Off'}</span>`, chev: false })}
       ${row({ tag: 'div', t: 'Most you can lose', end: `<span class="row__val num">${rs(T.slOn ? k.sl : T.amt, 0)}</span>`, chev: false })}
     </div>
     <div class="duo"><button type="button" class="btn btn--soft" data-act="share-trade">${ic('share')}Share</button><button type="button" class="btn btn--ink" data-act="view-trades">${T.done.order ? 'Done' : 'View position'}</button></div>
@@ -780,15 +792,18 @@ function tradeDone() {
 
 /* ---- Slider ---- */
 function bindSlider() {
-  const sl = $('#slider'); if (!sl) return; const knob = $('.slider__knob', sl);
-  let x0 = null, dx = 0; const max = () => sl.clientWidth - knob.clientWidth - 10;
+  const sl = $('#slider'); if (!sl) return; const knob = $('.slider__knob', sl), trail = $('.slider__trail', sl), label = $('.slider__label', sl);
+  let x0 = null, dx = 0, lastX = 0, lastT = 0; const max = () => sl.clientWidth - knob.clientWidth - 10;
+  const setX = v => { knob.style.translate = v + 'px 0'; trail.style.width = (v + knob.clientWidth + 10) + 'px'; label.style.opacity = Math.max(0, 1 - v / max() * 1.6); sl.style.setProperty('--p', (v / max()).toFixed(3)); };
+  const spark = () => { const now2 = performance.now(); if (now2 - lastT < 28) return; lastT = now2; const d = document.createElement('i'); d.className = 'slider__spark'; d.style.left = (dx + 8 + Math.random() * 10) + 'px'; d.style.top = (14 + Math.random() * 34) + 'px'; d.style.setProperty('--dx', (-18 - Math.random() * 26) + 'px'); d.style.setProperty('--dy', ((Math.random() - .5) * 22) + 'px'); sl.appendChild(d); setTimeout(() => d.remove(), 650); };
   knob.addEventListener('pointerdown', e => { x0 = e.clientX; dx = 0; sl.classList.add('is-dragging'); knob.setPointerCapture(e.pointerId); });
-  knob.addEventListener('pointermove', e => { if (x0 == null) return; dx = clamp(e.clientX - x0, 0, max()); knob.style.translate = dx + 'px 0'; $('.slider__label', sl).style.opacity = 1 - dx / max(); });
+  knob.addEventListener('pointermove', e => { if (x0 == null) return; dx = clamp(e.clientX - x0, 0, max()); setX(dx); if (Math.abs(dx - lastX) > 2) spark(); lastX = dx; });
+  const commit = () => { sl.classList.add('is-done'); setX(max()); knob.innerHTML = loader(28); haptic(); setTimeout(confirmTrade, 900); };
   const end = () => { if (x0 == null) return; x0 = null; sl.classList.remove('is-dragging');
-    if (dx >= max() - 6) { sl.classList.add('is-done'); knob.style.translate = max() + 'px 0'; knob.innerHTML = '<span class="spinner" style="width:22px;height:22px"></span>'; setTimeout(confirmTrade, 650); }
-    else { knob.style.translate = ''; $('.slider__label', sl).style.opacity = ''; } };
+    if (dx >= max() - 6) commit();
+    else { knob.style.translate = ''; trail.style.width = ''; label.style.opacity = ''; sl.style.removeProperty('--p'); } };
   knob.addEventListener('pointerup', end); knob.addEventListener('pointercancel', end);
-  knob.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); sl.classList.add('is-done'); knob.style.translate = max() + 'px 0'; setTimeout(confirmTrade, 400); } });
+  knob.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); commit(); } });
 }
 const haptic = () => { try { navigator.vibrate && navigator.vibrate(12); } catch (e) {} };
 
@@ -807,8 +822,8 @@ function sheetPos({ id }) {
     ${row({ tag: 'div', t: 'Entry price', end: `<span class="row__val num">${rs(p.entry)}</span>`, chev: false })}
     ${row({ tag: 'div', t: 'Price now', end: `<span class="row__val num" data-px="${p.sym}">${rs(m.px)}</span>`, chev: false })}
     ${row({ tag: 'div', t: 'Liquidation price', end: `<span class="row__val num">${rs(liqPx(p.entry, p.dir, p.lev))}</span>`, chev: false })}
-    ${row({ tag: 'div', t: 'Safety stop', end: `<span class="row__val num">${p.sl ? `${rs(p.entry * (1 - p.dir * p.sl / exp))} (−${rs(p.sl, 0)})` : 'Off'}</span>`, chev: false })}
     ${row({ tag: 'div', t: 'Take profit', end: `<span class="row__val num">${p.tp ? `${rs(p.entry * (1 + p.dir * p.tp / exp))} (+${rs(p.tp, 0)})` : 'Off'}</span>`, chev: false })}
+    ${row({ tag: 'div', t: 'Stop loss', end: `<span class="row__val num">${p.sl ? `${rs(p.entry * (1 - p.dir * p.sl / exp))} (−${rs(p.sl, 0)})` : 'Off'}</span>`, chev: false })}
     ${row({ tag: 'div', t: 'Opened', end: `<span class="row__val">${ago(p.t)}${p.src !== 'you' ? ' · copied' : ''}</span>`, chev: false })}
   </div>
   <div class="sheet__cta"><div class="duo"><button type="button" class="btn btn--soft" data-act="open-mk-from-sheet" data-arg="${p.sym}">${ic('markets')}Chart</button><button type="button" class="btn btn--ink" data-act="close-pos" data-arg="${p.id}">Close position</button></div></div>`;
@@ -830,8 +845,8 @@ const copyRow = (label, val) => `<div class="row"><span class="row__main"><span 
 function sheetAdd(ctx) {
   if (!S.kyc) return sheetKyc(Object.assign(ctx, { then: 'add' }));
   const amt = ctx.amt ?? 5000, meth = ctx.meth || 'upi';
-  if (ctx.state === 'wait') return `${sheetHead('Add money')}<div class="done" style="padding:50px 0 60px"><div class="spinner" style="margin-bottom:22px"></div><h3>Confirming your payment</h3><p>Matching reference ${esc(ctx.ref)} with ${rs(amt, 0)} from ${esc(bankMask())}.</p></div>`;
-  if (ctx.state === 'done') return `${sheetHead('')}<div class="done"><div class="done__mark">${ic('check')}</div><h3>${rs(amt, 0)} added</h3><p>Reference ${esc(ctx.ref)} confirmed. Your balance is ${rs(S.bal, 0)}.</p><button type="button" class="btn btn--ink" data-act="close-go" data-arg="markets">Explore markets</button><div style="height:10px"></div><button type="button" class="btn btn--soft" data-close-sheet>Done</button></div>`;
+  if (ctx.state === 'wait') return `${sheetHead('Add money')}${loadingHTML('Confirming your payment', `Matching reference ${esc(ctx.ref)} with ${rs(amt, 0)} from ${esc(bankMask())}.`)}`;
+  if (ctx.state === 'done') return `${sheetHead('')}<div class="done"><div class="done__mark">${ic('check')}</div><h3>${rs(amt, 0)} added</h3><p>Reference ${esc(ctx.ref)} confirmed. Your balance is ${rs(S.bal, 0)}.</p>${T && !T.done ? `<button type="button" class="btn btn--ink" data-act="sheet" data-arg="trade">Continue to ${MAP[T.sym].n} ${dirWord(T.dir)}</button>` : `<button type="button" class="btn btn--ink" data-act="close-go" data-arg="markets">Explore markets</button>`}<div style="height:10px"></div><button type="button" class="btn btn--soft" data-close-sheet>Done</button></div>`;
   if (ctx.state === 'pay') {
     const err = ctx.err ? `<span class="field__err">${ctx.err}</span>` : '';
     return `${sheetHead(meth === 'upi' ? 'Pay by UPI' : 'Bank transfer', { left: `<button type="button" class="sheet__close" data-act="add-back" aria-label="Back">${ic('back')}</button>` })}
@@ -846,7 +861,7 @@ function sheetAdd(ctx) {
     <div class="sheet__cta"><button type="button" class="btn btn--ink" data-act="add-confirm">I’ve paid · Add ${rs(amt, 0)}</button></div>`;
   }
   return `${sheetHead('Add money')}
-  <div class="amt-big"><div class="amt-big__in"><span>₹</span><input id="addAmt" inputmode="numeric" value="${inr0.format(amt)}" aria-label="Amount" data-autofocus></div><div class="row__s" data-add-note>${amt < 100 ? '<span class="down">Minimum is ₹100</span>' : 'Min ₹100 · no fees'}</div></div>
+  <div class="amt-big"><div class="amt-big__in"><span>₹</span><input id="addAmt" inputmode="numeric" value="${inr0.format(amt)}" aria-label="Amount" data-autofocus></div><div class="row__s" data-add-note>No fees</div></div>
   <div class="tk-chips" style="margin:14px 0 22px">${[1000, 5000, 10000, 25000].map(v => `<button type="button" class="chip" data-act="add-amt" data-arg="${v}" aria-pressed="${amt === v}">₹${inr0.format(v)}</button>`).join('')}</div>
   <div class="group-label" style="margin-left:4px">Pay with</div>
   <div class="list" style="margin-bottom:10px">
@@ -854,7 +869,7 @@ function sheetAdd(ctx) {
     <button type="button" class="row row--ico" data-act="add-meth" data-arg="bank"><span class="row__ico">${ic('bank')}</span><span class="row__main"><span class="row__t">Bank transfer</span><span class="row__s">IMPS, NEFT or RTGS to our account</span></span><span class="radio ${meth === 'bank' ? 'is-on' : ''}"></span></button>
   </div>
   <p class="group-note" style="margin:0 4px 6px">${ic('lock', 'i--xs')} Only from your verified ${esc(bankMask())}. Withdrawals go back to the same account.</p>
-  <div class="sheet__cta"><button type="button" class="btn btn--ink" data-act="add-next" ${amt < 100 ? 'disabled' : ''}>Continue</button></div>`;
+  <div class="sheet__cta"><button type="button" class="btn btn--ink" data-act="add-next">Continue</button></div>`;
 }
 function sheetWithdraw(ctx) {
   if (!S.kyc) return sheetKyc(Object.assign(ctx, { then: 'withdraw' }));
@@ -875,8 +890,19 @@ const KYC_FIELDS = [
   ['acct', 'Bank account number', '9 to 18 digits', 'numeric', v => /^\d{9,18}$/.test(v) || '9 to 18 digits, no spaces'],
   ['ifsc', 'IFSC', 'HDFC0001234', 'text', v => /^[A-Z]{4}0[A-Z0-9]{6}$/.test(v) || '11 characters, like HDFC0001234'],
 ];
+const maskPhone = () => '+91 ••••• ' + ((S.phone || '9876543210').replace(/\D/g, '').slice(-5) || '43210');
+const maskEmail = () => { const [u, d] = (S.email || 'you@example.com').split('@'); return (u || 'y')[0] + '•••@' + (d || 'example.com'); };
 function sheetKyc(ctx) {
-  if (ctx.state === 'wait') return `${sheetHead('Verify')}<div class="done" style="padding:50px 0 60px"><div class="spinner" style="margin-bottom:22px"></div><h3>Verifying</h3><p>Checking your PAN, Aadhaar via DigiLocker, and sending ₹1 to your bank account to confirm it.</p></div>`;
+  if (ctx.state === 'wait') return `${sheetHead('Verify')}${loadingHTML(ctx.otpDone ? 'Verifying' : 'Sending codes', ctx.otpDone ? 'Checking your PAN, Aadhaar via DigiLocker, and sending ₹1 to your bank account to confirm it.' : `To ${esc(maskPhone())} and ${esc(maskEmail())}.`)}`;
+  if (ctx.state === 'otp') return `${sheetHead('Verify', { left: `<button type="button" class="sheet__close" data-act="kyc-back" aria-label="Back">${ic('back')}</button>` })}
+  <h2 class="sheet__h">Enter the codes we sent</h2>
+  <p class="sheet__p">One code to your mobile, one to your email. This confirms both belong to you.</p>
+  <div class="fields">
+    <label class="field"><span>Mobile OTP · sent to ${esc(maskPhone())}</span><input class="otp" data-otp="m" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="••••••" value="${esc(ctx.om || '')}" data-autofocus></label>
+    <label class="field"><span>Email OTP · sent to ${esc(maskEmail())}</span><input class="otp" data-otp="e" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="••••••" value="${esc(ctx.oe || '')}"></label>
+  </div>
+  <p class="group-note" style="margin:0 4px">Didn’t get them? <button type="button" class="link-more" data-act="otp-resend">Resend codes</button></p>
+  <div class="sheet__cta"><button type="button" class="btn btn--ink" data-act="otp-go">${ic('check')}Verify &amp; continue</button></div>`;
   const f = ctx.f || (ctx.f = { holder: S.name || '' }), e = ctx.e || {};
   return `${sheetHead('Verify')}
   <h2 class="sheet__h">${ctx.then === 'trade' ? 'One step before your first position' : 'Verify your ID and bank'}</h2>
@@ -900,7 +926,7 @@ function sheetInvite() {
 }
 function sheetNotifs() {
   const items = [
-    ['shield', 'Safety stop is on by default', 'Every new trade gets a stop at 20% of what you put in. Change it on the ticket.', '2 min ago'],
+    ['shield', 'Stop loss is on by default', 'Every new trade gets a stop at 20% of what you put in. Change it on the ticket.', '2 min ago'],
     ['cal', 'NVIDIA reports tonight', '64% of traders are Long. Earnings often move the price 8%.', '1 h ago'],
     ['sparkle', 'Your overnight brief', 'US markets rose while you slept. Gold is up 0.9%, Bitcoin up 1.1%.', '8:00 AM'],
     ['gift', 'Invite a friend, both get ₹100', 'Credit lands after their first real trade.', 'Yesterday'],
@@ -924,7 +950,7 @@ function sheetAlerts(ctx) {
 }
 const RULES = [
   ['lock', 'Lock in profits', 'Close any trade that is up 25%', 'repeat'],
-  ['night', 'Night guard', 'Tighten safety stops 11 PM – 7 AM', 'moon'],
+  ['night', 'Night guard', 'Tighten stop losses 11 PM – 7 AM', 'moon'],
   ['daily', 'Daily loss limit', 'Pause new trades after −₹2,000 in a day', 'shield'],
   ['news', 'Big-news pause', 'Warn me before trading into earnings or Fed news', 'cal'],
 ];
@@ -965,9 +991,9 @@ function sheetCopy({ id }) {
 const LEARN_BODY = {
   updown: ['Long or Short', 'Every position here answers one question: will the price rise or fall?', [['Pick a market', 'Bitcoin, gold, NVIDIA, the US 500…'], ['Go Long or Short', 'Long if you think it rises. Short if you think it falls.'], ['Put in rupees', 'From ₹100. Close any time, day or night.']], 'These are perpetual contracts (“perps”): they follow the real price, never expire, and settle in rupees.'],
   mult: ['Leverage', 'Leverage makes your position bigger than the money you put in, up to 20×.', [['₹1,000 at 1×', 'A 5% move = ₹50 gain or loss.'], ['₹1,000 at 5×', 'The same 5% move = ₹250.'], ['Watch the liquidation price', 'At 20×, a 4.5% move against you closes the position.']], 'Losses grow just as fast as gains. Most beginners stay at 1× to 3× for their first month.'],
-  stop: ['Safety stop', 'A safety stop closes your position automatically before losses get bigger than you’re comfortable with.', [['It’s on by default', 'Set at 20% of what you put in.'], ['You choose the limit', 'Make it tighter or wider when you open a position.'], ['Works while you sleep', 'It acts even when the app is closed.']], 'In very fast markets the closing price can be a little worse than the stop.'],
+  stop: ['Stop loss', 'A stop loss closes your position automatically before losses get bigger than you’re comfortable with.', [['It’s on by default', 'Set at 20% of what you put in.'], ['You choose the limit', 'Make it tighter or wider when you open a position.'], ['Works while you sleep', 'It acts even when the app is closed.']], 'In very fast markets the closing price can be a little worse than the stop.'],
   funding: ['Hourly funding', 'Perps never expire, so every hour a tiny fee moves between Long and Short traders to keep the price honest.', [['Usually very small', 'Around 0.01% of your position size per hour.'], ['Can be paid or earned', 'If most people are Long, Longs pay Shorts.'], ['Shown in Portfolio', 'Every payment is listed for your records.']], 'For positions you hold a few hours, funding barely matters.'],
-  risk: ['Risks, in plain words', 'We’d rather you understand these before your first position.', [['You can lose what you put in', 'With leverage, faster than you expect.'], ['Prices move 24/7', 'Including while you sleep. Use a safety stop.'], ['It’s a contract, not ownership', 'You hold a rupee contract with BharatLiquid, not the asset itself.']], 'Start small, keep leverage low and the safety stop on.'],
+  risk: ['Risks, in plain words', 'We’d rather you understand these before your first position.', [['You can lose what you put in', 'With leverage, faster than you expect.'], ['Prices move 24/7', 'Including while you sleep. Use a stop loss.'], ['It’s a contract, not ownership', 'You hold a rupee contract with BharatLiquid, not the asset itself.']], 'Start small, keep leverage low and the stop loss on.'],
 };
 function sheetLearn({ id }) {
   const [t, lead, steps, note] = LEARN_BODY[id] || LEARN_BODY.updown;
@@ -989,8 +1015,8 @@ function aiAnswer(q) {
   const s = q.toLowerCase();
   const m = MK.find(x => s.includes(x.n.toLowerCase()) || s.includes(x.s.toLowerCase()) || (x.s === 'GOLD' && s.includes('fed')));
   if (s.includes('fund')) return { a: 'Funding is a tiny hourly fee between Long and Short traders, usually around <strong>0.01% per hour</strong>. If most people are Long, Longs pay. It barely matters for trades you hold a few hours.' };
-  if (s.includes('safe') || s.includes('first')) return { a: 'A calm first trade: <strong>US 500 Long, ₹1,000, 1× leverage</strong>, safety stop on. The US 500 is the steadiest market here, so moves are small and easy to follow.', t: { sym: 'US500', dir: 1 } };
-  if (m) { const c = dayChg(m), dir = c >= 0 ? 1 : -1; return { a: `${m.n} is <strong>${c >= 0 ? 'up' : 'down'} ${Math.abs(c * 100).toFixed(2)}%</strong> today at ${rs(m.px)}. ${m.mood}% of traders here are Long.${m.s === 'GOLD' ? ' Last 6 times the Fed cut rates, gold rose 1–2% over the next two days in 4 of them.' : ''} If you agree, keep leverage low and the safety stop on.`, t: { sym: m.s, dir: m.s === 'GOLD' ? 1 : dir } }; }
+  if (s.includes('safe') || s.includes('first')) return { a: 'A calm first trade: <strong>US 500 Long, ₹1,000, 1× leverage</strong>, stop loss on. The US 500 is the steadiest market here, so moves are small and easy to follow.', t: { sym: 'US500', dir: 1 } };
+  if (m) { const c = dayChg(m), dir = c >= 0 ? 1 : -1; return { a: `${m.n} is <strong>${c >= 0 ? 'up' : 'down'} ${Math.abs(c * 100).toFixed(2)}%</strong> today at ${rs(m.px)}. ${m.mood}% of traders here are Long.${m.s === 'GOLD' ? ' Last 6 times the Fed cut rates, gold rose 1–2% over the next two days in 4 of them.' : ''} If you agree, keep leverage low and the stop loss on.`, t: { sym: m.s, dir: m.s === 'GOLD' ? 1 : dir } }; }
   return { a: 'I can explain any market, how a trade works, or suggest a careful first trade. Try naming a market like <strong>Bitcoin</strong>, <strong>gold</strong> or <strong>Tesla</strong>.' };
 }
 function sheetAi() {
@@ -1035,11 +1061,12 @@ function renderOnboard() {
   const top = `<div class="ob__top"><button type="button" class="nav-back" data-act="au-back" aria-label="Back">${ic('back')}</button><div class="ob__dots">${AU_STEPS.map((_, k) => `<span class="${k === i ? 'is-on' : ''}"></span>`).join('')}</div><span style="width:44px"></span></div>`;
   const f = (k, label, ph, mode, extra = '') => `<label class="field ${AU.e[k] ? 'is-err' : ''}"><span>${label}</span><div class="field__in">${extra}<input data-au="${k}" inputmode="${mode}" placeholder="${ph}" value="${esc(AU[k])}" autocomplete="${{ name: 'name', phone: 'tel-national', email: 'email' }[k]}"></div>${AU.e[k] ? `<span class="field__err">${AU.e[k]}</span>` : ''}</label>`;
   const S2 = {
+    loading: () => `<div class="ob ob--loading">${loader(72)}<h3>${esc(AU.msg || 'Loading')}</h3><p class="ob__lead">${esc(AU.sub || '')}</p></div>`,
     welcome: () => `<div class="ob"><img class="ob__logo logo-img" src="assets/logo-${dark ? 'light' : 'dark'}.svg" alt="BharatLiquid" width="150" height="26">
       <div class="ob__hero"><h2>The world’s markets, in rupees.</h2><p class="ob__lead">Bitcoin, gold, NVIDIA and the US 500. Go Long or Short, pay by UPI, start with ₹100.</p>
       <ul class="ob__points">
         <li>${ic('eye')}<div><strong>Look around first</strong><span>Browse every market before you verify anything.</span></div></li>
-        <li>${ic('shield')}<div><strong>A safety stop on every position</strong><span>You always see your worst case in rupees.</span></div></li>
+        <li>${ic('shield')}<div><strong>A stop loss on every position</strong><span>You always see your worst case in rupees.</span></div></li>
         <li>${ic('phone')}<div><strong>UPI in, bank out</strong><span>No dollars, no crypto wallet needed.</span></div></li>
       </ul></div>
       <div class="ob__foot"><button type="button" class="btn btn--ink" data-act="au-create">Create account</button><button type="button" class="btn btn--soft" data-act="au-login">Log in</button></div></div>`,
@@ -1053,7 +1080,7 @@ function renderOnboard() {
       <div style="flex:1"></div><div class="ob__foot"><button type="button" class="btn btn--ink" data-act="au-next" ${AU.interests.length ? '' : 'disabled'}>Continue</button></div></div>`,
     details: () => `<div class="ob">${top}
       <h3>Your details</h3><p class="ob__lead" style="margin-bottom:4px">We’ll send updates on your positions and payments here.</p>
-      <div class="fields">${f('name', 'Full name', 'As on your PAN', 'text')}${f('phone', 'Mobile number', '98765 43210', 'numeric', '<span class="field__pre">+91</span>')}${f('email', 'Email', 'you@example.com', 'email')}</div>
+      <div class="fields">${f('name', 'Full name', 'Full name as on your PAN', 'text')}${f('phone', 'Mobile number', '98765 43210', 'numeric', '<span class="field__pre">+91</span>')}${f('email', 'Email', 'you@example.com', 'email')}</div>
       <p class="group-note" style="margin:0 4px">${ic('lock', 'i--xs')} ID and bank details are only asked when you open your first position.</p>
       <div style="flex:1"></div><div class="ob__foot"><button type="button" class="btn btn--ink" data-act="au-finish">Create account</button><p class="tk-legal">By continuing you agree to the Terms and Risk disclosure.</p></div></div>`,
   };
@@ -1066,23 +1093,28 @@ function startSession(extra) {
   stack.splice(0).forEach(p => p.el.remove()); AI.length = 0;
   save(); renderOnboard(); goTab('home');
 }
+function withLoading(msg, sub, fn) {
+  Object.assign(AU, { step: 'loading', msg, sub }); renderOnboard();
+  setTimeout(() => { fn(); AU.step = 'welcome'; }, 1800);
+}
 function finishCreate() {
-  const e = {}; const ph = AU.phone.replace(/\D/g, '');
-  if (AU.name.trim().length < 3) e.name = 'Enter your full name';
-  if (!/^[6-9]\d{9}$/.test(ph)) e.phone = 'Enter a 10-digit Indian mobile number';
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(AU.email.trim())) e.email = 'Enter a valid email';
-  AU.e = e; if (Object.keys(e).length) { renderOnboard(); return; }
+  const ph = AU.phone.replace(/\D/g, '') || '9876543210';
+  const name = AU.name.trim() || 'Demo User', email = AU.email.trim() || 'you@example.com';
   const interests = AU.interests.length ? AU.interests : ['crypto'];
-  startSession({ auth: 'new', name: AU.name.trim(), phone: ph, email: AU.email.trim(), exp: AU.exp, level: AU.exp === 'pro' ? 'pro' : 'simple', interests, watch: [...new Set(interests.flatMap(k => PICK[k]))].slice(0, 5) });
-  setTimeout(() => toast(`Welcome, ${esc(S.name.split(' ')[0])}`, 'wave'), 400);
+  withLoading('Setting up your account', 'Building your watchlist and home screen.', () => {
+    startSession({ auth: 'new', name, phone: ph, email, exp: AU.exp, level: AU.exp === 'pro' ? 'pro' : 'simple', interests, watch: [...new Set(interests.flatMap(k => PICK[k]))].slice(0, 5) });
+    setTimeout(() => toast(`Welcome, ${esc(name.split(' ')[0])}`, 'wave'), 400);
+  });
 }
 function demoLogin() {
-  startSession({ auth: 'login', name: 'Aarav Sharma', phone: '9876543210', email: 'aarav@example.com', level: 'simple', exp: 'some', kyc: true, pan: 'ABCPS1234K',
-    bank: { name: 'HDFC Bank', holder: 'Aarav Sharma', acct: '50100234214821', ifsc: 'HDFC0001234' }, bal: 25000,
-    deposits: [{ amt: 25000, via: 'UPI', ref: '432187650912', t: now() - 864e5 * 2 }] });
-  openPos({ sym: 'BTC', dir: 1, amt: 2000, lev: 3, sl: 400, at: MAP.BTC.px * .988 });
-  openPos({ sym: 'GOLD', dir: -1, amt: 1500, lev: 2, sl: 300, at: MAP.GOLD.px * 1.004 });
-  render(); setTimeout(() => toast('Welcome back, Aarav', 'wave'), 400);
+  withLoading('Logging you in', 'Fetching your balance and positions.', () => {
+    startSession({ auth: 'login', name: 'Aarav Sharma', phone: '9876543210', email: 'aarav@example.com', level: 'simple', exp: 'some', kyc: true, pan: 'ABCPS1234K',
+      bank: { name: 'HDFC Bank', holder: 'Aarav Sharma', acct: '50100234214821', ifsc: 'HDFC0001234' }, bal: 25000,
+      deposits: [{ amt: 25000, via: 'UPI', ref: '432187650912', t: now() - 864e5 * 2 }] });
+    openPos({ sym: 'BTC', dir: 1, amt: 2000, lev: 3, sl: 400, at: MAP.BTC.px * .988 });
+    openPos({ sym: 'GOLD', dir: -1, amt: 1500, lev: 2, sl: 300, at: MAP.GOLD.px * 1.004 });
+    render(); setTimeout(() => toast('Welcome back, Aarav', 'wave'), 400);
+  });
 }
 
 /* ---------------- Events ---------------- */
@@ -1114,7 +1146,7 @@ $('#screen').addEventListener('click', async e => {
     // ticket
     case 'tk-dir': T.dir = +arg; renderSheet(); break;
     case 'tk-amt': T.amt = arg === 'max' ? Math.floor(S.bal) : +arg; const inp = $('#tkAmt'); if (inp) inp.value = inr0.format(T.amt); tkUpdate(); break;
-    case 'tk-lev': T.lev = +arg; $$('[data-act="tk-lev"]').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.arg === arg))); tkUpdate(); break;
+    case 'tk-lev': T.lev = +arg; { const li = $('#tkLev'); if (li) li.value = arg; } $$('[data-act="tk-lev"]').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.arg === arg))); tkUpdate(); break;
     case 'tk-type': T.type = arg; renderSheet(); break;
     case 'tk-sl': T.slPct = clamp(Math.round((T.slPct + +arg * .05) * 100) / 100, .05, .9); $('[data-tk="sl"]').textContent = Math.round(T.slPct * 100) + '%'; tkUpdate(); break;
     case 'tk-tp': T.tpPct = clamp(Math.round((T.tpPct + +arg * .05) * 100) / 100, .05, 3); $('[data-tk="tp"]').textContent = Math.round(T.tpPct * 100) + '%'; tkUpdate(); break;
@@ -1130,23 +1162,26 @@ $('#screen').addEventListener('click', async e => {
     // money
     case 'add-amt': sheetCtx.amt = +arg; renderSheet(); break;
     case 'add-meth': sheetCtx.meth = arg; renderSheet(); break;
-    case 'add-next': { const amt = sheetCtx.amt ?? 5000; if (amt < 100) break; sheetCtx.amt = amt; sheetCtx.meth = sheetCtx.meth || 'upi'; sheetCtx.state = 'pay'; sheetCtx.err = ''; renderSheet(); $('#sheetBody').scrollTop = 0; break; }
+    case 'add-next': { const amt = sheetCtx.amt || 5000; sheetCtx.amt = amt; sheetCtx.meth = sheetCtx.meth || 'upi'; sheetCtx.state = 'pay'; sheetCtx.err = ''; renderSheet(); $('#sheetBody').scrollTop = 0; break; }
     case 'add-back': sheetCtx.state = ''; sheetCtx.err = ''; renderSheet(); break;
     case 'add-confirm': {
-      const ref = ($('#payRef')?.value || '').trim().toUpperCase(); sheetCtx.ref = ref;
-      const ok = sheetCtx.meth === 'upi' ? /^\d{12}$/.test(ref) : /^[A-Z0-9]{12,22}$/.test(ref);
-      if (!ok) { sheetCtx.err = sheetCtx.meth === 'upi' ? 'UTR is 12 digits, like 432187650912' : 'Enter the 12–22 character reference from your bank'; renderSheet(); $('#payRef')?.focus(); break; }
+      const ref = ($('#payRef')?.value || '').trim().toUpperCase() || String(Math.floor(1e11 + Math.random() * 9e11)); sheetCtx.ref = ref;
       const amt = sheetCtx.amt; sheetCtx.state = 'wait'; renderSheet();
-      setTimeout(() => { if (sheetKind !== 'add') return; S.bal += amt; S.deposits.unshift({ amt, via: sheetCtx.meth === 'upi' ? 'UPI' : 'bank transfer', ref, t: now() }); save(); sheetCtx.state = 'done'; renderSheet(); render(); haptic(); }, 2000); break; }
-    case 'wd-go': { const amt = clamp(sheetCtx.amt ?? Math.floor(S.bal), 0, S.bal); if (amt < 100) { toast('Minimum withdrawal is ₹100', 'info'); break; } S.bal -= amt; S.deposits.unshift({ amt: -amt, via: 'bank', t: now() }); save(); sheetCtx = { state: 'done', amt }; renderSheet(); render(); break; }
+      setTimeout(() => { if (sheetKind !== 'add') return; S.bal += amt; S.deposits.unshift({ amt, via: sheetCtx.meth === 'upi' ? 'UPI' : 'bank transfer', ref, t: now() }); save(); if (T && !T.done && T.amt < 1000 && S.bal >= 1000) T.amt = 1000; sheetCtx.state = 'done'; renderSheet(); render(); haptic(); }, 2000); break; }
+    case 'wd-go': { const amt = clamp(sheetCtx.amt ?? Math.floor(S.bal), 0, S.bal); if (amt < 1) { toast('Nothing to withdraw', 'info'); break; } S.bal -= amt; S.deposits.unshift({ amt: -amt, via: 'bank', t: now() }); save(); sheetCtx = { state: 'done', amt }; renderSheet(); render(); break; }
     case 'kyc-go': {
-      const f = sheetCtx.f || {}; $$('[data-kyc]').forEach(x => { f[x.dataset.kyc] = x.value.trim(); }); sheetCtx.f = f;
-      f.pan = (f.pan || '').toUpperCase(); f.ifsc = (f.ifsc || '').toUpperCase(); f.acct = (f.acct || '').replace(/\s/g, '');
-      const e = {}; KYC_FIELDS.forEach(([k, , , , v]) => { const r = v(f[k] || ''); if (r !== true) e[k] = r; }); sheetCtx.e = e;
-      if (Object.keys(e).length) { renderSheet(); break; }
-      const then = sheetCtx.then; sheetCtx.state = 'wait'; renderSheet();
-      setTimeout(() => { if (sheetKind !== 'kyc' && sheetKind !== 'add' && sheetKind !== 'withdraw') return; S.kyc = true; S.pan = f.pan; S.bank = { name: BANKS[f.ifsc.slice(0, 4)] || f.ifsc.slice(0, 4) + ' Bank', holder: f.holder, acct: f.acct, ifsc: f.ifsc }; save(); render(); toast(`Verified · ${esc(bankMask())} linked`, 'shield');
-        if (then === 'trade' && T) openSheet('trade'); else if (then === 'withdraw') openSheet('withdraw', {}); else openSheet('add', {}); }, 1800); break; }
+      const f = sheetCtx.f || {}; $$('[data-kyc]').forEach(x => { f[x.dataset.kyc] = x.value.trim(); }); sheetCtx.f = f; sheetCtx.e = {};
+      sheetCtx.state = 'wait'; sheetCtx.otpDone = false; renderSheet();
+      setTimeout(() => { if (!['kyc', 'add', 'withdraw'].includes(sheetKind)) return; sheetCtx.state = 'otp'; renderSheet(); toast('Codes sent', 'phone'); }, 1300); break; }
+    case 'kyc-back': sheetCtx.state = ''; renderSheet(); break;
+    case 'otp-resend': toast('New codes sent', 'phone'); break;
+    case 'otp-go': {
+      const f = sheetCtx.f || {}, then = sheetCtx.then; sheetCtx.state = 'wait'; sheetCtx.otpDone = true; renderSheet();
+      setTimeout(() => { if (!['kyc', 'add', 'withdraw'].includes(sheetKind)) return;
+        const ifsc = (f.ifsc || 'HDFC0001234').toUpperCase(), acct = (f.acct || '').replace(/\D/g, '') || '50100234214821';
+        S.kyc = true; S.pan = (f.pan || 'ABCDE1234F').toUpperCase(); S.bank = { name: BANKS[ifsc.slice(0, 4)] || ifsc.slice(0, 4) + ' Bank', holder: f.holder || S.name || 'Account holder', acct: acct.length >= 4 ? acct : acct.padStart(4, '0'), ifsc };
+        save(); render(); toast(`Verified · ${esc(bankMask())} linked`, 'shield');
+        if (then === 'withdraw') openSheet('withdraw', {}); else openSheet('add', {}); }, 1800); break; }
     case 'copy-code': copy(invLink()); break;
     case 'share-invite': shareText('Join me on BharatLiquid, we both get ₹100: ' + invLink()); break;
     case 'sim-friend': S.invited++; S.credit += 100; S.bal += 100; save(); renderSheet(); render(); toast('Friend traded · ₹100 credit added', 'gift'); break;
@@ -1164,8 +1199,8 @@ $('#screen').addEventListener('click', async e => {
     case 'au-login': demoLogin(); break;
     case 'au-back': { const i = AU_STEPS.indexOf(AU.step); AU.step = i > 0 ? AU_STEPS[i - 1] : 'welcome'; renderOnboard(); break; }
     case 'au-next': { const i = AU_STEPS.indexOf(AU.step); AU.step = AU_STEPS[Math.min(i + 1, AU_STEPS.length - 1)]; renderOnboard(); break; }
-    case 'au-exp': AU.exp = arg; renderOnboard(); break;
-    case 'au-int': { const i = AU.interests.indexOf(arg); i < 0 ? AU.interests.push(arg) : AU.interests.splice(i, 1); renderOnboard(); break; }
+    case 'au-exp': AU.exp = arg; $$('[data-act="au-exp"]').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.arg === arg))); break;
+    case 'au-int': { const i = AU.interests.indexOf(arg); i < 0 ? AU.interests.push(arg) : AU.interests.splice(i, 1); b.setAttribute('aria-pressed', String(i < 0)); const nx = $('#onboard [data-act="au-next"]'); if (nx) nx.disabled = !AU.interests.length; break; }
     case 'au-finish': $$('[data-au]').forEach(x => { AU[x.dataset.au] = x.value; }); finishCreate(); break;
   }
 });
@@ -1174,8 +1209,10 @@ $('#screen').addEventListener('input', e => {
   if (t.id === 'mkSearch') { mkQuery = t.value; const q = mkQuery.trim().toLowerCase(); $('#mkList').innerHTML = mkListHTML(MK.filter(m => (mkFilter === 'all' || (mkFilter === 'watch' ? S.watch.includes(m.s) : m.k === mkFilter)) && (!q || m.n.toLowerCase().includes(q) || m.s.toLowerCase().includes(q))), q); }
   const num = () => { const v = parseInt(t.value.replace(/[^\d]/g, ''), 10) || 0; const pos = t.value.length - t.selectionStart; t.value = v ? inr0.format(v) : ''; try { t.setSelectionRange(t.value.length - pos, t.value.length - pos); } catch (er) {} return v; };
   if (t.id === 'tkAmt') { T.amt = num(); tkUpdate(); }
+  if (t.id === 'tkLev') { const v = parseInt(t.value.replace(/\D/g, ''), 10); if (t.value.replace(/\D/g, '') !== t.value) t.value = t.value.replace(/\D/g, ''); if (v) { T.lev = clamp(v, 1, MAX_LEV); if (v > MAX_LEV) t.value = MAX_LEV; $$('[data-act="tk-lev"]').forEach(x => x.setAttribute('aria-pressed', String(+x.dataset.arg === T.lev))); tkUpdate(); } }
+  if (t.dataset.otp) { t.value = t.value.replace(/\D/g, '').slice(0, 6); sheetCtx[t.dataset.otp === 'm' ? 'om' : 'oe'] = t.value; }
   if (t.id === 'tkLimit') { T.limit = parseFloat(t.value.replace(/,/g, '')) || T.limit; tkUpdate(); }
-  if (t.id === 'addAmt') { sheetCtx.amt = num(); $$('[data-act="add-amt"]').forEach(x => x.setAttribute('aria-pressed', String(+x.dataset.arg === sheetCtx.amt))); $('[data-add-note]').innerHTML = sheetCtx.amt < 100 ? '<span class="down">Minimum is ₹100</span>' : 'Min ₹100 · no fees'; $('[data-act="add-next"]').disabled = sheetCtx.amt < 100; }
+  if (t.id === 'addAmt') { sheetCtx.amt = num(); $$('[data-act="add-amt"]').forEach(x => x.setAttribute('aria-pressed', String(+x.dataset.arg === sheetCtx.amt))); }
   if (t.id === 'wdAmt') { sheetCtx.amt = num(); const over = sheetCtx.amt > S.bal; $('[data-wd-note]').innerHTML = over ? `<span class="down">More than your ${rs(S.bal, 0)} available</span>` : `${rs(S.bal, 0)} available`; $('[data-act="wd-go"]').disabled = over || sheetCtx.amt < 100; }
   if (t.dataset.kyc) { (sheetCtx.f = sheetCtx.f || {})[t.dataset.kyc] = t.value; }
   if (t.dataset.au) { AU[t.dataset.au] = t.value; }
@@ -1224,12 +1261,13 @@ function tick() {
   // fills, stops, alerts
   S.orders.slice().forEach(o => { const px = MAP[o.sym].px; if ((o.dir > 0 && px <= o.limit) || (o.dir < 0 && px >= o.limit)) { S.orders.splice(S.orders.indexOf(o), 1); S.bal += o.amt; openPos({ ...o, at: o.limit }); toast(`Order filled · ${MAP[o.sym].n} ${dirWord(o.dir)}`); render(); } });
   S.pos.slice().forEach(p => { const r = pnl(p);
-    if (p.sl && r <= -p.sl) { closePos(p.id, 'Safety stop'); toast(`Safety stop closed ${MAP[p.sym].n} · ${rsS(r)}`, 'shield'); render(); }
+    if (p.sl && r <= -p.sl) { closePos(p.id, 'Stop loss'); toast(`Stop loss closed ${MAP[p.sym].n} · ${rsS(r)}`, 'shield'); render(); }
     else if (p.tp && r >= p.tp) { closePos(p.id, 'Take profit'); toast(`Profit taken on ${MAP[p.sym].n} · ${rsS(r)}`); render(); }
     else if (r <= -p.amt * .9) { closePos(p.id, 'Liquidated'); toast(`${MAP[p.sym].n} trade closed at its limit`, 'info'); render(); } });
   S.alerts.forEach(a => { if (a.fired) return; const px = MAP[a.sym].px; if ((a.op === 'above' && px >= a.val) || (a.op === 'below' && px <= a.val)) { a.fired = now(); toast(`${MAP[a.sym].n} is ${a.op} ${rs(a.val)}`, 'bell'); } });
   // live text
   $$('[data-px]').forEach(el => { if (el.dataset.hold) return; const v = rs(MAP[el.dataset.px].px); if (el.textContent !== v) el.textContent = v; });
+  $$('[data-oracle]').forEach(el => { el.textContent = rs(oracle(MAP[el.dataset.oracle])); });
   $$('[data-chg]').forEach(el => { el.innerHTML = chg(dayChg(MAP[el.dataset.chg])); });
   $$('[data-pnl]').forEach(el => { const p = S.pos.find(x => x.id === +el.dataset.pnl); if (!p) return; const r = pnl(p); el.textContent = rsS(r); el.classList.remove('up', 'down'); const c = cls(r); if (c) el.classList.add(c); });
   $$('[data-pnlp]').forEach(el => { const p = S.pos.find(x => x.id === +el.dataset.pnlp); if (!p) return; const t = pctS(pnl(p) / p.amt); el.textContent = el.closest('.done') ? `${t} on your ${rs(p.amt, 0)}` : t; });

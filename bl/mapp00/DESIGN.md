@@ -275,13 +275,13 @@ Grouped inset lists on paper, with 14pt corners and rows at least 52pt tall (66p
 - Navigation bars have a 44pt back button with a chevron and the previous title. Trailing icon buttons are 44pt round targets. A swipe from the left edge goes back.
 
 ### Long/Short Choice (signature)
-Two 64pt tiles side by side, each with an arrow, the direction word in 19pt semibold and a 12pt line saying how it pays ("Profit if it rises"). The selected tile inverts to ink. The tiles read Long and Short in every mode.
+Two 64pt tiles side by side, each with an arrow, the direction word in 19pt semibold and a 12pt line saying how it pays ("Profit if it rises"). Long sits first and Short second everywhere. The selected tile fills green (Long) or red (Short); Long/Short buttons elsewhere are always filled in those colours.
 
 ### Slide to Confirm (signature)
-A 62pt ink pill with a 52pt paper knob carrying a right arrow. The label ("Slide to open Long") breathes between full and 55% opacity. Releasing early springs the knob back. A full slide swaps the knob for a spinner and commits. Enter on the focused knob works as the keyboard equivalent.
+A 62pt pill, green for Long and red for Short, with a 52pt white knob carrying a right arrow; a striped light trail and sparks follow the knob while dragging, and the legal line sits above it so the slider is the bottom-most element. The label ("Slide to open Long") breathes between full and 55% opacity. Releasing early springs the knob back. A full slide swaps the knob for a spinner and commits. Enter on the focused knob works as the keyboard equivalent.
 
 ### Receipt Summary (signature)
-A borderless two-column list under the ticket, with labels in secondary ink and right-aligned tabular values. **Worst case** comes first, in loss red, followed by the liquidation price (always shown), the safety stop price, the gain on a 1% move (in gain green) and the fee.
+A borderless two-column list under the ticket, with labels in secondary ink and right-aligned tabular values. **Worst case** comes first, in loss red, followed by the liquidation price (always shown), the stop loss price, the gain on a 1% move (in gain green) and the fee.
 
 ### Sheets
 Paper-grouped surfaces with 22pt top corners, a 36×5 grabber and a sticky head: a 30pt round close button and a centred 17pt title. A sticky foot holds the commit action. Drag down to dismiss, or tap the backdrop. Success states use an 84pt ink disc with a check mark that draws itself in.
