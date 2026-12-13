@@ -126,6 +126,9 @@ input { caret-color: var(--label); }
 .island { position: absolute; top: 11px; left: 50%; translate: -50% 0; width: 124px; height: 36px; background: #000; border-radius: 20px; z-index: 97; }
 .home-ind { position: absolute; bottom: 8px; left: 50%; translate: -50% 0; width: 138px; height: 5px; border-radius: 3px; background: var(--label); z-index: 90; pointer-events: none; }
 
+/* Inside the device frame: room for the drawn status bar and home indicator */
+.screen { --sat: 54px; --sab: 34px; }
+
 /* Full-screen on phones */
 @media (max-width: 560px) {
   body { background: var(--bg-grouped); }
@@ -134,7 +137,7 @@ input { caret-color: var(--label); }
   .device { width: 100vw !important; height: 100dvh !important; }
   .device__frame { width: 100%; height: 100%; padding: 0; border-radius: 0; transform: none; box-shadow: none; background: none; }
   .device__frame::before, .device__frame::after, .island, .statusbar, .home-ind { display: none; }
-  .screen { width: 100%; height: 100%; border-radius: 0; --sat: max(env(safe-area-inset-top), 20px); --sab: max(env(safe-area-inset-bottom), 8px); }
+  .device .screen { width: 100%; height: 100%; border-radius: 0; --sat: env(safe-area-inset-top, 0px); --sab: max(env(safe-area-inset-bottom), 8px); }
 }
 @media (max-width: 900px) and (min-width: 561px) {
   .stage { grid-template-columns: auto; }
@@ -142,7 +145,7 @@ input { caret-color: var(--label); }
 }
 
 /* ---------- App shell ---------- */
-.screen { --sat: 54px; --sab: 34px; }
+
 .app { position: absolute; inset: 0; }
 .tabs, .pages { position: absolute; inset: 0; }
 .pages { pointer-events: none; }
@@ -653,3 +656,9 @@ button.row:active, a.row:active { background: var(--fill); }
 .qr-card { background: #fff; border-radius: 20px; padding: 18px 18px 12px; margin: 0 0 12px; display: flex; flex-direction: column; align-items: center; box-shadow: inset 0 0 0 .5px var(--sep); }
 .qr-card p { margin: 8px 0 0; font-size: 13px; color: #555; }
 .qr { display: block; }
+
+/* ---------- Asset logos ---------- */
+.mk-logo.has-img { background: none; box-shadow: 0 0 0 .5px var(--sep); }
+.mk-logo .mk-logo__img { width: 100%; height: 100%; display: block; }
+.mk-logo--sm { width: 22px; height: 22px; font-size: 8px; }
+.sheet__head .dir .mk-logo--sm { margin-right: 2px; }
