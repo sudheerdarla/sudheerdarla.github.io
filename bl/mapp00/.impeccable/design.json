@@ -226,16 +226,16 @@
       "name": "Segmented Control",
       "kind": "nav",
       "refersTo": null,
-      "description": "iOS segmented control; Practice / Real money, ranges, Simple / Pro.",
-      "html": "<div class=\"ds-seg\"><button class=\"ds-on\">Practice</button><button>Real money</button></div>",
+      "description": "iOS segmented control; chart ranges, line / candle, Simple / Pro.",
+      "html": "<div class=\"ds-seg\"><button class=\"ds-on\">1D</button><button>1W</button></div>",
       "css": ".ds-seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;width:216px;background:rgba(10,10,10,.09);border-radius:9px;padding:2px;font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text',Inter,system-ui,sans-serif}.ds-seg button{height:30px;border:0;border-radius:7px;background:none;font-size:13px;font-weight:500;color:#0a0a0a;cursor:pointer}.ds-seg button.ds-on{background:#fff;font-weight:600;box-shadow:0 3px 8px rgba(0,0,0,.12),0 0 0 .5px rgba(0,0,0,.04)}.ds-seg button:focus-visible{outline:2px solid #0a0a0a;outline-offset:1px}"
     },
     {
-      "name": "Up/Down Choice",
+      "name": "Long/Short Choice",
       "kind": "custom",
       "refersTo": "direction-choice",
       "description": "Signature direction picker on the trade ticket.",
-      "html": "<div class=\"ds-dir\"><button class=\"ds-on\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 19V5M6 11l6-6 6 6\"/></svg><span>Up<small>Profit if it rises</small></span></button><button><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 5v14M6 13l6 6 6-6\"/></svg><span>Down<small>Profit if it falls</small></span></button></div>",
+      "html": "<div class=\"ds-dir\"><button class=\"ds-on\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 19V5M6 11l6-6 6 6\"/></svg><span>Long<small>Profit if it rises</small></span></button><button><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 5v14M6 13l6 6 6-6\"/></svg><span>Short<small>Profit if it falls</small></span></button></div>",
       "css": ".ds-dir{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:340px;font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text',Inter,system-ui,sans-serif}.ds-dir button{height:64px;border:0;border-radius:16px;background:#fff;box-shadow:inset 0 0 0 1px rgba(10,10,10,.1);display:flex;align-items:center;justify-content:center;gap:8px;font-size:19px;font-weight:600;color:#0a0a0a;cursor:pointer;text-align:left;transition:transform .15s}.ds-dir button:active{transform:scale(.97)}.ds-dir small{display:block;font-size:12px;font-weight:500;opacity:.6}.ds-dir button.ds-on{background:#0a0a0a;color:#fff;box-shadow:none}.ds-dir button:focus-visible{outline:2px solid #0a0a0a;outline-offset:2px}"
     },
     {
@@ -243,7 +243,7 @@
       "kind": "custom",
       "refersTo": "slide-to-confirm",
       "description": "Signature commit gesture for any money action.",
-      "html": "<div class=\"ds-slide\"><span class=\"ds-lbl\">Slide to go Up</span><span class=\"ds-knob\" tabindex=\"0\" role=\"button\" aria-label=\"Confirm\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 19V5M6 11l6-6 6 6\"/></svg></span></div>",
+      "html": "<div class=\"ds-slide\"><span class=\"ds-lbl\">Slide to open Long</span><span class=\"ds-knob\" tabindex=\"0\" role=\"button\" aria-label=\"Confirm\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 19V5M6 11l6-6 6 6\"/></svg></span></div>",
       "css": ".ds-slide{position:relative;width:340px;height:62px;border-radius:999px;background:#0a0a0a;color:#fff;font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text',Inter,system-ui,sans-serif}.ds-lbl{position:absolute;inset:0;display:grid;place-items:center;padding-left:40px;font-size:17px;font-weight:600;animation:ds-breathe 2.4s ease-in-out infinite alternate}@keyframes ds-breathe{to{opacity:.55}}.ds-knob{position:absolute;top:5px;left:5px;width:52px;height:52px;border-radius:50%;background:#fff;color:#0a0a0a;display:grid;place-items:center;box-shadow:0 2px 8px rgba(0,0,0,.2);transition:translate .45s cubic-bezier(.32,.72,0,1);cursor:grab}.ds-slide:hover .ds-knob{translate:12px 0}.ds-knob:focus-visible{outline:2px solid #fff;outline-offset:2px}"
     },
     {

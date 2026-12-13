@@ -145,7 +145,7 @@ components:
 Every screen should read like a clean printed receipt: black ink on white paper, every amount in rupees, nothing in small print that matters. The receipt's defining habit is that you see the total before you sign. Here that means the worst case is printed on the ticket before the user slides to confirm. The palette is ink and paper. Colour appears only where money has moved, as a muted green or red on a number. Never on a surface, never as decoration.
 
 The app speaks the iOS design language so a first-time trader feels they already know how to use it. It has a tab bar, large titles that collapse into an inline bar, grouped inset lists, sheets that rise from the bottom and drag away, segmented controls and switches. Within that familiar frame the controls are **tactile and confident**:
-- Big ink buttons and a large Up/Down choice.
+- Big ink buttons and a large Long/Short choice.
 - Chunky rupee amounts that you type straight into.
 - A slide-to-confirm bar as the signature gesture for committing money.
 
@@ -164,7 +164,7 @@ Density is relaxed and the numbers carry the weight.
 A two-ink system with a single semantic pair, inverted wholesale for night.
 
 ### Primary
-- **Receipt Ink** (`ink`): text, primary buttons, selected chips and segments, the Up/Down selection, the slide-to-confirm bar, avatars and the chart line. In dark mode its role passes to **Night Ink** (`night-ink`) and every ink surface inverts.
+- **Receipt Ink** (`ink`): text, primary buttons, selected chips and segments, the Long/Short selection, the slide-to-confirm bar, avatars and the chart line. In dark mode its role passes to **Night Ink** (`night-ink`) and every ink surface inverts.
 
 ### Neutral
 - **Paper** (`paper`): cards, grouped list rows and the onboarding ground.
@@ -274,14 +274,14 @@ Grouped inset lists on paper, with 14pt corners and rows at least 52pt tall (66p
 - The tab bar has five items with 25pt icons above 10.5pt labels. The selected tab goes to full ink at a heavier stroke, with filled glyphs for Home and Account. The rest are faint ink.
 - Navigation bars have a 44pt back button with a chevron and the previous title. Trailing icon buttons are 44pt round targets. A swipe from the left edge goes back.
 
-### Up/Down Choice (signature)
-Two 64pt tiles side by side, each with an arrow, the direction word in 19pt semibold and a 12pt line saying how it pays ("Profit if it rises"). The selected tile inverts to ink. Pro mode relabels them Long and Short.
+### Long/Short Choice (signature)
+Two 64pt tiles side by side, each with an arrow, the direction word in 19pt semibold and a 12pt line saying how it pays ("Profit if it rises"). The selected tile inverts to ink. The tiles read Long and Short in every mode.
 
 ### Slide to Confirm (signature)
-A 62pt ink pill with a 52pt paper knob carrying the direction arrow. The label ("Slide to go Up") breathes between full and 55% opacity. Releasing early springs the knob back. A full slide swaps the knob for a spinner and commits. Enter on the focused knob works as the keyboard equivalent.
+A 62pt ink pill with a 52pt paper knob carrying a right arrow. The label ("Slide to open Long") breathes between full and 55% opacity. Releasing early springs the knob back. A full slide swaps the knob for a spinner and commits. Enter on the focused knob works as the keyboard equivalent.
 
 ### Receipt Summary (signature)
-A borderless two-column list under the ticket, with labels in secondary ink and right-aligned tabular values. **Worst case** comes first, in loss red, followed by the safety stop price, the liquidation price (Pro), the gain on a 1% move (in gain green) and the fee.
+A borderless two-column list under the ticket, with labels in secondary ink and right-aligned tabular values. **Worst case** comes first, in loss red, followed by the liquidation price (always shown), the safety stop price, the gain on a 1% move (in gain green) and the fee.
 
 ### Sheets
 Paper-grouped surfaces with 22pt top corners, a 36×5 grabber and a sticky head: a 30pt round close button and a centred 17pt title. A sticky foot holds the commit action. Drag down to dismiss, or tap the backdrop. Success states use an 84pt ink disc with a check mark that draws itself in.
