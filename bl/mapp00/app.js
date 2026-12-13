@@ -881,7 +881,7 @@ $('#screen').addEventListener('click', async e => {
     case 'trade': newTicket(arg, +b.dataset.dir || 1); openSheet('trade'); break;
     case 'sheet': openSheet(arg, { id: b.dataset.id, sym: b.dataset.sym }); break;
     case 'toast': toast(arg, 'check'); break;
-    case 'reset': if (await confirmBox({ title: 'Restart the demo?', msg: 'This clears your practice trades and settings in this browser.', ok: 'Restart', destructive: true })) { localStorage.removeItem(KEY); location.reload(); } break;
+    case 'reset': if (await confirmBox({ title: 'Restart the demo?', msg: 'This clears your practice trades and settings in this browser.', ok: 'Restart', destructive: true })) { try { localStorage.removeItem(KEY); } catch (er) {} location.reload(); } break;
     case 'cancel-order': { const i = S.orders.findIndex(o => o.id === +arg); if (i > -1 && await confirmBox({ title: 'Cancel this order?', msg: 'The money held for it goes back to your balance.', ok: 'Cancel order', destructive: true })) { S.bal[S.orders[i].mode] += S.orders[i].amt; S.orders.splice(i, 1); save(); render(); toast('Order cancelled'); } break; }
     // ticket
     case 'tk-dir': T.dir = +arg; renderSheet(); break;
@@ -938,13 +938,13 @@ $('#screen').addEventListener('input', e => {
 });
 $('#screen').addEventListener('submit', e => { if (e.target.id === 'aiForm') { e.preventDefault(); const v = $('#aiIn').value.trim(); if (v) askAI(v); } });
 function askAI(q) { AI.push({ q, ...aiAnswer(q) }); renderSheet(); setTimeout(() => { const b = $('#sheetBody'); b.scrollTo({ top: b.scrollHeight, behavior: 'smooth' }); }, 30); }
-function copy(txt) { try { navigator.clipboard.writeText(txt); } catch (e) {} toast('Link copied', 'copy'); }
-function shareText(txt) { if (navigator.share && matchMedia('(pointer:coarse)').matches) navigator.share({ text: txt }).catch(() => {}); else copy(txt); }
+function copy(txt) { try { navigator.clipboard.writeText(txt).catch(() => {}); } catch (e) {} toast('Link copied', 'copy'); }
+function shareText(txt) { if (navigator.share && matchMedia('(pointer:coarse)').matches) navigator.share({ text: txt }).catch(() => copy(txt)); else copy(txt); }
 
 document.addEventListener('click', e => {
   const s = e.target.closest('[data-stage]'); if (!s) return;
   if (s.dataset.stage === 'theme') { const dark = document.documentElement.dataset.theme === 'dark'; S.theme = dark ? 'light' : 'dark'; save(); applyTheme(); render(); renderOnboard(); }
-  if (s.dataset.stage === 'reset') { localStorage.removeItem(KEY); location.reload(); }
+  if (s.dataset.stage === 'reset') { try { localStorage.removeItem(KEY); } catch (er) {} location.reload(); }
 });
 
 /* Chart scrubbing */
