@@ -1,0 +1,319 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-13T09:36:08.822288Z",
+  "title": "Design System: BharatLiquid iOS",
+  "extensions": {
+    "colorMeta": {
+      "ink": {
+        "role": "primary",
+        "displayName": "Receipt Ink",
+        "tonalRamp": [
+          "#0a0a0a",
+          "#262627",
+          "#3f3f41",
+          "#5c5c5f",
+          "#7e7e82",
+          "#a5a5a9",
+          "#cfcfd2",
+          "#f3f3f4"
+        ]
+      },
+      "paper": {
+        "role": "neutral",
+        "displayName": "Paper",
+        "tonalRamp": [
+          "#0a0a0a",
+          "#262627",
+          "#3f3f41",
+          "#5c5c5f",
+          "#7e7e82",
+          "#a5a5a9",
+          "#cfcfd2",
+          "#f3f3f4"
+        ]
+      },
+      "paper-grouped": {
+        "role": "neutral",
+        "displayName": "Grouped Paper",
+        "tonalRamp": [
+          "#0a0a0a",
+          "#262627",
+          "#3f3f41",
+          "#5c5c5f",
+          "#7e7e82",
+          "#a5a5a9",
+          "#cfcfd2",
+          "#f3f3f4"
+        ]
+      },
+      "ink-secondary": {
+        "role": "neutral",
+        "displayName": "Secondary Ink"
+      },
+      "ink-tertiary": {
+        "role": "neutral",
+        "displayName": "Faint Ink"
+      },
+      "hairline": {
+        "role": "neutral",
+        "displayName": "Hairline"
+      },
+      "wash": {
+        "role": "neutral",
+        "displayName": "Wash"
+      },
+      "wash-strong": {
+        "role": "neutral",
+        "displayName": "Strong Wash"
+      },
+      "gain": {
+        "role": "semantic",
+        "displayName": "Gain Green",
+        "tonalRamp": [
+          "#0b3a20",
+          "#125430",
+          "#1d7a45",
+          "#2f9a5d",
+          "#58b67e",
+          "#8fd0a7",
+          "#c4e8d1",
+          "#ecf8f0"
+        ]
+      },
+      "loss": {
+        "role": "semantic",
+        "displayName": "Loss Red",
+        "tonalRamp": [
+          "#4a1310",
+          "#741d18",
+          "#a02a22",
+          "#c2372c",
+          "#d9655c",
+          "#e89790",
+          "#f4c8c4",
+          "#fcecea"
+        ]
+      },
+      "night": {
+        "role": "neutral",
+        "displayName": "Night"
+      },
+      "night-card": {
+        "role": "neutral",
+        "displayName": "Night Card"
+      },
+      "night-raised": {
+        "role": "neutral",
+        "displayName": "Night Raised"
+      },
+      "night-ink": {
+        "role": "primary",
+        "displayName": "Night Ink"
+      },
+      "night-gain": {
+        "role": "semantic",
+        "displayName": "Night Gain"
+      },
+      "night-loss": {
+        "role": "semantic",
+        "displayName": "Night Loss"
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Rupee figures: balance, amounts, prices."
+      },
+      "headline": {
+        "displayName": "Large Title",
+        "purpose": "iOS large titles and onboarding headlines."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Section and sheet headings."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Rows, buttons, nav titles."
+      },
+      "callout": {
+        "displayName": "Callout",
+        "purpose": "Subtitles and explanations."
+      },
+      "label": {
+        "displayName": "Group Label",
+        "purpose": "Uppercase headers above inset lists only."
+      },
+      "caption": {
+        "displayName": "Caption",
+        "purpose": "Legal and disclosure lines."
+      }
+    },
+    "shadows": [
+      {
+        "name": "float",
+        "value": "0 12px 32px -8px rgba(0,0,0,.18), 0 2px 6px rgba(0,0,0,.06)",
+        "purpose": "Toasts."
+      },
+      {
+        "name": "sheet-lift",
+        "value": "0 -10px 40px rgba(0,0,0,.14)",
+        "purpose": "Bottom sheet top edge."
+      },
+      {
+        "name": "thumb",
+        "value": "0 3px 8px rgba(0,0,0,.12), 0 0 0 .5px rgba(0,0,0,.04)",
+        "purpose": "Selected segment, switch thumb, slider knob."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease-out",
+        "value": "cubic-bezier(.22, 1, .36, 1)",
+        "purpose": "Presses, fades, content entrance."
+      },
+      {
+        "name": "ios-sheet",
+        "value": "cubic-bezier(.32, .72, 0, 1)",
+        "purpose": "Push, sheet rise, knob spring-back (450–500ms)."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "phone-fullscreen",
+        "value": "560px"
+      },
+      {
+        "name": "stage-with-info",
+        "value": "900px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The one solid ink action per region.",
+      "html": "<button class=\"ds-btn\">Start trading</button>",
+      "css": ".ds-btn{font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text',Inter,system-ui,sans-serif;height:52px;width:320px;border:0;border-radius:14px;background:#0a0a0a;color:#fff;font-size:17px;font-weight:600;letter-spacing:-.01em;cursor:pointer;transition:transform .15s cubic-bezier(.22,1,.36,1),opacity .15s}.ds-btn:active{transform:scale(.98);opacity:.85}.ds-btn:focus-visible{outline:2px solid #0a0a0a;outline-offset:2px}"
+    },
+    {
+      "name": "Outline Button",
+      "kind": "button",
+      "refersTo": "button-outline",
+      "description": "Secondary direction beside a primary, e.g. Down next to Up.",
+      "html": "<button class=\"ds-btn-line\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 5v14M6 13l6 6 6-6\"/></svg>Down</button>",
+      "css": ".ds-btn-line{font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text',Inter,system-ui,sans-serif;height:52px;width:160px;border:0;border-radius:14px;background:transparent;box-shadow:inset 0 0 0 1.5px #0a0a0a;color:#0a0a0a;font-size:17px;font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:8px;cursor:pointer}.ds-btn-line:active{transform:scale(.98)}.ds-btn-line:focus-visible{outline:2px solid #0a0a0a;outline-offset:2px}"
+    },
+    {
+      "name": "Amount Chip",
+      "kind": "chip",
+      "refersTo": "chip",
+      "description": "Preset amount or filter; selected inverts to ink.",
+      "html": "<div class=\"ds-chips\"><button class=\"ds-chip\">₹500</button><button class=\"ds-chip ds-on\">₹1,000</button><button class=\"ds-chip\">₹2,500</button></div>",
+      "css": ".ds-chips{display:flex;gap:8px}.ds-chip{font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text',Inter,system-ui,sans-serif;height:34px;padding:0 14px;border:0;border-radius:999px;background:#fff;box-shadow:inset 0 0 0 .5px rgba(10,10,10,.1);font-size:15px;font-weight:500;color:#0a0a0a;cursor:pointer;font-variant-numeric:tabular-nums}.ds-chip:hover{background:#f3f3f4}.ds-chip.ds-on{background:#0a0a0a;color:#fff;box-shadow:none}.ds-chip:focus-visible{outline:2px solid #0a0a0a;outline-offset:2px}"
+    },
+    {
+      "name": "Market Row",
+      "kind": "card",
+      "refersTo": "list-group",
+      "description": "Grouped inset list row: monogram disc, name, live price and change.",
+      "html": "<div class=\"ds-list\"><button class=\"ds-row\"><span class=\"ds-disc\">BTC</span><span class=\"ds-main\"><span class=\"ds-t\">Bitcoin</span><span class=\"ds-s\">Crypto</span></span><span class=\"ds-end\"><span class=\"ds-t\">₹79,50,660</span><span class=\"ds-up\">+1.11%</span></span></button></div>",
+      "css": ".ds-list{background:#fff;border-radius:14px;overflow:hidden;width:340px;font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text',Inter,system-ui,sans-serif}.ds-row{display:flex;align-items:center;gap:12px;width:100%;min-height:66px;padding:10px 16px;border:0;background:none;text-align:left;cursor:pointer;color:#0a0a0a}.ds-row:active,.ds-row:hover{background:rgba(10,10,10,.055)}.ds-disc{width:42px;height:42px;border-radius:50%;background:rgba(10,10,10,.09);display:grid;place-items:center;font-size:13px;font-weight:650}.ds-main{flex:1}.ds-t{display:block;font-size:17px;letter-spacing:-.01em;font-variant-numeric:tabular-nums}.ds-s{display:block;font-size:14px;color:rgba(10,10,10,.62);margin-top:2px}.ds-end{text-align:right}.ds-end .ds-t{font-weight:500}.ds-up{display:block;font-size:14px;font-weight:500;color:#1d7a45;font-variant-numeric:tabular-nums}"
+    },
+    {
+      "name": "Segmented Control",
+      "kind": "nav",
+      "refersTo": null,
+      "description": "iOS segmented control; Practice / Real money, ranges, Simple / Pro.",
+      "html": "<div class=\"ds-seg\"><button class=\"ds-on\">Practice</button><button>Real money</button></div>",
+      "css": ".ds-seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;width:216px;background:rgba(10,10,10,.09);border-radius:9px;padding:2px;font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text',Inter,system-ui,sans-serif}.ds-seg button{height:30px;border:0;border-radius:7px;background:none;font-size:13px;font-weight:500;color:#0a0a0a;cursor:pointer}.ds-seg button.ds-on{background:#fff;font-weight:600;box-shadow:0 3px 8px rgba(0,0,0,.12),0 0 0 .5px rgba(0,0,0,.04)}.ds-seg button:focus-visible{outline:2px solid #0a0a0a;outline-offset:1px}"
+    },
+    {
+      "name": "Up/Down Choice",
+      "kind": "custom",
+      "refersTo": "direction-choice",
+      "description": "Signature direction picker on the trade ticket.",
+      "html": "<div class=\"ds-dir\"><button class=\"ds-on\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 19V5M6 11l6-6 6 6\"/></svg><span>Up<small>Profit if it rises</small></span></button><button><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 5v14M6 13l6 6 6-6\"/></svg><span>Down<small>Profit if it falls</small></span></button></div>",
+      "css": ".ds-dir{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:340px;font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text',Inter,system-ui,sans-serif}.ds-dir button{height:64px;border:0;border-radius:16px;background:#fff;box-shadow:inset 0 0 0 1px rgba(10,10,10,.1);display:flex;align-items:center;justify-content:center;gap:8px;font-size:19px;font-weight:600;color:#0a0a0a;cursor:pointer;text-align:left;transition:transform .15s}.ds-dir button:active{transform:scale(.97)}.ds-dir small{display:block;font-size:12px;font-weight:500;opacity:.6}.ds-dir button.ds-on{background:#0a0a0a;color:#fff;box-shadow:none}.ds-dir button:focus-visible{outline:2px solid #0a0a0a;outline-offset:2px}"
+    },
+    {
+      "name": "Slide to Confirm",
+      "kind": "custom",
+      "refersTo": "slide-to-confirm",
+      "description": "Signature commit gesture for any money action.",
+      "html": "<div class=\"ds-slide\"><span class=\"ds-lbl\">Slide to go Up</span><span class=\"ds-knob\" tabindex=\"0\" role=\"button\" aria-label=\"Confirm\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 19V5M6 11l6-6 6 6\"/></svg></span></div>",
+      "css": ".ds-slide{position:relative;width:340px;height:62px;border-radius:999px;background:#0a0a0a;color:#fff;font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text',Inter,system-ui,sans-serif}.ds-lbl{position:absolute;inset:0;display:grid;place-items:center;padding-left:40px;font-size:17px;font-weight:600;animation:ds-breathe 2.4s ease-in-out infinite alternate}@keyframes ds-breathe{to{opacity:.55}}.ds-knob{position:absolute;top:5px;left:5px;width:52px;height:52px;border-radius:50%;background:#fff;color:#0a0a0a;display:grid;place-items:center;box-shadow:0 2px 8px rgba(0,0,0,.2);transition:translate .45s cubic-bezier(.32,.72,0,1);cursor:grab}.ds-slide:hover .ds-knob{translate:12px 0}.ds-knob:focus-visible{outline:2px solid #fff;outline-offset:2px}"
+    },
+    {
+      "name": "Receipt Summary",
+      "kind": "custom",
+      "refersTo": null,
+      "description": "Worst case first, printed before the user signs.",
+      "html": "<div class=\"ds-rcpt\"><div><span>Worst case</span><b class=\"ds-loss\">−₹200</b></div><div><span>Safety stop at</span><b>₹71,56,558</b></div><div><span>If Bitcoin moves 1% your way</span><b class=\"ds-gain\">+₹20.00</b></div><div><span>Fee</span><b>₹1.00</b></div></div>",
+      "css": ".ds-rcpt{display:grid;gap:8px;width:330px;font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text',Inter,system-ui,sans-serif;font-size:15px;color:#0a0a0a}.ds-rcpt div{display:flex;justify-content:space-between}.ds-rcpt span{color:rgba(10,10,10,.62)}.ds-rcpt b{font-weight:600;font-variant-numeric:tabular-nums}.ds-loss{color:#c2372c}.ds-gain{color:#1d7a45}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Rupee Receipt",
+    "overview": "Every screen should read like a clean printed receipt: black ink on white paper, every amount in rupees, nothing in small print that matters. The receipt's defining habit is that you see the total before you sign. Here that means the worst case is printed on the ticket before the user slides to confirm. The palette is ink and paper. Colour appears only where money has moved, as a muted green or red on a number. Never on a surface, never as decoration.",
+    "keyCharacteristics": [
+      "Ink-on-paper monochrome. Light is white on a cool-grey grouped ground. Dark is true black with charcoal cards.",
+      "One tint: the ink itself drives every interactive element.",
+      "Gain and loss colours are used only on figures that move.",
+      "Large tabular rupee figures are the visual heroes of every screen.",
+      "Native iOS structure with tactile, oversized commit controls.",
+      "Authored line icons in a single 1.7 stroke, filled only for the selected tab."
+    ],
+    "rules": [
+      {
+        "name": "The Money-Only Colour Rule",
+        "body": "Green and red appear only on numbers that represent money or price movement, plus destructive text. A background, icon, button or illustration is never green or red.",
+        "section": "colors"
+      },
+      {
+        "name": "The Ink Is the Tint Rule",
+        "body": "There is no brand accent. The interactive colour is the ink itself, which is black by day and white by night. Selection is shown by inverting, not by tinting.",
+        "section": "colors"
+      },
+      {
+        "name": "The Alpha Greys Rule",
+        "body": "Secondary and tertiary text and the washes are alphas of the current ink, so they adapt to the ground they sit on. Never introduce a fixed grey hex.",
+        "section": "colors"
+      },
+      {
+        "name": "The Figures Lead Rule",
+        "body": "On any screen involving money, the largest type is a rupee figure. Headlines never outweigh the amount.",
+        "section": "typography"
+      },
+      {
+        "name": "The Tabular Always Rule",
+        "body": "Every price, amount, percentage and P&L uses tabular numerals.",
+        "section": "typography"
+      },
+      {
+        "name": "The Flat Paper Rule",
+        "body": "Nothing that stays put on the page casts a shadow. If it doesn't float, separate it by tone or a hairline.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do show the worst case in rupees, in loss red, above the commit control on every money action.",
+      "Do make a rupee figure the largest element on any money screen, in tabular numerals.",
+      "Do use the ink for every interactive element, and show selection by inverting ink and paper.",
+      "Do use iOS structure: a tab bar for sections, a push for market detail, sheets for tasks, and inset grouped lists for settings.",
+      "Do keep tap targets at least 44pt and commit controls at least 52pt.",
+      "Do keep every icon in the authored line set at a 1.7 stroke with round caps.",
+      "Do design both appearances. Dark mode is true black with charcoal cards and white ink."
+    ],
+    "donts": [
+      "Don't use green or red anywhere except on money figures and destructive text.",
+      "Don't introduce a brand accent colour, gradient or tinted surface. The brief is clean black and white.",
+      "Don't put a shadow on anything that doesn't float.",
+      "Don't use emoji or Unicode glyphs as icons. Market discs show a ticker monogram, not a pictogram.",
+      "Don't nest cards or add a coloured bar down one side of a card.",
+      "Don't clutter: one primary action per region, and at most three items in a home section before \"See all\"."
+    ]
+  }
+}
